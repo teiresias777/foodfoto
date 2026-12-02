@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
 <meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, με drone και βίντεο.">
-<!-- v1.06 Draft · build 20261202.0804
+<!-- v1.07 Draft · build 20261202.0826
      ΠΡΙΝ ΤΗΝ ΔΗΜΟΣΙΕΥΣΗ: οι φωτογραφίες είναι δείγματα (εικονογραφήσεις/stock), όχι δικές μας λήψεις.
      Αντικατέστησέ τις με δικές σου λήψεις ή ρητά σημειωμένα δείγματα πριν ανέβει το site. -->
 <style>
@@ -46,9 +46,9 @@
   .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 14px; }
   .card p { margin: 0; color: var(--muted); font-size: .98rem; }
 
-  .gallery { display: grid; grid-template-columns: 1fr; gap: 48px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
   figure { margin: 0; }
-  figure img { width: 100%; height: 560px; object-fit: cover; display: block; }
+  figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
   figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
 
@@ -127,14 +127,54 @@
     <p class="lede">Οι εικόνες εδώ είναι προσωρινά δείγματα ύφους.</p>
     <div class="gallery">
       <figure>
-        <img src="img/steak.jpg" alt="Μοσχαρίσιο φιλέτο κομμένο σε φέτες, με ψητές πατάτες, σκόρδο και ντομάτες" loading="lazy">
-        <figcaption>Μοσχάρι με ψητές πατάτες</figcaption>
+        <img src="img/stuffed-tomato-pepper.jpg" alt="Γεμιστά με ρύζι, πατάτες και σάλτσα ντομάτας" loading="lazy">
+        <figcaption>Γεμιστά με ρύζι</figcaption>
       </figure>
       <figure>
-        <img src="img/sushi.jpg" alt="Πιάτο με σούσι και ρολά με αβοκάντο και σολομό" loading="lazy">
-        <figcaption>Σούσι και ρολά</figcaption>
+        <img src="img/beef-pomegranate.jpg" alt="Μοσχάρι με γλάσο και ρόδι, με πουρέ" loading="lazy">
+        <figcaption>Μοσχάρι με ρόδι</figcaption>
       </figure>
-          </div>
+      <figure>
+        <img src="img/cafe-breakfast.jpg" alt="Καφές και αυγά ποσέ σε τοστ με αβοκάντο" loading="lazy">
+        <figcaption>Πρωινό με καφέ</figcaption>
+      </figure>
+      <figure>
+        <img src="img/cocktail-bar.jpg" alt="Κοκτέιλ σε κρυστάλλινο ποτήρι, με φλούδα πορτοκαλιού" loading="lazy">
+        <figcaption>Κοκτέιλ</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pizza-prosciutto.jpg" alt="Πίτσα με προσούτο, μανιτάρια και ρόκα" loading="lazy">
+        <figcaption>Πίτσα με προσούτο</figcaption>
+      </figure>
+      <figure>
+        <img src="img/chocolate-dessert.jpg" alt="Σοκολατένιο επιδόρπιο με φρούτα του δάσους" loading="lazy">
+        <figcaption>Σοκολατένιο επιδόρπιο</figcaption>
+      </figure>
+      <figure>
+        <img src="img/sea-bass.jpg" alt="Λαβράκι στο τηγάνι με πουρέ και λαχανικά" loading="lazy">
+        <figcaption>Λαβράκι</figcaption>
+      </figure>
+      <figure>
+        <img src="img/restaurant-interior.jpg" alt="Τραπέζι σε εστιατόριο, με λευκά τραπεζομάντιλα και κόκκινες πολυθρόνες" loading="lazy">
+        <figcaption>Χώρος εστιατορίου</figcaption>
+      </figure>
+      <figure>
+        <img src="img/risotto-shrimp.jpg" alt="Ριζότο με γαρίδα και τρούφα" loading="lazy">
+        <figcaption>Ριζότο με γαρίδα</figcaption>
+      </figure>
+      <figure>
+        <img src="img/beef-tartare.jpg" alt="Ταρτάρ μοσχαριού με κρόκο αυγού και τσιπς πατάτας" loading="lazy">
+        <figcaption>Ταρτάρ μοσχαριού</figcaption>
+      </figure>
+      <figure>
+        <img src="img/lamb-chops.jpg" alt="Αρνίσια παϊδάκια με κρούστα βοτάνων και σάλτσα" loading="lazy">
+        <figcaption>Αρνίσια παϊδάκια</figcaption>
+      </figure>
+      <figure>
+        <img src="img/scallops.jpg" alt="Χτένια στο τηγάνι με πουρέ και προσούτο" loading="lazy">
+        <figcaption>Χτένια</figcaption>
+      </figure>
+    </div>
     
   </section>
 
@@ -170,7 +210,7 @@
 
 <footer>
   <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.06 Draft · build 20261202.0804</span>
+  <span>v1.07 Draft · build 20261202.0826</span>
 </footer>
 
 </body>
