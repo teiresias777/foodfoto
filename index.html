@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
 <meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, με drone και βίντεο.">
-<!-- v1.32 Draft · build 20261202.1115 -->
+<!-- v1.31 · build 20261202.1110 -->
 <style>
   :root {
     --ink: #0f0e0d;
@@ -61,17 +61,6 @@
   .contact p.line { margin: 0 0 10px; color: var(--muted); }
   .contact a.mail { color: var(--paper); font-family: var(--serif); font-size: 1.6rem; text-decoration: none; border-bottom: 1px solid var(--gold); }
   .contact .btn { margin-top: 44px; }
-  .quote { text-align: left; max-width: 640px; margin: 48px auto 0; display: grid; gap: 20px; }
-  .quote label { display: grid; gap: 8px; font-size: .92rem; color: var(--muted); }
-  .quote input, .quote select, .quote textarea { font: inherit; color: var(--paper); background: transparent; border: 1px solid var(--line); padding: 12px 14px; }
-  .quote select option { color: var(--ink); }
-  .quote fieldset { border: 1px solid var(--line); padding: 18px 20px; display: grid; gap: 10px; color: var(--muted); font-size: .92rem; }
-  .quote legend { padding: 0 6px; }
-  .quote .check { display: flex; align-items: center; gap: 10px; }
-  .quote .check input { width: auto; }
-  .quote .btn { justify-self: start; cursor: pointer; background: transparent; }
-  .quote .note { font-size: .85rem; color: var(--muted); margin: 0; }
-
 
   footer { padding: 36px 7vw; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
 
@@ -239,51 +228,7 @@
     <h2>Ας μιλήσουμε για το μενού σου.</h2>
     <p class="lede">Στείλε μας το μενού ή τον σύνδεσμο του χώρου και θα σου απαντήσουμε με προσφορά.</p>
     <p class="line"><a class="mail" href="mailto:foodfotogr@gmail.com">foodfotogr@gmail.com</a></p>
-    <form class="quote" id="quote" onsubmit="return sendQuote(event)">
-      <label>Τύπος επιχείρησης
-        <select name="kind" required>
-          <option value="">Επιλέξτε</option>
-          <option>Εστιατόριο</option>
-          <option>Καφέ ή αρτοποιείο</option>
-          <option>Ξενοδοχείο ή beach bar</option>
-          <option>Εταιρεία τροφίμων ή e-shop</option>
-          <option>Άλλο</option>
-        </select>
-      </label>
-      <fieldset>
-        <legend>Ενδιαφέρομαι για</legend>
-        <label class="check"><input type="checkbox" name="service" value="Φωτογράφιση μενού"> Φωτογράφιση μενού</label>
-        <label class="check"><input type="checkbox" name="service" value="Φωτογράφιση χώρου"> Φωτογράφιση χώρου</label>
-        <label class="check"><input type="checkbox" name="service" value="Πορτραίτα προσωπικού"> Πορτραίτα προσωπικού</label>
-        <label class="check"><input type="checkbox" name="service" value="Φωτογράφιση προϊόντων"> Φωτογράφιση προϊόντων</label>
-        <label class="check"><input type="checkbox" name="service" value="Ποτά και κοκτέιλ"> Ποτά και κοκτέιλ</label>
-        <label class="check"><input type="checkbox" name="service" value="Φωτογράφιση F&amp;B ξενοδοχείου"> Φωτογράφιση F&amp;B ξενοδοχείου</label>
-        <label class="check"><input type="checkbox" name="service" value="Φωτογραφία και βίντεο για social media"> Φωτογραφία και βίντεο για social media</label>
-      </fieldset>
-      <label>Επωνυμία επιχείρησης
-        <input type="text" name="business" required>
-      </label>
-      <label>Πόλη
-        <input type="text" name="city" required>
-      </label>
-      <label>Διεύθυνση επιχείρησης
-        <input type="text" name="address">
-      </label>
-      <label>Υπεύθυνος επικοινωνίας
-        <input type="text" name="person" required>
-      </label>
-      <label>Τηλέφωνο
-        <input type="tel" name="phone">
-      </label>
-      <label>Email
-        <input type="email" name="email" required>
-      </label>
-      <label>Μήνυμα
-        <textarea name="message" rows="4"></textarea>
-      </label>
-      <button class="btn" type="submit">Αποστολή αιτήματος</button>
-      <p class="note">Η αποστολή ανοίγει το email σας με τα στοιχεία συμπληρωμένα. Θα σας απαντήσουμε με προσφορά.</p>
-    </form>
+    <a class="btn" href="mailto:foodfotogr@gmail.com?subject=Αίτημα%20προσφοράς">Αίτημα προσφοράς</a>
     <figure style="margin-top:48px">
   <img src="img/chocolate-bar.jpg" alt="Κοντινό πλάνο σε πλάκα σοκολάτας με γωνία" loading="lazy">
   <figcaption>Σοκολάτα</figcaption>
@@ -294,19 +239,8 @@
 
 <footer>
   <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.32 Draft · build 20261202.1115</span>
+  <span>v1.31 · build 20261202.1110</span>
 </footer>
 
-<script>
-function sendQuote(e){
-  e.preventDefault();
-  var f=e.target;
-  var services=[].slice.call(f.querySelectorAll('input[name=service]:checked')).map(function(i){return i.value;}).join(', ')||'-';
-  var g=function(n){return (f[n].value||'-');};
-  var body=['Τύπος επιχείρησης: '+g('kind'),'Ενδιαφέρομαι για: '+services,'Επιχείρηση: '+g('business'),'Πόλη: '+g('city'),'Διεύθυνση: '+g('address'),'Υπεύθυνος: '+g('person'),'Τηλέφωνο: '+g('phone'),'Email: '+g('email'),'','Μήνυμα:',g('message')].join('\n');
-  location.href='mailto:foodfotogr@gmail.com?subject='+encodeURIComponent('Αίτημα προσφοράς: '+g('kind'))+'&body='+encodeURIComponent(body);
-  return false;
-}
-</script>
 </body>
 </html>
