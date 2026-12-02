@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
+<meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, με drone και βίντεο.">
+<!-- v1.19 · build 20261202.0940 -->
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f4efe6;
+    --muted: #a59b8c;
+    --gold: #c9a86a;
+    --line: rgba(201,168,106,.28);
+    --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); font-weight: 300; line-height: 1.7; }
+  a { color: inherit; }
+
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 28px 7vw; }
+  .logo { font-family: var(--serif); font-size: 1.45rem; letter-spacing: .08em; text-decoration: none; }
+  .logo span { color: var(--gold); }
+  nav a { margin-left: 30px; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--paper); }
+
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: flex-end; padding: 0 7vw 12vh; background: linear-gradient(180deg, rgba(15,14,13,.15) 0%, rgba(15,14,13,.85) 85%), url("img/steak.jpg") center / cover no-repeat; }
+  .hero .eyebrow { font-size: .75rem; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+  .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.05; margin: 0 0 24px; max-width: 14ch; }
+  .hero p { max-width: 540px; color: #d9d1c3; font-size: 1.05rem; margin: 0 0 40px; }
+  .btn { display: inline-block; border: 1px solid var(--gold); color: var(--paper); padding: 16px 34px; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; transition: background .3s, color .3s; }
+  .btn:hover { background: var(--gold); color: var(--ink); }
+
+  section { padding: 120px 7vw; border-top: 1px solid var(--line); }
+  .kicker { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin: 0 0 16px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; margin: 0 0 20px; }
+  .lede { color: var(--muted); max-width: 620px; margin: 0 0 64px; font-size: 1.05rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+  .card { border: 1px solid var(--line); padding: 40px 34px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 14px; }
+  .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
+  figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
+  .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li { counter-increment: step; border-top: 1px solid var(--gold); padding-top: 28px; }
+  .steps li::before { content: "0" counter(step); display: block; font-family: var(--serif); font-size: 2.6rem; color: var(--gold); line-height: 1; margin-bottom: 18px; }
+  .steps h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 12px; }
+  .steps p { margin: 0; color: var(--muted); }
+
+  .contact { text-align: center; }
+  .contact .lede { margin-left: auto; margin-right: auto; }
+  .contact p.line { margin: 0 0 10px; color: var(--muted); }
+  .contact a.mail { color: var(--paper); font-family: var(--serif); font-size: 1.6rem; text-decoration: none; border-bottom: 1px solid var(--gold); }
+  .contact .btn { margin-top: 44px; }
+
+  footer { padding: 36px 7vw; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+
+  @media (max-width: 760px) {
+    nav { display: none; }
+    section { padding: 80px 6vw; }
+    .gallery { grid-template-columns: 1fr; }
+    figure img { height: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top">foodfoto<span>.gr</span></a>
+  <nav>
+    <a href="#ypiresies">Υπηρεσίες</a>
+    <a href="#deigmata">Δείγματα</a>
+    <a href="#diadikasia">Διαδικασία</a>
+    <a href="#epikoinonia">Επικοινωνία</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Φωτογράφιση μενού</p>
+      <h1>Το πιάτο σου, όπως το θέλει ο πελάτης να το δει.</h1>
+      <p>Επαγγελματική φωτογράφιση για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα. Φως, σύνθεση και χρόνος στο σωστό σημείο, για μενού που ξεχωρίζει.</p>
+      <a class="btn" href="#epikoinonia">Αίτημα προσφοράς</a>
+    </div>
+  </div>
+
+  <section id="ypiresies">
+    <p class="kicker">Υπηρεσίες</p>
+    <h2>Ό,τι χρειάζεται ένας χώρος που θέλει να ξεχωρίζει.</h2>
+    <p class="lede">Από το μενού που κρατά ο πελάτης στο χέρι μέχρι την ψηφιακή παρουσία του χώρου σου.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Φωτογράφιση μενού</h3>
+        <p>Πιάτα, ποτά και επιδόρπια στο στούντιο ή στην κουζίνα σου. Εικόνες για έντυπο μενού, site και πλατφόρμες delivery.</p>
+      </div>
+      <div class="card">
+        <h3>Drone και βίντεο</h3>
+        <p>Εναέρια πλάνα για ξενοδοχεία, beach bar και εστιατόρια, για το site και το social media. Σύντομα κλιπ και reels από πιάτα για Instagram και TikTok.</p>
+      </div>
+      <div class="card">
+        <h3>Φωτογράφιση χώρου</h3>
+        <p>Εσωτερικό καφέ, εστιατορίου και ξενοδοχείου, για το site και τον χάρτη του Google. Και πορτρέτα ιδιοκτητών και σεφ για τη σελίδα «Η ομάδα μας».</p>
+      </div>
+      <div class="card">
+        <h3>Φωτογράφιση προϊόντων</h3>
+        <p>Προϊόντα για e-shop, καταλόγους και διαφήμιση, για αρτοποιεία, ζαχαροπλαστεία, καφέ, καταστήματα και εταιρείες τροφίμων.</p>
+      </div>
+      <div class="card">
+        <h3>Φωτογραφία και social media</h3>
+        <p>Περιεχόμενο για Instagram, Facebook και TikTok, από τη δουλειά που γίνεται στον χώρο: πιάτα, ατμόσφαιρα και ομάδα.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="deigmata">
+    <p class="kicker">Δείγματα</p>
+    <h2>Δείγματα ύφους</h2>
+    <p class="lede">Δείγματα ύφους.</p>
+    <div class="gallery">
+      <figure>
+        <img src="img/penne-rosemary-parmesan.jpg" alt="Πέννες με σάλτσα ντομάτας, παρμεζάνα και δεντρολίβανο" loading="lazy">
+        <figcaption>Πέννε με παρμεζάνα</figcaption>
+      </figure>
+      <figure>
+        <img src="img/grilled-squid.jpg" alt="Καλαμάρια στη σχάρα με πατάτες και λεμόνι" loading="lazy">
+        <figcaption>Καλαμάρια στη σχάρα</figcaption>
+      </figure>
+      <figure>
+        <img src="img/chocolate-bar.jpg" alt="Κοντινό πλάνο σε πλάκα σοκολάτας με γωνία" loading="lazy">
+        <figcaption>Σοκολάτα</figcaption>
+      </figure>
+      <figure>
+        <img src="img/coffee-heart.jpg" alt="Καφές από ψηλά με καρδιές στην κρέμα" loading="lazy">
+        <figcaption>Καφές με καρδιά</figcaption>
+      </figure>
+      <figure>
+        <img src="img/coffee-made-with-love.jpg" alt="Καφές με την επιγραφή Made with love στην κρέμα" loading="lazy">
+        <figcaption>Καφές με επιγραφή</figcaption>
+      </figure>
+      <figure>
+        <img src="img/pizza-prosciutto.jpg" alt="Πίτσα με προσούτο, μανιτάρια και ρόκα" loading="lazy">
+        <figcaption>Πίτσα με προσούτο</figcaption>
+      </figure>
+      <figure>
+        <img src="img/chocolate-dessert.jpg" alt="Σοκολατένιο επιδόρπιο με φρούτα του δάσους" loading="lazy">
+        <figcaption>Σοκολατένιο επιδόρπιο</figcaption>
+      </figure>
+      <figure>
+        <img src="img/restaurant-interior.jpg" alt="Τραπέζι σε εστιατόριο, με λευκά τραπεζομάντιλα και κόκκινες πολυθρόνες" loading="lazy">
+        <figcaption>Χώρος εστιατορίου</figcaption>
+      </figure>
+    </div>
+    
+  </section>
+
+  <section id="diadikasia">
+    <p class="kicker">Διαδικασία</p>
+    <h2>Απλά βήματα, χωρίς εκπλήξεις.</h2>
+    <ol class="steps">
+      <li>
+        <h3>Συνάντηση</h3>
+        <p>Μιλάμε για το μενού, το χαρακτήρα του χώρου και το μήνυμα που θες να περάσει.</p>
+      </li>
+      <li>
+        <h3>Φωτογράφιση</h3>
+        <p>Στην κουζίνα σου, με το φαγητό φρέσκο και τον χρόνο που έχουμε καθορίσει.</p>
+      </li>
+      <li>
+        <h3>Παράδοση</h3>
+        <p>Φωτογραφίες σε όλα τα μεγέθη που χρειάζεσαι.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="epikoinonia" class="contact">
+    <p class="kicker">Επικοινωνία</p>
+    <h2>Ας μιλήσουμε για το μενού σου.</h2>
+    <p class="lede">Στείλε μας το μενού ή τον σύνδεσμο του χώρου και θα σου απαντήσουμε με προσφορά.</p>
+    <p class="line"><a class="mail" href="mailto:foodfotogr@gmail.com">foodfotogr@gmail.com</a></p>
+    <a class="btn" href="mailto:foodfotogr@gmail.com?subject=Αίτημα%20προσφοράς">Αίτημα προσφοράς</a>
+  </section>
+
+</main>
+
+<footer>
+  <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
+  <span>v1.19 · build 20261202.0940</span>
+</footer>
+
+</body>
+</html>
