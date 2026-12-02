@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
 <meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, και 3D εκτυπωμένα stands αξιολογήσεων με QR.">
-<!-- v1.04 Draft · build 20261202.0800
+<!-- v1.05 Draft · build 20261202.0802
      ΠΡΙΝ ΤΗΝ ΔΗΜΟΣΙΕΥΣΗ: οι φωτογραφίες είναι δείγματα (εικονογραφήσεις/stock), όχι δικές μας λήψεις.
      Αντικατέστησέ τις με δικές σου λήψεις ή ρητά σημειωμένα δείγματα πριν ανέβει το site. -->
 <style>
@@ -46,11 +46,9 @@
   .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 14px; }
   .card p { margin: 0; color: var(--muted); font-size: .98rem; }
 
-  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .gallery { display: grid; grid-template-columns: 1fr; gap: 48px; }
   figure { margin: 0; }
-  figure img { width: 100%; height: 420px; object-fit: cover; display: block; }
-  figure:first-child { grid-column: span 2; }
-  figure:first-child img { height: 560px; }
+  figure img { width: 100%; height: 560px; object-fit: cover; display: block; }
   figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
 
@@ -72,8 +70,7 @@
     nav { display: none; }
     section { padding: 80px 6vw; }
     .gallery { grid-template-columns: 1fr; }
-    figure:first-child { grid-column: auto; }
-    figure img, figure:first-child img { height: 340px; }
+    figure img { height: 340px; }
   }
 </style>
 </head>
@@ -110,12 +107,24 @@
         <p>Πιάτα, ποτά και επιδόρπια στο στούντιο ή στην κουζίνα σου. Εικόνες για έντυπο μενού, site και πλατφόρμες delivery.</p>
       </div>
       <div class="card">
+        <h3>Drone και βίντεο</h3>
+        <p>Εναέρια πλάνα για ξενοδοχεία, beach bar και εστιατόρια, για το site και το social media. Σύντομα κλιπ και reels από πιάτα για Instagram και TikTok.</p>
+      </div>
+      <div class="card">
+        <h3>Φωτογράφιση χώρου</h3>
+        <p>Εσωτερικό καφέ, εστιατορίου και ξενοδοχείου, για το site και τον χάρτη του Google. Και πορτρέτα ιδιοκτητών και σεφ για τη σελίδα «Η ομάδα μας».</p>
+      </div>
+      <div class="card">
+        <h3>Προϊόντα και άδειες χρήσης</h3>
+        <p>Φωτογράφιση συσκευασιών για e-shop, αρτοποιεία, ζαχαροπλαστεία και καφέ. Πακέτα χρήσης για ψηφιακή, έντυπη ή διαφημιστική χρήση.</p>
+      </div>
+      <div class="card">
         <h3>3D stands αξιολογήσεων</h3>
         <p>Κομψά stands με QR για Google και TripAdvisor, σχεδιασμένα για το χώρο σου. Εκτυπώνονται και παραδίδονται έτοιμα.</p>
       </div>
       <div class="card">
-        <h3>[Συμπλήρωσε υπηρεσία]</h3>
-        <p>[π.χ. φωτογράφιση χώρου, προϊόντων ή περιεχόμενο για social media.]</p>
+        <h3>3D εκτυπώσεις για τον χώρο</h3>
+        <p>Ονομαστικές πινακίδες τραπεζιών, θήκες μενού με το λογότυπο του χώρου, μικρά αναμνηστικά για ξενοδοχεία και βάσεις για προϊόντα σε πάγκο ή βιτρίνα.</p>
       </div>
     </div>
   </section>
@@ -133,12 +142,8 @@
         <img src="img/sushi.jpg" alt="Πιάτο με σούσι και ρολά με αβοκάντο και σολομό" loading="lazy">
         <figcaption>Σούσι και ρολά</figcaption>
       </figure>
-      <figure>
-        <img src="img/bougatsa.jpg" alt="Μπουγάτσα με φύλλο και κρέμα, δίπλα σε κουλούρι με σουσάμι" loading="lazy">
-        <figcaption>Μπουγάτσα και κουλούρι</figcaption>
-      </figure>
-    </div>
-    <p class="note">Τα burger και η πίτσα του προηγούμενου προσχεδίου αφαιρέθηκαν από τη γκαλερί, γιατί δεν ταιριάζουν στο γαστρονομικό ύφος.</p>
+          </div>
+    
   </section>
 
   <section id="diadikasia">
@@ -173,7 +178,7 @@
 
 <footer>
   <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.04 Draft · build 20261202.0800</span>
+  <span>v1.05 Draft · build 20261202.0802</span>
 </footer>
 
 </body>
