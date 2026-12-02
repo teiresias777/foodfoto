@@ -3,53 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>foodfoto.gr · Φωτογράφιση μενού και 3D εκτυπώσεις</title>
-<meta name="description" content="Φωτογράφιση μενού για εστιατόρια, καφέ, αρτοποιεία και ξενοδοχεία, και 3D εκτυπωμένα stands αξιολογήσεων με QR.">
-<!-- v1.03 Draft · build 20261202.0759
-     ΠΡΙΝ ΤΗΝ ΔΗΜΟΣΙΕΥΣΗ: οι φωτογραφίες της γκαλερί είναι δείγματα (εικονογραφήσεις/stock), όχι δικές μας λήψεις.
+<title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
+<meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, και 3D εκτυπωμένα stands αξιολογήσεων με QR.">
+<!-- v1.04 Draft · build 20261202.0800
+     ΠΡΙΝ ΤΗΝ ΔΗΜΟΣΙΕΥΣΗ: οι φωτογραφίες είναι δείγματα (εικονογραφήσεις/stock), όχι δικές μας λήψεις.
      Αντικατέστησέ τις με δικές σου λήψεις ή ρητά σημειωμένα δείγματα πριν ανέβει το site. -->
 <style>
-  :root { --ink:#1d1b19; --muted:#6b645c; --paper:#faf7f2; --accent:#b5452a; --line:#e7e0d5; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
-  header { display:flex; justify-content:space-between; align-items:center; padding:20px 6vw; border-bottom:1px solid var(--line); }
-  .logo { font-weight:700; font-size:1.2rem; letter-spacing:.02em; color:var(--ink); text-decoration:none; }
-  nav a { margin-left:22px; color:var(--muted); text-decoration:none; font-size:.95rem; }
-  nav a:hover { color:var(--ink); }
-  .hero { padding:90px 6vw 70px; max-width:900px; }
-  .hero h1 { font-size:clamp(2rem,5vw,3.4rem); line-height:1.15; margin:0 0 18px; font-weight:700; }
-  .hero p { font-size:1.15rem; color:var(--muted); max-width:640px; margin:0 0 30px; }
-  .btn { display:inline-block; background:var(--accent); color:#fff; padding:14px 26px; border-radius:6px; text-decoration:none; font-weight:600; }
-  .btn:hover { opacity:.9; }
-  section { padding:70px 6vw; border-top:1px solid var(--line); }
-  h2 { font-size:clamp(1.5rem,3vw,2.1rem); margin:0 0 12px; }
-  .lede { color:var(--muted); max-width:640px; margin:0 0 36px; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:26px; }
-  .card h3 { margin:0 0 10px; font-size:1.15rem; }
-  .card p { margin:0; color:var(--muted); font-size:.98rem; }
-  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
-  figure { margin:0; }
-  figure img { width:100%; height:260px; object-fit:cover; border-radius:8px; display:block; }
-  figcaption { font-size:.9rem; color:var(--muted); margin-top:8px; }
-  .steps { counter-reset:step; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; list-style:none; padding:0; margin:0; }
-  .steps li { counter-increment:step; background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; }
-  .steps li::before { content:counter(step); display:inline-flex; width:32px; height:32px; align-items:center; justify-content:center; border-radius:50%; background:var(--ink); color:#fff; font-weight:700; margin-bottom:12px; }
-  .steps h3 { margin:0 0 8px; font-size:1.05rem; }
-  .steps p { margin:0; color:var(--muted); font-size:.98rem; }
-  .contact p { margin:0 0 8px; }
-  footer { padding:30px 6vw; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  @media (max-width:640px) { nav { display:none; } header { padding:16px 5vw; } section { padding:50px 5vw; } }
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f4efe6;
+    --muted: #a59b8c;
+    --gold: #c9a86a;
+    --line: rgba(201,168,106,.28);
+    --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); font-weight: 300; line-height: 1.7; }
+  a { color: inherit; }
+
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 28px 7vw; }
+  .logo { font-family: var(--serif); font-size: 1.45rem; letter-spacing: .08em; text-decoration: none; }
+  .logo span { color: var(--gold); }
+  nav a { margin-left: 30px; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--paper); }
+
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: flex-end; padding: 0 7vw 12vh; background: linear-gradient(180deg, rgba(15,14,13,.15) 0%, rgba(15,14,13,.85) 85%), url("img/steak.jpg") center / cover no-repeat; }
+  .hero .eyebrow { font-size: .75rem; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+  .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.05; margin: 0 0 24px; max-width: 14ch; }
+  .hero p { max-width: 540px; color: #d9d1c3; font-size: 1.05rem; margin: 0 0 40px; }
+  .btn { display: inline-block; border: 1px solid var(--gold); color: var(--paper); padding: 16px 34px; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; transition: background .3s, color .3s; }
+  .btn:hover { background: var(--gold); color: var(--ink); }
+
+  section { padding: 120px 7vw; border-top: 1px solid var(--line); }
+  .kicker { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin: 0 0 16px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; margin: 0 0 20px; }
+  .lede { color: var(--muted); max-width: 620px; margin: 0 0 64px; font-size: 1.05rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+  .card { border: 1px solid var(--line); padding: 40px 34px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 14px; }
+  .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: 420px; object-fit: cover; display: block; }
+  figure:first-child { grid-column: span 2; }
+  figure:first-child img { height: 560px; }
+  figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
+  .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li { counter-increment: step; border-top: 1px solid var(--gold); padding-top: 28px; }
+  .steps li::before { content: "0" counter(step); display: block; font-family: var(--serif); font-size: 2.6rem; color: var(--gold); line-height: 1; margin-bottom: 18px; }
+  .steps h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 12px; }
+  .steps p { margin: 0; color: var(--muted); }
+
+  .contact { text-align: center; }
+  .contact .lede { margin-left: auto; margin-right: auto; }
+  .contact p.line { margin: 0 0 10px; color: var(--muted); }
+  .contact a.mail { color: var(--paper); font-family: var(--serif); font-size: 1.6rem; text-decoration: none; border-bottom: 1px solid var(--gold); }
+  .contact .btn { margin-top: 44px; }
+
+  footer { padding: 36px 7vw; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+
+  @media (max-width: 760px) {
+    nav { display: none; }
+    section { padding: 80px 6vw; }
+    .gallery { grid-template-columns: 1fr; }
+    figure:first-child { grid-column: auto; }
+    figure img, figure:first-child img { height: 340px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <a class="logo" href="#top">foodfoto.gr</a>
+  <a class="logo" href="#top">foodfoto<span>.gr</span></a>
   <nav>
     <a href="#ypiresies">Υπηρεσίες</a>
     <a href="#deigmata">Δείγματα</a>
-    <a href="#diadikasia">Πώς δουλεύουμε</a>
+    <a href="#diadikasia">Διαδικασία</a>
     <a href="#epikoinonia">Επικοινωνία</a>
   </nav>
 </header>
@@ -57,37 +92,42 @@
 <main id="top">
 
   <div class="hero">
-    <h1>Φωτογραφίες που κάνουν το μενού σου να φαίνεται ορεκτικό</h1>
-    <p>Φωτογράφιση μενού για εστιατόρια, καφέ, αρτοποιεία και ξενοδοχεία. Πιάτα που φαίνονται όπως είναι στο τραπέζι, με φως και στυλ που ταιριάζουν στον χώρο σου.</p>
-    <a class="btn" href="#epikoinonia">Ζήτα προσφορά</a>
+    <div>
+      <p class="eyebrow">Φωτογράφιση μενού</p>
+      <h1>Το πιάτο σου, όπως το θέλει ο πελάτης να το δει.</h1>
+      <p>Επαγγελματική φωτογράφιση για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα. Φως, σύνθεση και χρόνος στο σωστό σημείο, για μενού που ξεχωρίζει.</p>
+      <a class="btn" href="#epikoinonia">Αίτημα προσφοράς</a>
+    </div>
   </div>
 
   <section id="ypiresies">
-    <h2>Υπηρεσίες</h2>
-    <p class="lede">Ό,τι χρειάζεται ένα κατάστημα για να φαίνεται καλά στο κινητό, στο menu και στα social.</p>
+    <p class="kicker">Υπηρεσίες</p>
+    <h2>Ό,τι χρειάζεται ένας χώρος που θέλει να ξεχωρίζει.</h2>
+    <p class="lede">Από το μενού που κρατά ο πελάτης στο χέρι μέχρι την ψηφιακή παρουσία του χώρου σου.</p>
     <div class="cards">
       <div class="card">
         <h3>Φωτογράφιση μενού</h3>
-        <p>Πιάτα, ποτά και επιδόρπια στο στούντιο ή στον χώρο σου. Φωτογραφίες έτοιμες για έντυπο μενού, site και delivery.</p>
+        <p>Πιάτα, ποτά και επιδόρπια στο στούντιο ή στην κουζίνα σου. Εικόνες για έντυπο μενού, site και πλατφόρμες delivery.</p>
       </div>
       <div class="card">
-        <h3>3D εκτυπωμένα stands αξιολογήσεων</h3>
-        <p>Stands με QR για Google και TripAdvisor, σχεδιασμένα για το κατάστημά σου. Εκτυπώνονται και παραδίδονται έτοιμα.</p>
+        <h3>3D stands αξιολογήσεων</h3>
+        <p>Κομψά stands με QR για Google και TripAdvisor, σχεδιασμένα για το χώρο σου. Εκτυπώνονται και παραδίδονται έτοιμα.</p>
       </div>
       <div class="card">
-        <h3>Άλλες υπηρεσίες</h3>
-        <p>[Συμπλήρωσε: π.χ. φωτογράφιση προϊόντων, περιεχόμενο για social media, ή 3D εκτυπώσεις διακοσμητικών.]</p>
+        <h3>[Συμπλήρωσε υπηρεσία]</h3>
+        <p>[π.χ. φωτογράφιση χώρου, προϊόντων ή περιεχόμενο για social media.]</p>
       </div>
     </div>
   </section>
 
   <section id="deigmata">
-    <h2>Δείγματα</h2>
-    <p class="lede">Σημείωση προσχεδίου: αυτές οι εικόνες είναι προσωρινά δείγματα ύφους. Αντικατάστησέ τες με δικές σου λήψεις πριν δημοσιευτεί το site.</p>
+    <p class="kicker">Δείγματα</p>
+    <h2>Ύφος πριν από τις λεπτομέρειες.</h2>
+    <p class="lede">Οι εικόνες εδώ είναι προσωρινά δείγματα ύφους.</p>
     <div class="gallery">
       <figure>
-        <img src="img/burger.jpg" alt="Burger με τυρί, ντομάτα, κρεμμύδι και τηγανητές πατάτες" loading="lazy">
-        <figcaption>Burger με τυρί και πατάτες</figcaption>
+        <img src="img/steak.jpg" alt="Μοσχαρίσιο φιλέτο κομμένο σε φέτες, με ψητές πατάτες, σκόρδο και ντομάτες" loading="lazy">
+        <figcaption>Μοσχάρι με ψητές πατάτες</figcaption>
       </figure>
       <figure>
         <img src="img/sushi.jpg" alt="Πιάτο με σούσι και ρολά με αβοκάντο και σολομό" loading="lazy">
@@ -97,24 +137,17 @@
         <img src="img/bougatsa.jpg" alt="Μπουγάτσα με φύλλο και κρέμα, δίπλα σε κουλούρι με σουσάμι" loading="lazy">
         <figcaption>Μπουγάτσα και κουλούρι</figcaption>
       </figure>
-      <figure>
-        <img src="img/pizza.jpg" alt="Πίτσα με πεπερόνι και φρέσκο βασιλικό, κομμένη σε τέσσερα" loading="lazy">
-        <figcaption>Πίτσα με πεπερόνι</figcaption>
-      </figure>
-      <figure>
-        <img src="img/steak.jpg" alt="Μοσχαρίσιο φιλέτο κομμένο σε φέτες, με ψητές πατάτες και σκόρδο" loading="lazy">
-        <figcaption>Μοσχάρι με ψητές πατάτες</figcaption>
-      </figure>
     </div>
+    <p class="note">Τα burger και η πίτσα του προηγούμενου προσχεδίου αφαιρέθηκαν από τη γκαλερί, γιατί δεν ταιριάζουν στο γαστρονομικό ύφος.</p>
   </section>
 
   <section id="diadikasia">
-    <h2>Πώς δουλεύουμε</h2>
-    <p class="lede">Απλά βήματα, χωρίς εκπλήξεις.</p>
+    <p class="kicker">Διαδικασία</p>
+    <h2>Απλά βήματα, χωρίς εκπλήξεις.</h2>
     <ol class="steps">
       <li>
         <h3>Συνάντηση</h3>
-        <p>Μιλάμε για το μενού, το στυλ του χώρου και τι θέλεις να δείχνει η φωτογραφία.</p>
+        <p>Μιλάμε για το μενού, το χαρακτήρα του χώρου και το μήνυμα που θες να περάσει.</p>
       </li>
       <li>
         <h3>Φωτογράφιση</h3>
@@ -122,23 +155,25 @@
       </li>
       <li>
         <h3>Παράδοση</h3>
-        <p>Φωτογραφίες σε όλα τα μεγέθη που χρειάζεσαι, με τα δικαιώματα χρήσης ξεκάθαρα.</p>
+        <p>Φωτογραφίες σε όλα τα μεγέθη που χρειάζεσαι, με καθαρά δικαιώματα χρήσης.</p>
       </li>
     </ol>
   </section>
 
   <section id="epikoinonia" class="contact">
-    <h2>Επικοινωνία</h2>
-    <p class="lede">Στείλε μας το μενού σου ή έναν σύνδεσμο του καταστήματος και θα σου απαντήσουμε με προσφορά.</p>
-    <p>Email: <a href="mailto:lamproukosk@gmail.com">lamproukosk@gmail.com</a></p>
-    <p>Τηλέφωνο: [συμπλήρωσε]</p>
+    <p class="kicker">Επικοινωνία</p>
+    <h2>Ας μιλήσουμε για το μενού σου.</h2>
+    <p class="lede">Στείλε μας το μενού ή τον σύνδεσμο του χώρου και θα σου απαντήσουμε με προσφορά.</p>
+    <p class="line"><a class="mail" href="mailto:lamproukosk@gmail.com">lamproukosk@gmail.com</a></p>
+    <p class="line">Τηλέφωνο: [συμπλήρωσε]</p>
+    <a class="btn" href="mailto:lamproukosk@gmail.com?subject=Αίτημα%20προσφοράς">Αίτημα προσφοράς</a>
   </section>
 
 </main>
 
 <footer>
-  <span>© foodfoto.gr · Όλα τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.03 Draft · build 20261202.0759</span>
+  <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
+  <span>v1.04 Draft · build 20261202.0800</span>
 </footer>
 
 </body>
