@@ -6,7 +6,7 @@
 <title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, με drone και βίντεο.">
-<!-- v1.43 · build 20261202.1905 -->
+<!-- v1.44 · build 20261202.2030 -->
 <style>
   :root {
     --ink: #0f0e0d;
@@ -48,6 +48,7 @@
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
   figure { margin: 0; }
   figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
+  figure.nat img { height: auto; object-fit: initial; }
   figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
 
@@ -228,7 +229,7 @@
         <img src="img/pepperoni-pizza.jpg" alt="Πίτσα με πεπερόνι και φρέσκο βασιλικό" loading="lazy">
         <figcaption>Πίτσα με πεπερόνι</figcaption>
       </figure>
-      <figure>
+      <figure class="nat">
         <img src="img/pizza-feta-olives.jpg" alt="Πίτσα με φέτα, ελιές και πιπεριές" loading="lazy">
         <figcaption>Πίτσα με φέτα και ελιές</figcaption>
       </figure>
@@ -240,15 +241,11 @@
         <img src="img/chicken-caesar-bowl.jpg" alt="Σαλάτα με κοτόπουλο, καλαμπόκι και κρουτόν σε χάρτινο μπολ" loading="lazy">
         <figcaption>Σαλάτα με κοτόπουλο</figcaption>
       </figure>
-      <figure>
-        <img src="img/fries-plain.jpg" alt="Τηγανητές πατάτες" loading="lazy">
-        <figcaption>Τηγανητές πατάτες</figcaption>
-      </figure>
-      <figure>
+      <figure class="nat">
         <img src="img/heart-cake-red.jpg" alt="Κόκκινο γλυκό σε σχήμα καρδιάς" loading="lazy">
         <figcaption>Γλυκό καρδιά</figcaption>
       </figure>
-      <figure>
+      <figure class="nat">
         <img src="img/chocolate-heart-cake.jpg" alt="Σοκολατένιο γλυκό σε σχήμα καρδιάς με χάλκινη καρδιά" loading="lazy">
         <figcaption>Σοκολατένια καρδιά</figcaption>
       </figure>
@@ -256,7 +253,7 @@
         <img src="img/caramel-cups.jpg" alt="Μικρά καραμελωμένα γλυκά, κοντινό" loading="lazy">
         <figcaption>Καραμελωμένα γλυκά</figcaption>
       </figure>
-      <figure>
+      <figure class="nat">
         <img src="img/olive-oil-unique.jpg" alt="Ελαιόλαδο Unique, extra virgin, σε μαύρο φόντο" loading="lazy">
         <figcaption>Ελαιόλαδο Unique</figcaption>
       </figure>
@@ -346,7 +343,7 @@
 
 <footer>
   <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.43 · build 20261202.1905</span>
+  <span>v1.44 · build 20261202.2030</span>
 </footer>
 
 </body>
