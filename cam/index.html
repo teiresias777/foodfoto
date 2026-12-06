@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4h8"/></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.03 · build 20261206.0243</span>
+  <span class="ver">v1.04 · build 20261206.0255</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -113,6 +113,12 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .honest{font-size:14px;color:var(--mut);margin-top:8px}
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.bgs button{height:auto;padding:6px;display:grid;gap:4px;justify-items:center;font-size:13px}
+.bgs button i{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background-size:cover;border:1px solid var(--line)}
+.bgs button[aria-pressed=true]{border:2px solid var(--red)}
+.bgst{font-size:14px;color:var(--mut);min-height:1.5em;margin:8px 0 0}
+.out.pick{cursor:crosshair}
 </style>
 <section class="sec" id="s2" hidden>
   <h2>Έλεγχος &amp; βελτίωση</h2>
@@ -124,7 +130,11 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <button id="resetB">Μηδενισμός</button>
   </div>
   <div id="sliders"></div>
-  <p class="honest">Διορθώνει μόνο φως και χρώμα. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
+  <h3 style="font-size:18px;margin:22px 0 10px">Φόντο</h3>
+  <div class="bgs" id="bgs"></div>
+  <p class="bgst" id="bgst" aria-live="polite"></p>
+  <div class="sl" id="edgeRow" hidden><label for="r_edge">Άκρη πιάτου</label><input type="range" id="r_edge" min="-50" max="50" value="0"><output id="o_edge">0</output></div>
+  <p class="honest">Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
 </section>
 
 <style>
@@ -150,7 +160,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   </div>
   <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
 </section>
-<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.03 · build 20261206.0243 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.04 · build 20261206.0255 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -166,7 +176,7 @@ const DISH=[
 ];
 const RAT=[{k:'1:1',n:'Τετράγωνο 1:1',d:'Μενού, QR, social'},{k:'4:3',n:'Οριζόντιο 4:3',d:'Κατάλογοι delivery'},{k:'16:9',n:'Φαρδύ 16:9',d:'Banner, εξώφυλλο'},{k:'4:5',n:'Κάθετο 4:5',d:'Instagram post'}];
 const SL=[{k:'exp',n:'Φωτεινότητα'},{k:'con',n:'Αντίθεση'},{k:'temp',n:'Θερμοκρασία'},{k:'vib',n:'Ζωντάνια'}];
-const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null};
+const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null,bg:'none',pt:{x:.5,y:.55},conf:null,edge:0};
 const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
 const outC=$('outC'),ox=outC.getContext('2d');
 
@@ -234,7 +244,7 @@ function load(src,w,h){
   const tx=t.getContext('2d');tx.drawImage(work,0,0,tw,th);S.an=stats(tx.getImageData(0,0,tw,th).data,true,tw,th);
   const p=$('prev');p.width=work.width;p.height=work.height;p.getContext('2d').putImageData(S.orig,0,0);
   if(!S.stream){p.hidden=false;$('empty').hidden=true;$('ov').hidden=false}
-  checks();auto();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);$('s2').scrollIntoView({behavior:'smooth'});
+  S.conf=null;S.pt={x:.5,y:.55};checks();auto();if(S.bg!=='none')segment();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);$('s2').scrollIntoView({behavior:'smooth'});
 }
 function checks(){
   const a=S.an,L=a.mean,c=a.cast;
@@ -263,12 +273,12 @@ function doRender(){
   for(let i=0;i<s.length;i+=4){let r=LR[s[i]],g=LG[s[i+1]],b=LB[s[i+2]];
     if(v){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),av=(r+g+b)/3,sat=mx?(mx-mn)/mx:0,k=v*.9*(1-sat);r+=(r-av)*k;g+=(g-av)*k;b+=(b-av)*k}
     d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
-  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;exportImg();
+  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;if(S.bg!=='none'&&S.conf)composite();exportImg();
 }
 SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;render()}));
 $('autoB').addEventListener('click',auto);
 $('resetB').addEventListener('click',()=>{S.adj={exp:0,con:0,temp:0,vib:0};syncSl();render()});
-const before=on=>{if(!S.orig)return;ox.putImageData(on?S.orig:S.out,0,0);$('badge').textContent=on?'Πριν':'Μετά'};
+const before=on=>{if(!S.orig)return;if(on)ox.putImageData(S.orig,0,0);else doRender();$('badge').textContent=on?'Πριν':'Μετά'};
 $('cmpB').addEventListener('pointerdown',()=>before(true));['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmpB').addEventListener(ev,()=>before(false)));
 $('cmpB').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')before(true)});$('cmpB').addEventListener('keyup',()=>before(false));
 
@@ -285,6 +295,89 @@ const fname=()=>{const n=($('dname').value||'piato').trim().replace(/[^\p{L}\p{N
 $('dlB').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=$('fin').src;a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(e){$('dlNote').hidden=false}});
 $('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname()});else throw 0}catch(e){$('dlNote').textContent='Η κοινοποίηση δεν υποστηρίζεται εδώ. Πάτα παρατεταμένα την εικόνα.'}});
+/* background replacement (v1.04) */
+const BGS=[{k:'none',n:'Χωρίς αλλαγή'},{k:'blur',n:'Θόλωμα'},{k:'marble',n:'Λευκό μάρμαρο'},{k:'wood',n:'Σκούρο ξύλο'},{k:'slate',n:'Σχιστόλιθος'},{k:'linen',n:'Λινό'},{k:'white',n:'Λευκό'},{k:'black',n:'Μαύρο'}];
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
+let segP=null;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const texCache={};
+function texture(k,W,H){
+  const key=k+W+'x'+H;if(texCache[key])return texCache[key];
+  const c=mk(W,H),x=c.getContext('2d'),r=rnd(7),u=Math.max(W,H)/1000;
+  const vign=(a)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,'+a+')');x.fillStyle=g;x.fillRect(0,0,W,H)};
+  const noise=(n,col,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${col},${(r()*a).toFixed(3)})`;const s=(1+r()*2.5)*u;x.fillRect(r()*W,r()*H,s,s)}};
+  if(k==='marble'){x.fillStyle='#efede9';x.fillRect(0,0,W,H);x.lineCap='round';
+    for(let i=0;i<16;i++){x.strokeStyle=`rgba(${110+r()*40|0},${110+r()*40|0},${118+r()*40|0},${.12+r()*.25})`;x.lineWidth=(.6+r()*4)*u;x.beginPath();let px=r()*W,py=r()*H;x.moveTo(px,py);
+      for(let j=0;j<5;j++){const nx=px+(r()-.3)*W*.5,ny=py+(r()-.5)*H*.5;x.quadraticCurveTo(px+(r()-.5)*W*.3,py+(r()-.5)*H*.3,nx,ny);px=nx;py=ny}x.stroke()}
+    noise(W*H/300,'90,90,95',.06);vign(.06)}
+  else if(k==='wood'){const ph=H/5;for(let p=0;p<5;p++){const l=22+r()*8;x.fillStyle=`hsl(24,40%,${l}%)`;x.fillRect(0,p*ph,W,ph);
+      for(let i=0;i<70;i++){const y0=p*ph+r()*ph,a=r()*.18;x.strokeStyle=r()<.5?`rgba(0,0,0,${a})`:`rgba(255,210,160,${a*.35})`;x.lineWidth=(.5+r()*1.6)*u;x.beginPath();x.moveTo(0,y0);
+        const amp=(1+r()*5)*u,f=.002+r()*.006;for(let xx=0;xx<=W;xx+=W/40)x.lineTo(xx,y0+Math.sin(xx*f/u+p)*amp);x.stroke()}
+      x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,p*ph,W,Math.max(1,2*u))}vign(.12)}
+  else if(k==='slate'){x.fillStyle='#2d3034';x.fillRect(0,0,W,H);for(let i=0;i<14;i++){const g=x.createRadialGradient(r()*W,r()*H,0,r()*W,r()*H,(100+r()*300)*u);g.addColorStop(0,`rgba(255,255,255,${r()*.05})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+    noise(W*H/200,'255,255,255',.07);noise(W*H/300,'0,0,0',.12);vign(.1)}
+  else if(k==='linen'){x.fillStyle='#e8e0d2';x.fillRect(0,0,W,H);const st=Math.max(2,3*u);
+    for(let y=0;y<H;y+=st){x.fillStyle=`rgba(120,100,70,${.03+r()*.05})`;x.fillRect(0,y,W,st*.45)}
+    for(let xx=0;xx<W;xx+=st){x.fillStyle=`rgba(255,255,255,${.03+r()*.06})`;x.fillRect(xx,0,st*.45,H)}vign(.07)}
+  else if(k==='white'){x.fillStyle='#f6f5f2';x.fillRect(0,0,W,H);vign(.05)}
+  else{x.fillStyle='#151414';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.4,0,W/2,H*.4,Math.max(W,H)*.6);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  return texCache[key]=c;
+}
+function swatches(){
+  $('bgs').innerHTML=BGS.map(b=>{let st='';if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
+    return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}"></i>${b.n}</button>`}).join('');
+}
+swatches();
+const bgst=t=>{$('bgst').textContent=t};
+function loadSeg(){
+  if(!segP)segP=import(MP+'/vision_bundle.mjs').then(async m=>{
+    const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
+    return m.InteractiveSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:'CPU'},outputConfidenceMasks:true,outputCategoryMask:false});
+  }).catch(e=>{segP=null;throw e});
+  return segP;
+}
+async function segment(){
+  if(!S.orig)return;
+  bgst(segP?'Ξεχωρίζω το πιάτο…':'Φόρτωση εργαλείου φόντου (μόνο την πρώτη φορά)…');
+  let seg;try{seg=await loadSeg()}catch(e){bgst('Δεν φόρτωσε το εργαλείο φόντου. Έλεγξε τη σύνδεση στο internet και ξαναδοκίμασε.');return}
+  bgst('Ξεχωρίζω το πιάτο…');await new Promise(r=>setTimeout(r,30));
+  try{
+    const M=768,sc=Math.min(1,M/Math.max(work.width,work.height)),c=mk(Math.round(work.width*sc),Math.round(work.height*sc));
+    c.getContext('2d').drawImage(work,0,0,c.width,c.height);
+    const res=seg.segment(c,{keypoint:{x:S.pt.x,y:S.pt.y}});
+    const ms=res.confidenceMasks||[];if(!ms.length)throw 0;
+    const mw=ms[0].width,mh=ms[0].height,ix=Math.min(mw-1,Math.round(S.pt.x*mw))+Math.min(mh-1,Math.round(S.pt.y*mh))*mw;
+    let best=null,bv=-1;for(const m of ms){const a=m.getAsFloat32Array();if(a[ix]>bv){bv=a[ix];best=a}}
+    S.conf={d:Float32Array.from(best),w:mw,h:mh};ms.forEach(m=>m.close&&m.close());if(res.close)res.close();
+    let n=0;for(let i=0;i<best.length;i++)if(S.conf.d[i]>.5)n++;const fr=n/best.length;
+    bgst(fr<.03?'Δεν βρήκα καλά το πιάτο. Πάτα πάνω στο πιάτο στη φωτογραφία.':fr>.9?'Έπιασε σχεδόν όλη τη φωτογραφία. Πάτα πάνω στο πιάτο.':'Έτοιμο. Αν δεν έπιασε σωστά το πιάτο, πάτα πάνω του στη φωτογραφία.');
+    buildMask();render();
+  }catch(e){bgst('Δεν μπόρεσα να ξεχωρίσω το πιάτο σε αυτή τη φωτογραφία.')}
+}
+const maskC=mk(1,1);
+function buildMask(){
+  if(!S.conf)return;const {d,w,h}=S.conf,t=.5-S.edge*.006;maskC.width=w;maskC.height=h;
+  const im=new ImageData(w,h),a=im.data;for(let i=0;i<d.length;i++){let v=(d[i]-t)/.16+.5;v=v<0?0:v>1?1:v;a[i*4+3]=v*255}
+  maskC.getContext('2d').putImageData(im,0,0);
+}
+const fgC=mk(1,1),tinyC=mk(1,1);
+function composite(){
+  const W=outC.width,H=outC.height,fx=fgC.getContext('2d');fgC.width=W;fgC.height=H;
+  fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.imageSmoothingQuality='high';fx.drawImage(maskC,0,0,W,H);fx.globalCompositeOperation='source-over';
+  ox.save();
+  if(S.bg==='blur'){tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
+    ox.imageSmoothingQuality='high';ox.drawImage(tinyC,0,0,W,H);ox.drawImage(fgC,0,0)}
+  else{ox.drawImage(texture(S.bg,W,H),0,0);ox.shadowColor='rgba(0,0,0,.42)';ox.shadowBlur=W/32;ox.shadowOffsetY=W/110;ox.drawImage(fgC,0,0);ox.shadowColor='transparent';ox.drawImage(fgC,0,0)}
+  ox.restore();
+}
+$('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.bg=b.dataset.k;
+  document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
+  if(!on){bgst('');render()}else if(!S.conf)segment();else render()});
+outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig)return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
+$('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;buildMask();render()});
 }
 </script>
 </body>
