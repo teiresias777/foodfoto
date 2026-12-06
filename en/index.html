@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foodfoto.gr · Menu photography for restaurants</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Professional menu photography for restaurants, hotels and cafés with character in Greece, with drone and video.">
+<link rel="alternate" hreflang="el" href="https://www.foodfoto.gr/">
+<link rel="alternate" hreflang="en" href="https://www.foodfoto.gr/en/">
+<!-- v1.47 · build 20261206.0240 -->
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f4efe6;
+    --muted: #a59b8c;
+    --gold: #c9a86a;
+    --line: rgba(201,168,106,.28);
+    --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); font-weight: 300; line-height: 1.7; }
+  a { color: inherit; }
+
+  header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 28px 7vw; }
+  .logo { font-family: var(--serif); font-size: 1.45rem; letter-spacing: .08em; text-decoration: none; }
+  .logo span { color: var(--gold); }
+  nav a { margin-left: 30px; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--muted); }
+  nav a:hover { color: var(--paper); }
+
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: flex-end; padding: 0 7vw 12vh; background: linear-gradient(180deg, rgba(15,14,13,.15) 0%, rgba(15,14,13,.85) 85%), url("../img/steak.jpg") center / cover no-repeat; }
+  .hero .eyebrow { font-size: .75rem; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+  .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.05; margin: 0 0 24px; max-width: 14ch; }
+  .hero p { max-width: 540px; color: #d9d1c3; font-size: 1.05rem; margin: 0 0 40px; }
+  .btn { display: inline-block; border: 1px solid var(--gold); color: var(--paper); padding: 16px 34px; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; transition: background .3s, color .3s; }
+  .btn:hover { background: var(--gold); color: var(--ink); }
+
+  section { padding: 120px 7vw; border-top: 1px solid var(--line); }
+  .kicker { font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin: 0 0 16px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; margin: 0 0 20px; }
+  .lede { color: var(--muted); max-width: 620px; margin: 0 0 64px; font-size: 1.05rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+  .card { border: 1px solid var(--line); padding: 40px 34px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 14px; }
+  .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 28px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
+  figure.nat img { height: auto; object-fit: initial; }
+  figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
+  .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li { counter-increment: step; border-top: 1px solid var(--gold); padding-top: 28px; }
+  .steps li::before { content: "0" counter(step); display: block; font-family: var(--serif); font-size: 2.6rem; color: var(--gold); line-height: 1; margin-bottom: 18px; }
+  .steps h3 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 0 0 12px; }
+  .steps p { margin: 0; color: var(--muted); }
+
+  .contact { text-align: center; }
+  .contact .lede { margin-left: auto; margin-right: auto; }
+  .contact p.line { margin: 0 0 10px; color: var(--muted); }
+  .contact a.mail { color: var(--paper); font-family: var(--serif); font-size: 1.6rem; text-decoration: none; border-bottom: 1px solid var(--gold); }
+  .contact .btn { margin-top: 44px; }
+
+  footer { padding: 36px 7vw; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+
+  @media (max-width: 760px) {
+    nav { display: none; }
+    section { padding: 80px 6vw; }
+    .gallery { grid-template-columns: 1fr; }
+    figure img { height: 340px; }
+  }
+  .formwrap{max-width:600px;margin:40px auto 0;padding:36px 32px;color:var(--ink);background:linear-gradient(rgba(251,247,239,.8),rgba(251,247,239,.8)),url("../img/steak.jpg") center / cover no-repeat;border:1px solid var(--gold);border-radius:18px;box-shadow:0 10px 30px rgba(80,50,20,.12);text-align:center}
+  .formtitle{font-family:var(--serif);font-style:italic;font-size:30px;margin:0 0 6px;color:var(--ink)}
+  .formsub{font-family:var(--sans);font-size:18px;color:var(--ink);margin:0 0 24px}
+  .quote{margin:0;display:grid;gap:14px;text-align:left}
+  .quote button{justify-self:center;background:var(--gold);color:var(--ink);border:0;border-radius:999px;padding:16px 36px;font-size:19px;cursor:pointer}
+  .quote input,.quote select,.quote textarea{border-radius:10px;color:var(--ink);background:#fff;font-size:18px;padding:12px}
+  .quote label{display:grid;gap:6px;font-family:var(--sans);font-size:18px;color:var(--ink)}
+  .quote input,.quote select,.quote textarea{font:inherit;padding:10px;border:1px solid var(--line);background:#fff}
+  .quote fieldset{border:1px solid var(--line);padding:12px;display:grid;gap:8px}
+  .quote fieldset label{display:flex;gap:10px;align-items:center;font-size:18px}
+  .quote fieldset label input{width:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top"><img src="../img/logo.svg" alt="foodfoto.gr" height="40"></a>
+  <nav>
+    <a href="#ypiresies">Services</a>
+    <a href="#efarmogi">App</a>
+    <a href="#deigmata">Work</a>
+    <a href="#diadikasia">Process</a>
+    <a href="#epikoinonia">Contact</a>
+    <a href="../" lang="el" hreflang="el">ΕΛ</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Menu photography</p>
+      <h1>Your dish, the way your guests want to see it.</h1>
+      <p>Professional photography for restaurants, hotels and cafés with character. Light, composition and timing in the right place, for a menu that stands out.</p>
+      <a class="btn" href="#epikoinonia">Request a quote</a>
+    </div>
+  </div>
+
+  <section id="poioi">
+    <p class="kicker">Who it’s for</p>
+    <h2>For places that serve with care.</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Restaurants</h3>
+        <p>Your menu, your dishes and your space, as guests see them before they arrive.</p>
+      </div>
+      <div class="card">
+        <h3>Cafés and bakeries</h3>
+        <p>Coffee, pastries and bread in daylight, for the menu, the website and Instagram.</p>
+      </div>
+      <div class="card">
+        <h3>Hotels and beach bars</h3>
+        <p>Interiors, aerial shots and images of the restaurant, bar, pool and rooms.</p>
+      </div>
+      <div class="card">
+        <h3>Food brands and e-shops</h3>
+        <p>Products for catalogues, advertising and online shops.</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:40px">Presentation shapes the customer’s choice. Soft drinks and beer used to be kept in fridges without glass doors. When shops moved to glass-door fridges, sales rose noticeably. Good photography does the same: it shows the product before the customer sees it.</p>
+    <figure style="margin-top:48px">
+  <img src="../img/restaurant-interior.jpg" alt="Restaurant table with white tablecloths and red armchairs" loading="lazy">
+  <figcaption>Restaurant interior</figcaption>
+</figure>
+  </section>
+
+  <section id="ypiresies">
+    <p class="kicker">Services</p>
+    <h2>Everything a place needs to stand out.</h2>
+    <p class="lede">From the menu your guests hold in their hands to your venue’s online presence.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Menu photography</h3>
+        <p>Dishes, drinks and desserts in the studio or in your kitchen. Images for printed menus, websites and delivery platforms.</p>
+      </div>
+      <div class="card">
+        <h3>Venue photography</h3>
+        <p>Café, restaurant and hotel interiors for your website and Google Maps. Plus portraits of owners and chefs for your “Our team” page.</p>
+      </div>
+      <div class="card">
+        <h3>Product photography</h3>
+        <p>Products for e-shops, catalogues and advertising, for bakeries, pastry shops, cafés, stores and food companies.</p>
+      </div>
+      <div class="card">
+        <h3>Drinks and cocktails</h3>
+        <p>Coffee, cocktails and drinks for the bar menu, the digital menu and social media.</p>
+      </div>
+      <div class="card">
+        <h3>Openings and events</h3>
+        <p>Photos and video of openings, tastings, launches and events, for your venue, social media and the press.</p>
+      </div>
+      <div class="card">
+        <h3>Hotel F&amp;B photography</h3>
+        <p>Hotel breakfast, bar, restaurant and lounge, with staff in the frame where it fits.</p>
+      </div>
+      <div class="card">
+        <h3>Photo and video for social media</h3>
+        <p>Content for Instagram, Facebook and TikTok from your venue: dishes, atmosphere and team. With a drone for aerial shots of hotels and beach bars, and short clips for reels.</p>
+      </div>
+    </div>
+    <figure style="margin-top:48px">
+  <img src="../img/penne-rosemary-parmesan.jpg" alt="Penne with tomato sauce, parmesan and rosemary" loading="lazy" style="object-position: 50% 30%">
+  <figcaption>Penne with parmesan</figcaption>
+</figure>
+  </section>
+
+  <section id="efarmogi">
+    <p class="kicker">Free app</p>
+    <h2>Foodfoto Cam: better dish photos from your phone.</h2>
+    <p class="lede">For the dish of the day and everyday menu changes. The app guides you while you shoot and gives you photos ready for delivery apps, menus and Instagram. It runs on your phone, with nothing to install. The app’s interface is in Greek.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Guided shooting</h3>
+        <p>Pick the type of dish and see the right angle. Live indicators for angle, light and colour: when they turn green, press the shutter.</p>
+      </div>
+      <div class="card">
+        <h3>Honest corrections</h3>
+        <p>It checks light, sharpness and the yellow cast of kitchen bulbs, and corrects only light and colour. The food stays as it is: guests get what they see.</p>
+      </div>
+      <div class="card">
+        <h3>Ready for every platform</h3>
+        <p>Crops in 1:1, 4:3, 16:9 or 4:5, with the dish name as the file name. Photos are processed on your phone and never uploaded.</p>
+      </div>
+    </div>
+    <p style="margin-top:48px"><a class="btn" href="../cam/">Open the app</a> <a href="../cam/help-en.html" style="color:var(--gold);margin-left:18px">How it works (English)</a></p>
+    <p class="note">For a whole menu, a catalogue or images that make your venue stand out, a professional shoot makes the difference. <a href="#epikoinonia" style="color:var(--gold)">Ask for a quote</a>.</p>
+  </section>
+
+  <section id="portraita">
+    <p class="kicker">Portraits</p>
+    <h2>The people behind the plate.</h2>
+    <p class="lede">Portraits of chefs and teams, in the kitchen or on a plain background, for the menu, the website and your venue’s profile.</p>
+    <div class="gallery">
+      <figure>
+        <img src="../img/chef-kitchen.jpg" alt="Chef in a white apron with a towel on his shoulder, in his kitchen" loading="lazy">
+        <figcaption>In the kitchen</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/chef-portrait.jpg" alt="Chef in a dark jacket with arms crossed, on a grey background" loading="lazy">
+        <figcaption>Chef portrait</figcaption>
+      </figure>
+      <figure class="nat">
+        <img src="../img/chef-cutting-tomato.jpg" alt="Chef slicing a tomato on a wooden board, with oil, herbs and vegetables in the kitchen" loading="lazy">
+        <figcaption>In the kitchen, detail</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="deigmata">
+    <p class="kicker">Work</p>
+    <h2>Style samples</h2>
+    <p class="lede">A taste of the style.</p>
+    <div class="gallery">
+      <figure>
+        <img src="../img/grilled-squid.jpg" alt="Grilled squid with potatoes and lemon" loading="lazy">
+        <figcaption>Grilled squid</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/coffee-made-with-love.jpg" alt="Coffee with Made with love written in the crema" loading="lazy">
+        <figcaption>Coffee with lettering</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/pizza-prosciutto.jpg" alt="Pizza with prosciutto, mushrooms and rocket" loading="lazy">
+        <figcaption>Prosciutto pizza</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/chocolate-dessert.jpg" alt="Chocolate dessert with forest fruits" loading="lazy">
+        <figcaption>Chocolate dessert</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/scallops-puree.jpg" alt="Scallops on purée" loading="lazy">
+        <figcaption>Scallops with purée</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/burger-cheddar.jpg" alt="Burger with cheddar, tomato, onion and fries" loading="lazy">
+        <figcaption>Cheddar burger</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/sushi-platter.jpg" alt="Sushi and rolls on a dark plate" loading="lazy">
+        <figcaption>Sushi platter</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/pepperoni-pizza.jpg" alt="Pepperoni pizza with fresh basil" loading="lazy">
+        <figcaption>Pepperoni pizza</figcaption>
+      </figure>
+      <figure class="nat">
+        <img src="../img/pizza-feta-olives.jpg" alt="Pizza with feta, olives and peppers" loading="lazy">
+        <figcaption>Feta and olive pizza</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/pizza-feta-closeup.jpg" alt="Pizza with feta and green peppers, close-up" loading="lazy">
+        <figcaption>Pizza, detail</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/chicken-caesar-bowl.jpg" alt="Chicken salad with corn and croutons in a paper bowl" loading="lazy">
+        <figcaption>Chicken salad</figcaption>
+      </figure>
+      <figure class="nat">
+        <img src="../img/heart-cake-red.jpg" alt="Red heart-shaped cake" loading="lazy">
+        <figcaption>Heart cake</figcaption>
+      </figure>
+      <figure class="nat">
+        <img src="../img/chocolate-heart-cake.jpg" alt="Chocolate heart-shaped cake with a copper heart" loading="lazy">
+        <figcaption>Chocolate heart</figcaption>
+      </figure>
+      <figure>
+        <img src="../img/caramel-cups.jpg" alt="Small caramel desserts, close-up" loading="lazy">
+        <figcaption>Caramel desserts</figcaption>
+      </figure>
+      <figure class="nat">
+        <img src="../img/olive-oil-unique.jpg" alt="Unique extra virgin olive oil on a black background" loading="lazy">
+        <figcaption>Unique olive oil</figcaption>
+      </figure>
+    </div>
+    
+  </section>
+
+  <section id="diadikasia">
+    <p class="kicker">Process</p>
+    <h2>Simple steps, no surprises.</h2>
+    <ol class="steps">
+      <li>
+        <h3>Meeting</h3>
+        <p>We talk about your menu, the character of your venue and the message you want to send.</p>
+      </li>
+      <li>
+        <h3>Shoot</h3>
+        <p>In your kitchen, with the food fresh and on the schedule we agreed.</p>
+      </li>
+      <li>
+        <h3>Delivery</h3>
+        <p>Photos in every size you need.</p>
+      </li>
+    </ol>
+    <figure style="margin-top:48px">
+  <img src="../img/coffee-heart.jpg" alt="Coffee from above with hearts in the crema" loading="lazy" style="object-position: 50% 60%">
+  <figcaption>Coffee with a heart</figcaption>
+</figure>
+  </section>
+
+  <section id="epikoinonia" class="contact">
+    <p class="kicker">Contact</p>
+    <h2>Let’s talk about your menu.</h2>
+    <p class="lede">Send us your menu or a link to your venue and we’ll reply with a quote.</p>
+    <p class="line"><a class="mail" href="mailto:foodfotogr@gmail.com">foodfotogr@gmail.com</a></p>
+    <div class="formwrap">
+    <h3 class="formtitle">Contact form</h3>
+    <p class="formsub">Tell us about your menu or your venue, and we’ll send you a quote.</p>
+    <form class="quote" id="quote" onsubmit="return sendQuote(event)">
+      <label>Type of business
+        <select name="kind" required>
+          <option value="">Choose</option>
+          <option>Restaurant</option>
+          <option>Café</option>
+          <option>Hotel</option>
+          <option>Bar / cocktail bar</option>
+          <option>Food / drinks brand</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>I’m interested in</legend>
+        <label><input type="checkbox" name="svc" value="Menu photography"> Menu photography</label>
+        <label><input type="checkbox" name="svc" value="Venue photography"> Venue photography</label>
+        <label><input type="checkbox" name="svc" value="Staff photography / portraits"> Staff photography / portraits</label>
+        <label><input type="checkbox" name="svc" value="Photo and video for social media"> Photo and video for social media</label>
+        <label><input type="checkbox" name="svc" value="Openings and events"> Openings and events</label>
+        <label><input type="checkbox" name="svc" value="Other"> Other (write it in the message)</label>
+      </fieldset>
+      <label>City <input type="text" name="city" required></label>
+      <label>Business address <input type="text" name="address"></label>
+      <label>Contact person <input type="text" name="person" required></label>
+      <label>Phone <input type="tel" name="phone" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Message <textarea name="message" rows="4"></textarea></label>
+      <button class="btn" type="submit">Send request</button>
+    </form>
+    <p class="formsub" style="margin:18px 0 0">Or email us directly: <a href="mailto:foodfotogr@gmail.com" style="color:var(--ink);font-weight:600">foodfotogr@gmail.com</a></p>
+    </div>
+    <script>
+    function sendQuote(e){
+      e.preventDefault();
+      var f=e.target;
+      var svc=[].slice.call(f.querySelectorAll('input[name=svc]:checked')).map(function(c){return c.value}).join(', ');
+      var body=['Type of business: '+f.kind.value,'Interested in: '+(svc||'-'),'City: '+f.city.value,'Address: '+f.address.value,'Contact person: '+f.person.value,'Phone: '+f.phone.value,'Email: '+f.email.value,'','Message:',f.message.value].join('\n');
+      location.href='mailto:foodfotogr@gmail.com?subject='+encodeURIComponent('Quote request')+'&body='+encodeURIComponent(body);
+      return false;
+    }
+    </script>
+    <figure style="margin-top:48px">
+  <img src="../img/chocolate-bar.jpg" alt="Close-up of a chocolate bar at an angle" loading="lazy">
+  <figcaption>Chocolate</figcaption>
+</figure>
+  </section>
+
+</main>
+
+<footer>
+  <span>© foodfoto.gr · Photo rights belong to their creators.</span>
+  <span>v1.47 · build 20261206.0240</span>
+</footer>
+
+</body>
+</html>
