@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foodfoto Cam</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical kitchen tool, confident, quick — a shipped product
+   IDEA: a chef's pass ticket rail: three tickets, shoot → fix → serve
+   PICTURE: the viewfinder itself, with plate ring, thirds grid and angle level
+   COLOUR and TYPE: tomato red dominant, aubergine support, white ground; Outfit
+   LAYOUT: one calm column, viewfinder first, sticky shutter on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101a);--ink:light-dark(#1d1420,#f4eef6);--mut:light-dark(#6b5f70,#b3a6b8);--red:#e8432a;--aub:light-dark(#2e1838,#3b2347);--card:light-dark(#f6f1f7,#21182a);--line:light-dark(#e6dde9,#33283d);--ok:#2f9e5b;--warn:#d98a0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--aub);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--red);display:grid;place-items:center;flex:none}
+.top h1{font-size:22px;font-weight:800}
+.ver{margin-left:auto;font-size:13px;opacity:.8;white-space:nowrap}
+.steps{display:flex;gap:6px;padding-block:14px}
+.steps span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:var(--card);color:var(--mut);font-size:14px;font-weight:600}
+.steps span.on{background:var(--red);color:#fff}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4h8"/></svg></div>
+  <h1>Foodfoto Cam</h1>
+  <span class="ver">v1.01 · build 20261206.0210</span>
+</div></header>
+<div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;border-radius:999px;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tip{margin:12px 0;padding:14px 16px;border-radius:14px;background:var(--card);border-left:5px solid var(--red)}
+.tip b{display:block;font-size:17px}
+.tip ul{margin:6px 0 0;padding-left:20px;color:var(--mut)}
+.vf{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#0d0a10;display:grid;place-items:center}
+.vf video,.vf canvas.prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vf .empty{position:relative;text-align:center;color:#fff;padding:20px;display:grid;gap:10px;justify-items:center}
+.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--ok)}
+.shoot{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 0;flex-wrap:wrap}
+.btnR{background:var(--red);color:#fff;border:0;font-weight:600}
+.shutter{width:72px;height:72px;border-radius:50%;border:5px solid var(--red);background:#fff;padding:0}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:13px;color:var(--mut);text-align:center}
+</style>
+<main class="wrap">
+<section id="s1">
+  <h2 style="font-size:20px;margin:4px 0 10px">Τι φωτογραφίζουμε;</h2>
+  <div class="chips" id="dishes"></div>
+  <div class="tip" id="tip"></div>
+  <div class="vf" id="vf">
+    <video id="vid" playsinline muted hidden></video>
+    <canvas class="prev" id="prev" hidden></canvas>
+    <svg class="ov" id="ov" viewBox="0 0 400 300" preserveAspectRatio="none" hidden>
+      <g stroke="rgba(255,255,255,.45)" stroke-width="1"><line x1="133" y1="0" x2="133" y2="300"/><line x1="267" y1="0" x2="267" y2="300"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="200" x2="400" y2="200"/></g>
+      <ellipse id="ring" cx="200" cy="150" rx="110" ry="110" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>
+    </svg>
+    <div class="empty" id="empty">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="40" rx="26" ry="9" fill="#3b2347"/><ellipse cx="32" cy="36" rx="26" ry="9" fill="#fff"/><ellipse cx="32" cy="35" rx="15" ry="5" fill="#e8432a"/><path d="M22 20c2-6 8-6 10 0M34 16c2-6 8-6 10 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
+      <div style="font-size:18px;font-weight:600">Βάλε το πιάτο δίπλα σε παράθυρο</div>
+      <button class="btnR" id="camBtn">Άνοιξε την κάμερα</button>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <span class="pill" id="pAngle" hidden><i></i>Γωνία —</span>
+      <span class="pill" id="pLight"><i></i>Φως —</span>
+      <span class="pill" id="pCol"><i></i>Χρώμα —</span>
+    </div>
+  </div>
+  <div class="shoot">
+    <button class="shutter" id="shutter" aria-label="Λήψη" hidden></button>
+    <label class="file">Τράβηξε φωτογραφία<input type="file" accept="image/*" capture="environment" id="fCam"></label>
+    <label class="file">Από τη συλλογή<input type="file" accept="image/*" id="fLib"></label>
+  </div>
+  <p class="note" id="camNote">Η ζωντανή καθοδήγηση χρειάζεται άδεια για την κάμερα. Αν δεν δίνεται, τράβηξε κανονικά και η εφαρμογή ελέγχει τη φωτογραφία μετά.</p>
+</section>
+
+<style>
+.sec{padding:22px 0;border-top:1px solid var(--line);margin-top:10px}
+.sec h2{font-size:20px;margin-bottom:12px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-bottom:14px}
+.ck{padding:10px 12px;border-radius:12px;background:var(--card)}
+.ck b{display:flex;align-items:center;gap:7px;font-size:15px}
+.ck b i{width:10px;height:10px;border-radius:50%;flex:none}
+.ck span{font-size:14px;color:var(--mut)}
+.out{position:relative;border-radius:16px;overflow:hidden;background:#0d0a10}
+.out canvas{display:block;width:100%;height:auto}
+.badge{position:absolute;top:10px;left:10px}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:10px 0}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.honest{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+<section class="sec" id="s2" hidden>
+  <h2>Έλεγχος &amp; βελτίωση</h2>
+  <div class="checks" id="checks"></div>
+  <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
+  <div class="row">
+    <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
+    <button id="cmpB">Κράτα πατημένο: πριν</button>
+    <button id="resetB">Μηδενισμός</button>
+  </div>
+  <div id="sliders"></div>
+  <p class="honest">Διορθώνει μόνο φως και χρώμα. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
+</section>
+
+<style>
+.ratios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.ratios button{height:auto;padding:10px;text-align:left;display:grid;gap:2px}
+.ratios button small{color:var(--mut);font-size:13px}
+.ratios button[aria-pressed=true]{border:2px solid var(--red)}
+.final{margin-top:14px;text-align:center}
+.final img{max-width:100%;max-height:60vh;border-radius:12px}
+input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.morelink{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:600 14px Outfit,system-ui,sans-serif;background:#e8432a;color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px -6px #0006}
+footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
+</style>
+<section class="sec" id="s3" hidden>
+  <h2>Εξαγωγή</h2>
+  <label for="dname" style="font-size:14px;color:var(--mut)">Όνομα πιάτου (για το όνομα αρχείου)</label>
+  <input type="text" id="dname" placeholder="π.χ. Μουσακάς" style="margin:4px 0 12px">
+  <div class="ratios" id="ratios"></div>
+  <div class="final"><img id="fin" alt="Τελική φωτογραφία"></div>
+  <div class="row" style="justify-content:center">
+    <button class="btnR" id="dlB">Αποθήκευση</button>
+    <button id="shB">Κοινοποίηση</button>
+  </div>
+  <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
+</section>
+<footer>Foodfoto Cam v1.01 · build 20261206.0210 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+</main>
+<a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DISH=[
+ {k:'pasta',n:'Ζυμαρικά / σαλάτα',ang:45,t:'Γωνία 45°',l:['Κράτα το κινητό λοξά, σαν να κάθεσαι στο τραπέζι','Φως από το πλάι (παράθυρο), όχι από πάνω','Σκούπισε τις σταγόνες στο χείλος του πιάτου']},
+ {k:'pizza',n:'Πίτσα / τάρτα',ang:90,t:'Κάτοψη 90°',l:['Κινητό παράλληλο με το τραπέζι, από πάνω','Γέμισε σχεδόν όλο το κάδρο με το πιάτο','Πρόσεξε να μην πέφτει η σκιά σου πάνω του']},
+ {k:'burger',n:'Μπέργκερ / σάντουιτς',ang:10,t:'Πλάγια 0–20°',l:['Στο ύψος του πιάτου: φαίνονται οι στρώσεις','Φως από πίσω-πλάγια για να γυαλίζει','Κόψε στη μέση αν έχει ωραία γέμιση']},
+ {k:'drink',n:'Ποτό / γλυκό σε ποτήρι',ang:5,t:'Πλάγια 0–10°',l:['Στο ύψος του ποτηριού','Φως από πίσω: το υγρό φωτίζεται','Καθαρό ποτήρι, χωρίς δαχτυλιές']},
+ {k:'plate',n:'Πιάτο ημέρας',ang:45,t:'Γωνία 45°',l:['Κλείσε τα κίτρινα φώτα της κουζίνας','Χωρίς φλας','Ένα μαχαιροπίρουνο ή ψωμί στο πλάι δίνει ζωή']}
+];
+const RAT=[{k:'1:1',n:'Τετράγωνο 1:1',d:'Μενού, QR, social'},{k:'4:3',n:'Οριζόντιο 4:3',d:'Κατάλογοι delivery'},{k:'16:9',n:'Φαρδύ 16:9',d:'Banner, εξώφυλλο'},{k:'4:5',n:'Κάθετο 4:5',d:'Instagram post'}];
+const SL=[{k:'exp',n:'Φωτεινότητα'},{k:'con',n:'Αντίθεση'},{k:'temp',n:'Θερμοκρασία'},{k:'vib',n:'Ζωντάνια'}];
+const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null};
+const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
+const outC=$('outC'),ox=outC.getContext('2d');
+
+$('dishes').innerHTML=DISH.map((d,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===0}">${d.n}</button>`).join('');
+$('ratios').innerHTML=RAT.map(r=>`<button data-r="${r.k}" aria-pressed="${r.k==='1:1'}"><b>${r.n}</b><small>${r.d}</small></button>`).join('');
+$('sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="r_${s.k}">${s.n}</label><input type="range" id="r_${s.k}" min="-100" max="100" value="0"><output id="o_${s.k}">0</output></div>`).join('');
+
+function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;$('ring').setAttribute('ry',d.ang>=80?110:d.ang>=30?70:35)}
+showTip();
+$('dishes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.dish=DISH[+b.dataset.i];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));showTip()});
+
+function setPill(el,lvl,txt){el.innerHTML=`<i style="background:${lvl===2?'var(--ok)':lvl===1?'var(--warn)':'var(--red)'}"></i>${txt}`}
+function stepOn(n){[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
+
+/* live camera */
+const vid=$('vid'),mini=document.createElement('canvas');mini.width=64;mini.height=48;const mx=mini.getContext('2d',{willReadFrequently:true});
+$('camBtn').addEventListener('click',async()=>{
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:2560},height:{ideal:1920}},audio:false});
+    vid.srcObject=S.stream;await vid.play();
+    vid.hidden=false;$('ov').hidden=false;$('hud').hidden=false;$('empty').hidden=true;$('shutter').hidden=false;$('prev').hidden=true;
+    $('camNote').textContent='Ακολούθησε τις ενδείξεις: όταν είναι όλες πράσινες, πάτα τη λήψη.';
+    startTilt();liveLoop();
+  }catch(err){$('camNote').textContent='Η ζωντανή κάμερα δεν επιτρέπεται εδώ. Πάτα «Τράβηξε φωτογραφία»: θα ελεγχθεί αμέσως μετά.'}
+});
+function liveLoop(){
+  if(!S.stream)return;
+  if(vid.readyState>=2){mx.drawImage(vid,0,0,64,48);const a=stats(mx.getImageData(0,0,64,48).data,false);liveHud(a)}
+  setTimeout(liveLoop,350);
+}
+function liveHud(a){
+  const L=a.mean;setPill($('pLight'),L<0.28?0:L<0.38||L>0.75?1:2,L<0.28?'Φως: πολύ σκοτεινό':L<0.38?'Φως: λίγο σκοτεινό':L>0.75?'Φως: πολύ έντονο':'Φως: καλό');
+  const c=a.cast;setPill($('pCol'),Math.abs(c)>0.12?0:Math.abs(c)>0.07?1:2,c>0.07?'Χρώμα: κίτρινο φως':c<-0.07?'Χρώμα: μπλε/κρύο':'Χρώμα: φυσικό');
+}
+function startTilt(){
+  const on=e=>{if(e.beta==null)return;S.beta=e.beta;const ang=Math.round(90-Math.abs(e.beta));const diff=Math.abs(ang-S.dish.ang);
+    $('pAngle').hidden=false;setPill($('pAngle'),diff<8?2:diff<18?1:0,`Γωνία ${Math.max(0,ang)}° (στόχος ${S.dish.ang}°)`)};
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      DeviceOrientationEvent.requestPermission().then(p=>{if(p==='granted')addEventListener('deviceorientation',on)}).catch(()=>{});
+    }else addEventListener('deviceorientation',on);
+  }catch(e){}
+}
+$('shutter').addEventListener('click',()=>{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);load(c,c.width,c.height)});
+
+/* files */
+function fromFile(f){if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{load(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};im.src=u}
+$('fCam').addEventListener('change',e=>fromFile(e.target.files[0]));
+$('fLib').addEventListener('change',e=>fromFile(e.target.files[0]));
+
+/* analysis */
+function stats(d,sharp,w,h){
+  let r=0,g=0,b=0,lo=0,hi=0;const n=d.length/4;
+  for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];if(y<12)lo++;if(y>248)hi++}
+  r/=n;g/=n;b/=n;const mean=(.299*r+.587*g+.114*b)/255,cast=(r-b)/(r+g+b+1);
+  let sh=null;
+  if(sharp){let s=0,s2=0,k=0;for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2){const p=(y*w+x)*4,G=q=>.299*d[q]+.587*d[q+1]+.114*d[q+2];const v=4*G(p)-G(p-4)-G(p+4)-G(p-w*4)-G(p+w*4);s+=v;s2+=v*v;k++}sh=s2/k-(s/k)**2}
+  return{r,g,b,mean,cast,lo:lo/n,hi:hi/n,sh};
+}
+function load(src,w,h){
+  const M=2000,sc=Math.min(1,M/Math.max(w,h));work.width=Math.round(w*sc);work.height=Math.round(h*sc);
+  wx.drawImage(src,0,0,work.width,work.height);S.orig=wx.getImageData(0,0,work.width,work.height);
+  const t=document.createElement('canvas'),tw=Math.min(480,work.width),th=Math.round(work.height*tw/work.width);t.width=tw;t.height=th;
+  const tx=t.getContext('2d');tx.drawImage(work,0,0,tw,th);S.an=stats(tx.getImageData(0,0,tw,th).data,true,tw,th);
+  const p=$('prev');p.width=work.width;p.height=work.height;p.getContext('2d').putImageData(S.orig,0,0);
+  if(!S.stream){p.hidden=false;$('empty').hidden=true;$('ov').hidden=false}
+  checks();auto();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);$('s2').scrollIntoView({behavior:'smooth'});
+}
+function checks(){
+  const a=S.an,L=a.mean,c=a.cast;
+  const it=[
+   ['Φως',L<0.3||a.lo>.15?0:L<0.4||L>0.72||a.hi>.08?1:2,L<0.3?'Σκοτεινή. Πλησίασε στο παράθυρο.':a.hi>.08?'Καμένα λευκά. Απόφυγε τον ήλιο απευθείας.':L<0.4?'Λίγο σκοτεινή, διορθώνεται.':'Καλό φως.'],
+   ['Χρώμα',Math.abs(c)>.12?0:Math.abs(c)>.07?1:2,c>.07?'Κίτρινο φως λάμπας. Κλείσε τα φώτα.':c<-.07?'Κρύο, μπλε. Διορθώνεται.':'Φυσικά χρώματα.'],
+   ['Ευκρίνεια',a.sh<60?0:a.sh<180?1:2,a.sh<60?'Θολή. Στήριξε τους αγκώνες, ξανατράβηξε.':a.sh<180?'Λίγο μαλακή. Πάτα στην οθόνη για εστίαση.':'Καθαρή.']
+  ];
+  $('checks').innerHTML=it.map(([n,l,t])=>`<div class="ck"><b><i style="background:${l===2?'var(--ok)':l===1?'var(--warn)':'var(--red)'}"></i>${n}</b><span>${t}</span></div>`).join('');
+}
+function auto(){
+  const a=S.an,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  S.adj.exp=cl(Math.log2(0.5/Math.max(a.mean,.05))*.8,-1,1);
+  S.adj.temp=a.cast<-.02?cl((-a.cast)*6,0,.8):a.cast>.09?-cl((a.cast-.06)*5,0,.6):0;
+  S.adj.con=.18;S.adj.vib=.25;syncSl();render();
+}
+function syncSl(){SL.forEach(s=>{const v=Math.round(S.adj[s.k]*100);$('r_'+s.k).value=v;$('o_'+s.k).textContent=v})}
+
+/* render */
+let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(doRender)}
+function lut(mul,c){const L=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let x=Math.min(1,i*mul/255);x=x+c*.6*(x-.5)*(1-Math.abs(2*x-1))*1.6;L[i]=Math.round(x*255)}return L}
+function doRender(){
+  if(!S.orig)return;const A=S.adj,e=2**A.exp,t=A.temp;
+  const LR=lut(e*(1+.09*t),A.con),LG=lut(e*(1+.02*t),A.con),LB=lut(e*(1-.09*t),A.con);
+  const s=S.orig.data,o=new ImageData(S.orig.width,S.orig.height),d=o.data,v=A.vib;
+  for(let i=0;i<s.length;i+=4){let r=LR[s[i]],g=LG[s[i+1]],b=LB[s[i+2]];
+    if(v){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),av=(r+g+b)/3,sat=mx?(mx-mn)/mx:0,k=v*.9*(1-sat);r+=(r-av)*k;g+=(g-av)*k;b+=(b-av)*k}
+    d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
+  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;exportImg();
+}
+SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;render()}));
+$('autoB').addEventListener('click',auto);
+$('resetB').addEventListener('click',()=>{S.adj={exp:0,con:0,temp:0,vib:0};syncSl();render()});
+const before=on=>{if(!S.orig)return;ox.putImageData(on?S.orig:S.out,0,0);$('badge').textContent=on?'Πριν':'Μετά'};
+$('cmpB').addEventListener('pointerdown',()=>before(true));['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmpB').addEventListener(ev,()=>before(false)));
+$('cmpB').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')before(true)});$('cmpB').addEventListener('keyup',()=>before(false));
+
+/* export */
+const fc=document.createElement('canvas');
+function exportImg(){
+  if(!S.out)return;const [a,b]=S.ratio.split(':').map(Number),W=S.out.width,H=S.out.height,want=a/b;
+  let cw=W,ch=Math.round(W/want);if(ch>H){ch=H;cw=Math.round(H*want)}
+  const sx=Math.round((W-cw)/2),sy=Math.round((H-ch)/2);fc.width=cw;fc.height=ch;fc.getContext('2d').drawImage(outC,sx,sy,cw,ch,0,0,cw,ch);
+  $('fin').src=fc.toDataURL('image/jpeg',.9);
+}
+$('ratios').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ratio=b.dataset.r;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x===b));exportImg()});
+const fname=()=>{const n=($('dname').value||'piato').trim().replace(/[^\p{L}\p{N}]+/gu,'-');return `${n}_${S.ratio.replace(':','x')}.jpg`};
+$('dlB').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=$('fin').src;a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(e){$('dlNote').hidden=false}});
+$('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname()});else throw 0}catch(e){$('dlNote').textContent='Η κοινοποίηση δεν υποστηρίζεται εδώ. Πάτα παρατεταμένα την εικόνα.'}});
+}
+</script>
+</body>
+</html>
