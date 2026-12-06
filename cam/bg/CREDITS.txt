@@ -1,0 +1,9 @@
+Background textures for Foodfoto Cam (v1.10, build 20261206.0335)
+
+All textures are from Poly Haven (https://polyhaven.com), released under
+CC0 1.0 (public domain dedication). Diffuse maps, 2K, re-encoded as JPEG.
+
+wood_table, wood_table_worn, white_oak_veneer, white_planks_clean,
+dark_rock, black_painted_planks, brushed_concrete, hessian_230, white_stucco
+
+Source pages: https://polyhaven.com/a/<name>
