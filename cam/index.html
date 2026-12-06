@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.17 · build 20261206.0400</span>
+  <span class="ver">v1.18 · build 20261206.0415</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -147,6 +147,12 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
   <div class="sl" id="cmpRow" hidden><label for="r_cmp">Πριν ◀ ▶ Μετά</label><input type="range" id="r_cmp" min="0" max="100" value="50"><output id="o_cmp"></output></div>
   <div id="edgeRow" hidden>
+    <div class="chips" id="selMode" style="margin-top:10px"></div>
+    <div id="ellRow" hidden>
+      <div class="sl"><label for="r_esz">Μέγεθος</label><input type="range" id="r_esz" min="10" max="98" value="60"><output id="o_esz">60%</output></div>
+      <div class="sl"><label for="r_eh">Ύψος</label><input type="range" id="r_eh" min="20" max="140" value="62"><output id="o_eh">62%</output></div>
+      <p class="honest" style="margin:0">Σύρε πάνω στη φωτογραφία για να μετακινήσεις τον κύκλο πάνω στο πιάτο.</p>
+    </div>
     <div class="chips" id="brush" style="margin-top:10px" hidden></div>
     <div class="sl" id="bszRow" hidden><label for="r_bsz">Μέγεθος πινέλου</label><input type="range" id="r_bsz" min="6" max="70" value="24"><output id="o_bsz">24</output></div>
     <div class="sl"><label for="r_edge">Άκρη πιάτου</label><input type="range" id="r_edge" min="-50" max="50" value="0"><output id="o_edge">0</output></div>
@@ -215,7 +221,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
     <div class="row"><button class="btnR" id="saveAll">Αποθήκευση όλων</button><button id="clearMenu">Άδειασμα</button></div>
   </div>
 </section>
-<footer><span id="installTip">Βάλ' το στην αρχική οθόνη: στο iPhone Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», στο Android μενού → «Εγκατάσταση εφαρμογής».</span><br><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.17 · build 20261206.0400 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer><span id="installTip">Βάλ' το στην αρχική οθόνη: στο iPhone Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», στο Android μενού → «Εγκατάσταση εφαρμογής».</span><br><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.18 · build 20261206.0415 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -299,7 +305,7 @@ function load(src,w,h,o={}){
   const tx=t.getContext('2d');tx.drawImage(work,0,0,tw,th);S.an=stats(tx.getImageData(0,0,tw,th).data,true,tw,th);
   const p=$('prev');p.width=work.width;p.height=work.height;p.getContext('2d').putImageData(S.orig,0,0);
   if(!S.stream){p.hidden=false;$('empty').hidden=true;$('ov').hidden=false}
-  S.conf=null;S.paint=null;S.pt={x:.5,y:.55};setViewFromAngle();checks();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);
+  S.conf=null;S.paint=null;S.pt={x:.5,y:.55};S.el.x=.5;S.el.y=.55;setViewFromAngle();checks();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);
   const st=o.style||S.carry;S.carry=null;const done=st?applyStyle(st):(toOriginal(),Promise.resolve());if(!o.quiet)$('s2').scrollIntoView({behavior:'smooth'});return done;
 }
 function checks(){
@@ -329,7 +335,7 @@ function doRender(){
   for(let i=0;i<s.length;i+=4){let r=LR[s[i]],g=LG[s[i+1]],b=LB[s[i+2]];
     if(v){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),av=(r+g+b)/3,sat=mx?(mx-mn)/mx:0,k=v*.9*(1-sat);r+=(r-av)*k;g+=(g-av)*k;b+=(b-av)*k}
     d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
-  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;if(S.bg!=='none'&&S.conf)composite();exportImg();drawCmp();
+  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;if(S.bg!=='none'&&S.conf)composite();exportImg();drawEll();drawCmp();
 }
 SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;render()}));
 $('autoB').addEventListener('click',auto);
@@ -405,7 +411,8 @@ function loadSeg(){
 async function segment(){
   if(!S.orig)return;
   bgst(segP?'Ξεχωρίζω το πιάτο…':'Φόρτωση εργαλείου φόντου (μόνο την πρώτη φορά)…');
-  let seg;try{seg=await loadSeg()}catch(e){bgst('Δεν φόρτωσε το εργαλείο φόντου. Έλεγξε τη σύνδεση στο internet και ξαναδοκίμασε.');return}
+  if(S.sel==='ell'){ellConf();buildMask();render();bgst('');return}
+  let seg;try{seg=await loadSeg()}catch(e){bgst('Δεν φόρτωσε το αυτόματο εργαλείο. Πέρασα στον «Κύκλο πιάτου»: βάλ\' τον πάνω στο πιάτο.');setSel('ell');return}
   bgst('Ξεχωρίζω το πιάτο…');await new Promise(r=>setTimeout(r,30));
   try{
     const M=768,sc=Math.min(1,M/Math.max(work.width,work.height)),c=mk(Math.round(work.width*sc),Math.round(work.height*sc));
@@ -457,7 +464,7 @@ $('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   S.bg=b.dataset.k;document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
   if(!on){bgst('');render()}else if(!S.conf)segment();else render()});
-outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig||S.brush!=='off')return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
+outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig||S.brush!=='off'||S.sel!=='auto')return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
 let mT=0;const remask=()=>{clearTimeout(mT);mT=setTimeout(()=>{buildMask();render()},60)};
 $('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;remask()});
 $('r_fea').addEventListener('input',e=>{S.fea=+e.target.value;$('o_fea').textContent=e.target.value+' px';remask()});
@@ -517,9 +524,10 @@ outC.addEventListener('pointermove',e=>{if(painting)paintAt(e)});
 ['pointerup','pointercancel'].forEach(ev=>outC.addEventListener(ev,()=>{painting=false}));
 
 /* my style + menu (v1.15) */
-const snapshot=()=>({adj:{...S.adj},bg:S.bg==='custom'&&!S.customImg?'none':S.bg,grp:S.grp,view:S.view,hz:S.hz,fea:S.fea,edge:S.edge,ratio:S.ratio});
+const snapshot=()=>({sel:S.sel,el:{...S.el},adj:{...S.adj},bg:S.bg==='custom'&&!S.customImg?'none':S.bg,grp:S.grp,view:S.view,hz:S.hz,fea:S.fea,edge:S.edge,ratio:S.ratio});
 function setRange(id,v,txt){$('r_'+id).value=v;$('o_'+id).textContent=txt}
 async function applyStyle(st){
+  if(st.sel){S.sel=st.sel;if(st.el)S.el={...S.el,s:st.el.s,r:st.el.r};selUi()}
   S.adj={...st.adj};syncSl();S.fea=st.fea??1;setRange('fea',S.fea,S.fea+' px');S.edge=st.edge??0;setRange('edge',S.edge,S.edge);
   S.hz=st.hz??.36;setRange('hz',Math.round(S.hz*100),Math.round(S.hz*100)+'%');
   if(st.ratio){S.ratio=st.ratio;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===S.ratio))}
@@ -574,6 +582,27 @@ if(GC){const s=document.createElement('script');s.async=true;s.dataset.goatcount
 /* install as an app, works offline after the first visit */
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)$('installTip').hidden=true;
+/* plate circle selection (v1.18): manual ellipse instead of the automatic cut-out */
+S.sel='auto';S.el={x:.5,y:.55,s:60,r:62};
+const SEL=[['auto','Αυτόματο'],['ell','Κύκλος πιάτου']];
+function selUi(){$('selMode').innerHTML=SEL.map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');
+  $('ellRow').hidden=S.sel!=='ell';setRange('esz',S.el.s,S.el.s+'%');setRange('eh',S.el.r,S.el.r+'%');outC.style.touchAction=S.sel==='ell'?'none':''}
+function setSel(k){S.sel=k;selUi();if(k==='ell'){if(S.view==='top'&&S.el.r===62)S.el.r=100;ellConf();buildMask();render()}else if(S.bg!=='none'){S.conf=null;segment()}}
+function ellConf(){if(!S.orig)return;const M=768,sc=Math.min(1,M/Math.max(work.width,work.height)),w=Math.round(work.width*sc),h=Math.round(work.height*sc);
+  const rx=S.el.s/100*w/2,ry=Math.max(2,rx*S.el.r/100),cx=S.el.x*w,cy=S.el.y*h,d=new Float32Array(w*h);
+  for(let y=0;y<h;y++){const dy=(y-cy)/ry;for(let x=0;x<w;x++){const dx=(x-cx)/rx,q=Math.sqrt(dx*dx+dy*dy);d[y*w+x]=q<1?.98:.02}}
+  S.conf={d,w,h};S.paint=null}
+function drawEll(){if(S.bg==='none'||S.sel!=='ell'||!S.orig)return;const W=outC.width,H=outC.height;ox.save();ox.strokeStyle='rgba(201,168,106,.95)';ox.lineWidth=Math.max(2,W/300);ox.setLineDash([W/60,W/90]);
+  ox.beginPath();ox.ellipse(S.el.x*W,S.el.y*H,S.el.s/100*W/2,Math.max(2,S.el.s/100*W/2*S.el.r/100),0,0,Math.PI*2);ox.stroke();ox.restore()}
+let eT=0;const reEll=()=>{clearTimeout(eT);eT=setTimeout(()=>{ellConf();buildMask();render()},30)};
+$('selMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSel(b.dataset.s)});
+$('r_esz').addEventListener('input',e=>{S.el.s=+e.target.value;$('o_esz').textContent=S.el.s+'%';reEll()});
+$('r_eh').addEventListener('input',e=>{S.el.r=+e.target.value;$('o_eh').textContent=S.el.r+'%';reEll()});
+let dragE=false;const moveEll=e=>{const r=outC.getBoundingClientRect();S.el.x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));S.el.y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));reEll()};
+outC.addEventListener('pointerdown',e=>{if(S.sel!=='ell'||S.bg==='none')return;dragE=true;try{outC.setPointerCapture(e.pointerId)}catch(_){}moveEll(e);e.preventDefault()});
+outC.addEventListener('pointermove',e=>{if(dragE)moveEll(e)});
+['pointerup','pointercancel'].forEach(ev=>outC.addEventListener(ev,()=>{dragE=false}));
+selUi();
 }
 </script>
 </body>
