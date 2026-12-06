@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.10 · build 20261206.0335</span>
+  <span class="ver">v1.11 · build 20261206.0340</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -130,9 +130,9 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <div class="sl"><label for="r_fea">Απαλή άκρη</label><input type="range" id="r_fea" min="0" max="10" step="1" value="1"><output id="o_fea">1 px</output></div>
   </div>
   <div class="row">
+    <button id="resetB">Αρχική</button>
     <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
     <button id="cmpB">Κράτα πατημένο: πριν</button>
-    <button id="resetB">Μηδενισμός</button>
   </div>
   <div id="sliders"></div>
   <h3 style="font-size:18px;margin:22px 0 10px">Φόντο</h3>
@@ -177,7 +177,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   </div>
   <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
 </section>
-<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.10 · build 20261206.0335 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.11 · build 20261206.0340 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -261,7 +261,7 @@ function load(src,w,h){
   const tx=t.getContext('2d');tx.drawImage(work,0,0,tw,th);S.an=stats(tx.getImageData(0,0,tw,th).data,true,tw,th);
   const p=$('prev');p.width=work.width;p.height=work.height;p.getContext('2d').putImageData(S.orig,0,0);
   if(!S.stream){p.hidden=false;$('empty').hidden=true;$('ov').hidden=false}
-  S.conf=null;S.pt={x:.5,y:.55};checks();auto();if(S.bg!=='none')segment();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);$('s2').scrollIntoView({behavior:'smooth'});
+  S.conf=null;S.pt={x:.5,y:.55};checks();toOriginal();$('s2').hidden=false;$('s3').hidden=false;stepOn(3);$('s2').scrollIntoView({behavior:'smooth'});
 }
 function checks(){
   const a=S.an,L=a.mean,c=a.cast;
@@ -294,7 +294,9 @@ function doRender(){
 }
 SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;render()}));
 $('autoB').addEventListener('click',auto);
-$('resetB').addEventListener('click',()=>{S.adj={exp:0,con:0,temp:0,vib:0};syncSl();render()});
+function toOriginal(){S.adj={exp:0,con:0,temp:0,vib:0};syncSl();
+  if(typeof pickBg==='function'&&S.bg!=='none')pickBg('none');else render()}
+$('resetB').addEventListener('click',toOriginal);
 const before=on=>{if(!S.orig)return;if(on)ox.putImageData(S.orig,0,0);else doRender();$('badge').textContent=on?'Πριν':'Μετά'};
 $('cmpB').addEventListener('pointerdown',()=>before(true));['pointerup','pointerleave','pointercancel'].forEach(ev=>$('cmpB').addEventListener(ev,()=>before(false)));
 $('cmpB').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')before(true)});$('cmpB').addEventListener('keyup',()=>before(false));
