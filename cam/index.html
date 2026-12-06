@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.26 · build 20261206.1425</span>
+  <span class="ver">v1.27 · build 20261206.1610</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -74,6 +74,9 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <main class="wrap">
 <section id="s1">
+  <details class="vguide" id="vguide"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Δες πώς δουλεύει (βίντεο 38″)</summary>
+    <video src="video/guide.mp4" poster="video/poster.jpg" controls playsinline muted preload="none"></video>
+  </details>
   <h2 style="font-size:20px;margin:4px 0 10px">Τι φωτογραφίζουμε;</h2>
   <div class="chips" id="dishes"></div>
   <div class="tip" id="tip"></div>
@@ -200,6 +203,10 @@ input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid 
 .coach.top .ar{align-self:flex-end;margin-right:6px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 .coach.bot .ar{animation-name:bobd}@keyframes bobd{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+.vguide{margin:0 0 12px}
+.vguide summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;list-style:none;font-weight:600;font-size:15px;-webkit-user-select:none;user-select:none}
+.vguide summary::-webkit-details-marker{display:none}
+.vguide video{display:block;width:100%;max-width:360px;margin:12px auto 0;border-radius:16px;background:#000}
 .mini{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
 footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </style>
@@ -239,7 +246,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </section>
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.26 · build 20261206.1425 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.27 · build 20261206.1610 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -298,6 +305,7 @@ $('camBtn').addEventListener('click',async()=>{
     else camErr('Η ζωντανή κάμερα δεν άνοιξε'+(n?` (${n})`:'')+'. Τράβηξε με την κάμερα του κινητού: η φωτογραφία ελέγχεται αμέσως μετά.');}
 });
 $('camAlt').addEventListener('click',()=>$('fCam').click());
+$('vguide').addEventListener('toggle',()=>{const v=$('vguide').querySelector('video');if($('vguide').open){track('video');try{v.play()}catch(e){}}else v.pause()});
 function liveLoop(){
   if(!S.stream)return;
   if(vid.readyState>=2){mx.drawImage(vid,0,0,64,48);const a=stats(mx.getImageData(0,0,64,48).data,false);liveHud(a)}
