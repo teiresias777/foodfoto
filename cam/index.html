@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4h8"/></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.04 · build 20261206.0255</span>
+  <span class="ver">v1.05 · build 20261206.0300</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -124,6 +124,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <h2>Έλεγχος &amp; βελτίωση</h2>
   <div class="checks" id="checks"></div>
   <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
+  <div id="edgeRow" hidden>
+    <div class="sl"><label for="r_edge">Άκρη πιάτου</label><input type="range" id="r_edge" min="-50" max="50" value="0"><output id="o_edge">0</output></div>
+    <div class="sl"><label for="r_fea">Απαλή άκρη</label><input type="range" id="r_fea" min="0" max="2" step="1" value="1"><output id="o_fea">1 px</output></div>
+  </div>
   <div class="row">
     <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
     <button id="cmpB">Κράτα πατημένο: πριν</button>
@@ -133,7 +137,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <h3 style="font-size:18px;margin:22px 0 10px">Φόντο</h3>
   <div class="bgs" id="bgs"></div>
   <p class="bgst" id="bgst" aria-live="polite"></p>
-  <div class="sl" id="edgeRow" hidden><label for="r_edge">Άκρη πιάτου</label><input type="range" id="r_edge" min="-50" max="50" value="0"><output id="o_edge">0</output></div>
   <p class="honest">Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
 </section>
 
@@ -160,7 +163,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   </div>
   <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
 </section>
-<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.04 · build 20261206.0255 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.05 · build 20261206.0300 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -176,7 +179,7 @@ const DISH=[
 ];
 const RAT=[{k:'1:1',n:'Τετράγωνο 1:1',d:'Μενού, QR, social'},{k:'4:3',n:'Οριζόντιο 4:3',d:'Κατάλογοι delivery'},{k:'16:9',n:'Φαρδύ 16:9',d:'Banner, εξώφυλλο'},{k:'4:5',n:'Κάθετο 4:5',d:'Instagram post'}];
 const SL=[{k:'exp',n:'Φωτεινότητα'},{k:'con',n:'Αντίθεση'},{k:'temp',n:'Θερμοκρασία'},{k:'vib',n:'Ζωντάνια'}];
-const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null,bg:'none',pt:{x:.5,y:.55},conf:null,edge:0};
+const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null,bg:'none',pt:{x:.5,y:.55},conf:null,edge:0,fea:1};
 const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
 const outC=$('outC'),ox=outC.getContext('2d');
 
@@ -356,16 +359,26 @@ async function segment(){
     buildMask();render();
   }catch(e){bgst('Δεν μπόρεσα να ξεχωρίσω το πιάτο σε αυτή τη φωτογραφία.')}
 }
-const maskC=mk(1,1);
+const maskC=mk(1,1),maskF=mk(1,1);
+function boxA(a,w,h,r){ /* separable box blur of the alpha channel, radius r */
+  const t=new Float32Array(w*h),n=2*r+1;
+  for(let y=0;y<h;y++){let acc=0;const o=y*w;for(let x=-r;x<=r;x++)acc+=a[(o+Math.min(w-1,Math.max(0,x)))*4+3];
+    for(let x=0;x<w;x++){t[o+x]=acc/n;acc+=a[(o+Math.min(w-1,x+r+1))*4+3]-a[(o+Math.max(0,x-r))*4+3]}}
+  for(let x=0;x<w;x++){let acc=0;for(let y=-r;y<=r;y++)acc+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){a[(y*w+x)*4+3]=acc/n;acc+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+}
 function buildMask(){
   if(!S.conf)return;const {d,w,h}=S.conf,t=.5-S.edge*.006;maskC.width=w;maskC.height=h;
-  const im=new ImageData(w,h),a=im.data;for(let i=0;i<d.length;i++){let v=(d[i]-t)/.16+.5;v=v<0?0:v>1?1:v;a[i*4+3]=v*255}
+  const im=new ImageData(w,h),a=im.data;for(let i=0;i<d.length;i++){let v=(d[i]-t)/.04+.5;v=v<0?0:v>1?1:v;a[i*4+3]=v*255}
   maskC.getContext('2d').putImageData(im,0,0);
+  const W=work.width,H=work.height,fx=maskF.getContext('2d',{willReadFrequently:true});maskF.width=W;maskF.height=H;
+  fx.imageSmoothingQuality='high';fx.drawImage(maskC,0,0,W,H);
+  if(S.fea>0){const fi=fx.getImageData(0,0,W,H);boxA(fi.data,W,H,S.fea);boxA(fi.data,W,H,S.fea);fx.putImageData(fi,0,0)}
 }
 const fgC=mk(1,1),tinyC=mk(1,1);
 function composite(){
   const W=outC.width,H=outC.height,fx=fgC.getContext('2d');fgC.width=W;fgC.height=H;
-  fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.imageSmoothingQuality='high';fx.drawImage(maskC,0,0,W,H);fx.globalCompositeOperation='source-over';
+  fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.drawImage(maskF,0,0,W,H);fx.globalCompositeOperation='source-over';
   ox.save();
   if(S.bg==='blur'){tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
     ox.imageSmoothingQuality='high';ox.drawImage(tinyC,0,0,W,H);ox.drawImage(fgC,0,0)}
@@ -377,7 +390,9 @@ $('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
   if(!on){bgst('');render()}else if(!S.conf)segment();else render()});
 outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig)return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
-$('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;buildMask();render()});
+let mT=0;const remask=()=>{clearTimeout(mT);mT=setTimeout(()=>{buildMask();render()},60)};
+$('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;remask()});
+$('r_fea').addEventListener('input',e=>{S.fea=+e.target.value;$('o_fea').textContent=e.target.value+' px';remask()});
 }
 </script>
 </body>
