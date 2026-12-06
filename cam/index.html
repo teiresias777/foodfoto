@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4h8"/></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.05 · build 20261206.0300</span>
+  <span class="ver">v1.07 · build 20261206.0310</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -136,6 +136,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <div id="sliders"></div>
   <h3 style="font-size:18px;margin:22px 0 10px">Φόντο</h3>
   <div class="bgs" id="bgs"></div>
+  <input type="file" accept="image/*" id="fBg" hidden>
   <p class="bgst" id="bgst" aria-live="polite"></p>
   <p class="honest">Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
 </section>
@@ -156,6 +157,17 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   <label for="dname" style="font-size:14px;color:var(--mut)">Όνομα πιάτου (για το όνομα αρχείου)</label>
   <input type="text" id="dname" placeholder="π.χ. Μουσακάς" style="margin:4px 0 12px">
   <div class="ratios" id="ratios"></div>
+  <h3 style="font-size:18px;margin:20px 0 10px">Λογότυπο</h3>
+  <div class="row" style="margin-top:0">
+    <label class="file"><span id="logoLbl">Πρόσθεσε το λογότυπό σου</span><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" id="fLogo"></label>
+    <button id="logoX" hidden>Αφαίρεση</button>
+  </div>
+  <div id="logoOpts" hidden>
+    <div class="chips" id="corners" style="margin-top:10px"></div>
+    <div class="sl"><label for="r_lsz">Μέγεθος</label><input type="range" id="r_lsz" min="6" max="35" value="16"><output id="o_lsz">16%</output></div>
+    <div class="sl"><label for="r_lop">Διαφάνεια</label><input type="range" id="r_lop" min="30" max="100" value="90"><output id="o_lop">90%</output></div>
+    <p class="honest" style="margin-top:0">Καλύτερα PNG με διάφανο φόντο. Το λογότυπο μένει αποθηκευμένο σε αυτό το κινητό για την επόμενη φορά.</p>
+  </div>
   <div class="final"><img id="fin" alt="Τελική φωτογραφία"></div>
   <div class="row" style="justify-content:center">
     <button class="btnR" id="dlB">Αποθήκευση</button>
@@ -163,7 +175,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   </div>
   <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
 </section>
-<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.05 · build 20261206.0300 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.07 · build 20261206.0310 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -291,6 +303,8 @@ function exportImg(){
   if(!S.out)return;const [a,b]=S.ratio.split(':').map(Number),W=S.out.width,H=S.out.height,want=a/b;
   let cw=W,ch=Math.round(W/want);if(ch>H){ch=H;cw=Math.round(H*want)}
   const sx=Math.round((W-cw)/2),sy=Math.round((H-ch)/2);fc.width=cw;fc.height=ch;fc.getContext('2d').drawImage(outC,sx,sy,cw,ch,0,0,cw,ch);
+  if(L.img){const x=fc.getContext('2d'),lw=cw*L.size/100,lh=lw*L.img.height/L.img.width,m=Math.min(cw,ch)*.04;
+    const px=L.pos[1]==='l'?m:cw-lw-m,py=L.pos[0]==='t'?m:ch-lh-m;x.globalAlpha=L.op/100;x.imageSmoothingQuality='high';x.drawImage(L.img,px,py,lw,lh);x.globalAlpha=1}
   $('fin').src=fc.toDataURL('image/jpeg',.9);
 }
 $('ratios').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ratio=b.dataset.r;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x===b));exportImg()});
@@ -299,7 +313,7 @@ $('dlB').addEventListener('click',()=>{try{const a=document.createElement('a');a
 $('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname()});else throw 0}catch(e){$('dlNote').textContent='Η κοινοποίηση δεν υποστηρίζεται εδώ. Πάτα παρατεταμένα την εικόνα.'}});
 /* background replacement (v1.04) */
-const BGS=[{k:'none',n:'Χωρίς αλλαγή'},{k:'blur',n:'Θόλωμα'},{k:'marble',n:'Λευκό μάρμαρο'},{k:'wood',n:'Σκούρο ξύλο'},{k:'slate',n:'Σχιστόλιθος'},{k:'linen',n:'Λινό'},{k:'white',n:'Λευκό'},{k:'black',n:'Μαύρο'}];
+const BGS=[{k:'none',n:'Χωρίς αλλαγή'},{k:'blur',n:'Θόλωμα'},{k:'marble',n:'Λευκό μάρμαρο'},{k:'wood',n:'Σκούρο ξύλο'},{k:'slate',n:'Σχιστόλιθος'},{k:'linen',n:'Λινό'},{k:'white',n:'Λευκό'},{k:'black',n:'Μαύρο'},{k:'custom',n:'Δικό μου φόντο'}];
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
 let segP=null;
@@ -307,10 +321,11 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const texCache={};
 function texture(k,W,H){
-  const key=k+W+'x'+H;if(texCache[key])return texCache[key];
+  const key=k+W+'x'+H+(k==='custom'?S.cid:'');if(texCache[key])return texCache[key];
   const c=mk(W,H),x=c.getContext('2d'),r=rnd(7),u=Math.max(W,H)/1000;
   const vign=(a)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,'+a+')');x.fillStyle=g;x.fillRect(0,0,W,H)};
   const noise=(n,col,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${col},${(r()*a).toFixed(3)})`;const s=(1+r()*2.5)*u;x.fillRect(r()*W,r()*H,s,s)}};
+  if(k==='custom'){const im=S.customImg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);return texCache[key]=c}
   if(k==='marble'){x.fillStyle='#efede9';x.fillRect(0,0,W,H);x.lineCap='round';
     for(let i=0;i<16;i++){x.strokeStyle=`rgba(${110+r()*40|0},${110+r()*40|0},${118+r()*40|0},${.12+r()*.25})`;x.lineWidth=(.6+r()*4)*u;x.beginPath();let px=r()*W,py=r()*H;x.moveTo(px,py);
       for(let j=0;j<5;j++){const nx=px+(r()-.3)*W*.5,ny=py+(r()-.5)*H*.5;x.quadraticCurveTo(px+(r()-.5)*W*.3,py+(r()-.5)*H*.3,nx,ny);px=nx;py=ny}x.stroke()}
@@ -329,8 +344,8 @@ function texture(k,W,H){
   return texCache[key]=c;
 }
 function swatches(){
-  $('bgs').innerHTML=BGS.map(b=>{let st='';if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
-    return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}"></i>${b.n}</button>`}).join('');
+  $('bgs').innerHTML=BGS.map(b=>{let st='';if(b.k==='custom'&&!S.customImg)st='background:repeating-linear-gradient(45deg,var(--card) 0 8px,var(--line) 8px 16px);display:grid;place-items:center;font-size:28px;font-style:normal;color:var(--mut)';else if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
+    return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}">${b.k==='custom'&&!S.customImg?'+':''}</i>${b.n}</button>`}).join('');
 }
 swatches();
 const bgst=t=>{$('bgst').textContent=t};
@@ -385,14 +400,37 @@ function composite(){
   else{ox.drawImage(texture(S.bg,W,H),0,0);ox.shadowColor='rgba(0,0,0,.42)';ox.shadowBlur=W/32;ox.shadowOffsetY=W/110;ox.drawImage(fgC,0,0);ox.shadowColor='transparent';ox.drawImage(fgC,0,0)}
   ox.restore();
 }
-$('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.bg=b.dataset.k;
-  document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+function pickBg(k){S.bg=k;document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
+  const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
+  if(!on){bgst('');render()}else if(!S.conf)segment();else render()}
+$('fBg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{S.customImg=im;S.cid=(S.cid||0)+1;swatches();pickBg('custom')};im.onerror=()=>bgst('Δεν άνοιξε αυτή η εικόνα. Δοκίμασε JPEG ή PNG.');im.src=u;e.target.value=''});
+$('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k==='custom'&&(!S.customImg||S.bg==='custom')){$('fBg').click();return}
+  S.bg=b.dataset.k;document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
   if(!on){bgst('');render()}else if(!S.conf)segment();else render()});
 outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig)return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
 let mT=0;const remask=()=>{clearTimeout(mT);mT=setTimeout(()=>{buildMask();render()},60)};
 $('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;remask()});
 $('r_fea').addEventListener('input',e=>{S.fea=+e.target.value;$('o_fea').textContent=e.target.value+' px';remask()});
+/* logo (v1.07) */
+const CORN=[['tl','Πάνω αριστερά'],['tr','Πάνω δεξιά'],['bl','Κάτω αριστερά'],['br','Κάτω δεξιά']];
+const L={img:null,pos:'br',size:16,op:90};
+try{const sv=JSON.parse(localStorage.getItem('ffcam_logo')||'null');if(sv){Object.assign(L,{pos:sv.pos,size:sv.size,op:sv.op});const im=new Image();im.onload=()=>{L.img=im;logoUi();exportImg()};im.src=sv.src}}catch(e){}
+function saveLogo(){try{if(!L.img){localStorage.removeItem('ffcam_logo');return}localStorage.setItem('ffcam_logo',JSON.stringify({src:L.img.src,pos:L.pos,size:L.size,op:L.op}))}catch(e){}}
+function logoUi(){const on=!!L.img;$('logoOpts').hidden=!on;$('logoX').hidden=!on;$('logoLbl').textContent=on?'Άλλαξε λογότυπο':'Πρόσθεσε το λογότυπό σου';
+  $('corners').innerHTML=CORN.map(([k,n])=>`<button class="chip" data-c="${k}" aria-pressed="${k===L.pos}">${n}</button>`).join('');
+  $('r_lsz').value=L.size;$('o_lsz').textContent=L.size+'%';$('r_lop').value=L.op;$('o_lop').textContent=L.op+'%'}
+logoUi();
+$('fLogo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const M=800,w=im.naturalWidth||M,h=im.naturalHeight||M,sc=Math.min(1,M/Math.max(w,h)),c=mk(Math.round(w*sc),Math.round(h*sc));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const fin=new Image();fin.onload=()=>{L.img=fin;saveLogo();logoUi();exportImg()};fin.src=c.toDataURL('image/png')};
+  im.src=u;e.target.value=''});
+$('logoX').addEventListener('click',()=>{L.img=null;saveLogo();logoUi();exportImg()});
+$('corners').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.pos=b.dataset.c;saveLogo();logoUi();exportImg()});
+$('r_lsz').addEventListener('input',e=>{L.size=+e.target.value;$('o_lsz').textContent=L.size+'%';saveLogo();exportImg()});
+$('r_lop').addEventListener('input',e=>{L.op=+e.target.value;$('o_lop').textContent=L.op+'%';saveLogo();exportImg()});
 }
 </script>
 </body>
