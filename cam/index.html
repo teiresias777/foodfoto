@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.29 · build 20261206.1635</span>
+  <span class="ver">v1.30 · build 20261206.1710</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -123,7 +123,17 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .honest{font-size:14px;color:var(--mut);margin-top:8px}
-.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.bgs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 8px;scrollbar-width:thin}
+.bgs button{flex:0 0 84px;scroll-snap-align:start}
+.stage{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 2px}
+.stage .out{display:flex;justify-content:center;background:#0d0a10}
+.stage .out canvas{width:auto!important;max-width:100%;max-height:38vh;height:auto}
+.tabs{display:flex;gap:6px;margin:8px 0 4px}
+.tabs button{flex:1;min-height:42px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--red);color:#0f0e0d;border-color:var(--red)}
+.panel{padding-top:6px}
+#bgTip{margin:0 0 8px}.tipline{font-size:14px;color:var(--mut)}#bgSug{margin-top:4px}
+#edgeRow:not([hidden])~#cutNote{display:none}
 .bgs button{height:auto;padding:6px;display:grid;gap:4px;justify-items:center;font-size:13px}
 .bgs button i{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background-size:cover;border:1px solid var(--line)}
 .bgs button[aria-pressed=true]{border:2px solid var(--red)}
@@ -144,12 +154,39 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 </style>
 <section class="sec" id="s2" hidden>
   <h2>Έλεγχος &amp; βελτίωση</h2>
-  <div class="stylebar"><span>Το στυλ μου</span><button id="styApply" disabled>Εφαρμογή</button><button id="stySave">Αποθήκευση</button></div>
-  <div class="checks" id="checks"></div>
-  <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
-  <div class="sl" id="cmpRow" hidden><label for="r_cmp">Πριν ◀ ▶ Μετά</label><input type="range" id="r_cmp" min="0" max="100" value="50"><output id="o_cmp"></output></div>
+  <div class="stage">
+    <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
+    <div class="sl" id="cmpRow" hidden><label for="r_cmp">Πριν ◀ ▶ Μετά</label><input type="range" id="r_cmp" min="0" max="100" value="50"><output id="o_cmp"></output></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-p="pFix" aria-selected="true">Διόρθωση</button>
+      <button role="tab" data-p="pBg" aria-selected="false">Φόντο</button>
+      <button role="tab" data-p="pCut" aria-selected="false">Κόψιμο</button>
+    </div>
+  </div>
+  <div class="panel" id="pFix">
+    <div class="row" style="margin-top:4px">
+      <button id="resetB">Αρχική</button>
+      <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
+      <button id="cmpB" aria-pressed="false">Σύγκριση</button>
+    </div>
+    <div id="sliders"></div>
+    <div class="checks" id="checks"></div>
+    <div class="stylebar"><span>Το στυλ μου</span><button id="styApply" disabled>Εφαρμογή</button><button id="stySave">Αποθήκευση</button></div>
+  </div>
+  <div class="panel" id="pBg" hidden>
+    <div id="bgTip"><span class="tipline">Διάλεξε φόντο σε <b>αντίθεση</b> με το πιάτο, για να ξεχωρίζει το φαγητό.</span><div id="bgSug"></div></div>
+    <div class="chips grps" id="grps"></div>
+    <div class="bgs" id="bgs"></div>
+    <input type="file" accept="image/*" id="fBg" hidden>
+    <p class="bgst" id="bgst" aria-live="polite"></p>
+    <div class="chips" id="views"></div>
+    <p class="honest" id="viewHint" style="margin:4px 0 0"></p>
+    <p class="honest" style="margin-top:2px">Υφές φόντου: <a href="https://polyhaven.com" style="color:inherit">Poly Haven</a> (CC0, ελεύθερες για κάθε χρήση).</p>
+  </div>
+  <div class="panel" id="pCut" hidden>
   <div id="edgeRow" hidden>
     <div class="chips" id="selMode" style="margin-top:10px"></div>
+    <div id="aiAsk" hidden style="margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--card);font-size:14px;line-height:1.45">Το <b>AI υψηλής ποιότητας</b> κόβει πολύ καθαρότερα τις άκρες (σάλτσες, ποτήρια, ψίχουλα). Την πρώτη φορά κατεβάζει περίπου <b>115 MB</b> και μετά μένει στο κινητό. Καλύτερα με Wi-Fi. Το κόψιμο παίρνει μερικά δευτερόλεπτα.<div class="row" style="margin-top:8px"><button class="btnR" id="aiGo">Κατέβασμα και χρήση</button><button id="aiNo">Όχι τώρα</button></div></div>
     <div id="ellRow" hidden>
       <div class="sl"><label for="r_esz">Μέγεθος</label><input type="range" id="r_esz" min="10" max="98" value="60"><output id="o_esz">60%</output></div>
       <div class="sl"><label for="r_eh">Ύψος</label><input type="range" id="r_eh" min="20" max="140" value="62"><output id="o_eh">62%</output></div>
@@ -161,25 +198,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <div class="sl" id="hzRow" hidden><label for="r_hz">Άκρη τραπεζιού</label><input type="range" id="r_hz" min="5" max="80" value="36"><output id="o_hz">36%</output></div>
     <div class="sl"><label for="r_fea">Απαλή άκρη</label><input type="range" id="r_fea" min="0" max="10" step="1" value="1"><output id="o_fea">1 px</output></div>
   </div>
-  <div class="row">
-    <button id="resetB">Αρχική</button>
-    <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
-    <button id="cmpB" aria-pressed="false">Σύγκριση πριν/μετά</button>
+  <p class="honest" id="cutNote">Το κόψιμο του πιάτου χρειάζεται μόνο όταν αλλάζεις φόντο. Διάλεξε πρώτα φόντο στην καρτέλα «Φόντο».</p>
   </div>
-  <div id="sliders"></div>
-  <h3 style="font-size:18px;margin:22px 0 10px">Φόντο</h3>
-  <div class="stylebar" id="bgTip" style="display:block;margin:0 0 12px">
-    <b style="display:block;margin-bottom:4px">Συμβουλή</b>
-    <span style="font-weight:400;font-size:15px">Διάλεξε φόντο που κάνει αντίθεση με το πιάτο, ώστε το φαγητό να ξεχωρίζει: σε ανοιχτόχρωμο πιάτο ταιριάζει σκούρο φόντο, σε σκούρο πιάτο ανοιχτό.</span>
-    <div id="bgSug" style="margin-top:8px"></div>
-  </div>
-  <div class="chips grps" id="grps"></div>
-  <div class="chips" id="views" style="margin-bottom:6px"></div>
-  <p class="honest" id="viewHint" style="margin:0 0 10px"></p>
-  <div class="bgs" id="bgs"></div>
-  <input type="file" accept="image/*" id="fBg" hidden>
-  <p class="bgst" id="bgst" aria-live="polite"></p>
-  <p class="honest" style="margin-top:2px">Υφές φόντου: <a href="https://polyhaven.com" style="color:inherit">Poly Haven</a> (CC0, ελεύθερες για κάθε χρήση).</p>
   <p class="honest">Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
 </section>
 
@@ -312,7 +332,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.29 · build 20261206.1635 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.30 · build 20261206.1710 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -520,6 +540,7 @@ async function segment(){
   if(!S.orig)return;
   bgst(segP?'Ξεχωρίζω το πιάτο…':'Φόρτωση εργαλείου φόντου (μόνο την πρώτη φορά)…');
   if(S.sel==='ell'){ellConf();buildMask();render();bgst('');return}
+  if(S.sel==='ai'){await aiSegment();return}
   let seg;try{seg=await loadSeg()}catch(e){bgst('Δεν φόρτωσε το αυτόματο εργαλείο. Πέρασα στον «Κύκλο πιάτου»: βάλ\' τον πάνω στο πιάτο.');setSel('ell');return}
   bgst('Ξεχωρίζω το πιάτο…');await new Promise(r=>setTimeout(r,30));
   try{
@@ -706,10 +727,12 @@ $('insAnd').addEventListener('click',async()=>{track('install-android');
   insHelp('<b>Android (Chrome)</b><br>1. Πάτα το μενού <b>⋮</b> πάνω δεξιά.<br>2. Πάτα <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>.<br>3. Επιβεβαίωσε. Το εικονίδιο του Foodfoto Cam εμφανίζεται στην οθόνη σου.')});
 /* plate circle selection (v1.18): manual ellipse instead of the automatic cut-out */
 S.sel='auto';S.el={x:.5,y:.55,s:60,r:62};
-const SEL=[['auto','Αυτόματο'],['ell','Κύκλος πιάτου']];
+const SEL=[['auto','Αυτόματο'],['ai','AI υψηλής ποιότητας'],['ell','Κύκλος πιάτου']];
 function selUi(){$('selMode').innerHTML=SEL.map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');
   $('ellRow').hidden=S.sel!=='ell';setRange('esz',S.el.s,S.el.s+'%');setRange('eh',S.el.r,S.el.r+'%');outC.style.touchAction=S.sel==='ell'?'none':''}
-function setSel(k){S.sel=k;selUi();if(k==='ell'){if(S.view==='top'&&S.el.r===62)S.el.r=100;ellConf();buildMask();render()}else if(S.bg!=='none'){S.conf=null;segment()}}
+function setSel(k){
+  if(k==='ai'&&!aiReady()){$('aiAsk').hidden=false;return}
+  $('aiAsk').hidden=true;S.sel=k;selUi();if(k==='ai'){if(S.bg!=='none'){S.conf=null;segment()}return}if(k==='ell'){if(S.view==='top'&&S.el.r===62)S.el.r=100;ellConf();buildMask();render()}else if(S.bg!=='none'){S.conf=null;segment()}}
 function ellConf(){if(!S.orig)return;const M=768,sc=Math.min(1,M/Math.max(work.width,work.height)),w=Math.round(work.width*sc),h=Math.round(work.height*sc);
   const rx=S.el.s/100*w/2,ry=Math.max(2,rx*S.el.r/100),cx=S.el.x*w,cy=S.el.y*h,d=new Float32Array(w*h);
   for(let y=0;y<h;y++){const dy=(y-cy)/ry;for(let x=0;x<w;x++){const dx=(x-cx)/rx,q=Math.sqrt(dx*dx+dy*dy);d[y*w+x]=q<1?.98:.02}}
@@ -730,10 +753,42 @@ function suggestBg(){if(!S.orig)return;const {width:w,height:h,data:d}=S.orig;le
   for(let y=Math.round(h*.35);y<h*.75;y+=4)for(let x=Math.round(w*.3);x<w*.7;x+=4){const i=(y*w+x)*4;s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}
   const L=s/n/255,light=L>.55,dark=L<.38;
   const pick=light?['dark_rock','wood_table','black_painted_planks','slate_floor']:dark?['white_stucco','white_oak_veneer','rough_concrete','marble_01']:['wood_table','dark_rock','white_planks_clean','hessian_230'];
-  const what=light?'Το πιάτο σου είναι ανοιχτόχρωμο. Προτείνουμε σκούρο φόντο:':dark?'Το πιάτο σου είναι σκουρόχρωμο. Προτείνουμε ανοιχτό φόντο:':'Για αυτό το πιάτο ταιριάζουν και ανοιχτά και σκούρα φόντα, όπως:';
-  $('bgSug').innerHTML=`<span style="font-size:14px;color:var(--mut)">${what}</span><div class="chips" style="margin-top:6px">${pick.map(k=>`<button class="chip" data-k="${k}">${IMGBG[k]}</button>`).join('')}</div>`}
+  const what=light?'Ανοιχτό πιάτο → σκούρο φόντο:':dark?'Σκούρο πιάτο → ανοιχτό φόντο:':'Ταιριάζουν και ανοιχτά και σκούρα:';
+  $('bgSug').innerHTML=`<div class="chips" style="margin-top:4px;align-items:center"><span style="flex:none;font-size:13px;color:var(--mut)">${what}</span>${pick.map(k=>`<button class="chip" data-k="${k}">${IMGBG[k]}</button>`).join('')}</div>`}
 $('bgSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,it=IMGS.find(x=>x[1]===k);if(it){S.grp=it[0];swatches()}
   bgst('Φόρτωση φόντου…');loadTex(k).then(()=>{bgst('');pickBg(k)}).catch(()=>bgst('Δεν φόρτωσε το φόντο. Έλεγξε τη σύνδεση.'))});
+/* tabs (v1.30) */
+function showTab(id){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));['pFix','pBg','pCut'].forEach(x=>$(x).hidden=x!==id)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.p)});
+/* high-quality AI cut-out (v1.30): BiRefNet lite (MIT) via transformers.js, on the phone */
+const TJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.min.js';
+const AIM='onnx-community/BiRefNet_lite-ONNX';
+let aiP=null;
+const aiReady=()=>{try{return localStorage.getItem('ffcam_ai')==='1'}catch(e){return false}};
+function loadAI(){
+  if(!aiP)aiP=(async()=>{const T=await import(TJS);T.env.allowLocalModels=false;
+    const prog=p=>{if(p&&p.status==='progress'&&p.total>5e6)bgst(`Κατέβασμα AI: ${Math.round(p.loaded/1048576)} / ${Math.round(p.total/1048576)} MB (μόνο την πρώτη φορά)`)};
+    const mk=d=>T.pipeline('background-removal',AIM,{device:d,dtype:'fp16',progress_callback:prog});
+    let gpu=false;try{gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+    if(gpu){try{return await mk('webgpu')}catch(e){}}
+    return await mk('wasm');
+  })().catch(e=>{aiP=null;throw e});
+  return aiP}
+async function aiSegment(){
+  if(!S.orig)return;bgst('Φόρτωση AI υψηλής ποιότητας…');
+  let seg;try{seg=await loadAI();try{localStorage.setItem('ffcam_ai','1')}catch(e){}}
+  catch(e){bgst('Το AI υψηλής ποιότητας δεν φόρτωσε σε αυτό το κινητό. Γύρισα στο «Αυτόματο».');S.sel='auto';selUi();S.conf=null;return segment()}
+  bgst('Το AI κόβει το πιάτο…');await new Promise(r=>setTimeout(r,30));
+  try{const t0=performance.now(),M=1024,sc=Math.min(1,M/Math.max(work.width,work.height)),c=mk(Math.round(work.width*sc),Math.round(work.height*sc));
+    c.getContext('2d').drawImage(work,0,0,c.width,c.height);
+    const out=await seg(c),w=out.width,h=out.height,ch=out.channels||4,src=out.data,d=new Float32Array(w*h);
+    for(let i=0;i<w*h;i++)d[i]=src[i*ch+ch-1]/255;
+    S.conf={d,w,h};S.paint=new Int8Array(w*h);buildMask();render();track('ai-cut');
+    bgst(`Έτοιμο σε ${((performance.now()-t0)/1000).toFixed(1)}″.`)}
+  catch(e){bgst('Το AI δεν μπόρεσε να κόψει αυτή τη φωτογραφία. Γύρισα στο «Αυτόματο».');S.sel='auto';selUi();S.conf=null;segment()}
+}
+$('aiGo').addEventListener('click',()=>{$('aiAsk').hidden=true;try{localStorage.setItem('ffcam_ai','1')}catch(e){}setSel('ai')});
+$('aiNo').addEventListener('click',()=>{$('aiAsk').hidden=true});
 }
 </script>
 </body>
