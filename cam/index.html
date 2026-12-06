@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.36 · build 20261206.1740</span>
+  <span class="ver">v1.37 · build 20261206.1815</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -98,6 +98,7 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
       <span class="pill" id="pAngle" hidden><i></i>Γωνία —</span>
       <span class="pill" id="pLight"><i></i>Φως —</span>
       <span class="pill" id="pCol"><i></i>Χρώμα —</span>
+      <button class="pill" id="pDish" hidden style="border:0;font:inherit;font-size:13px;cursor:pointer"></button>
     </div>
   </div>
   <div class="shoot">
@@ -341,7 +342,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.36 · build 20261206.1740 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.37 · build 20261206.1815 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -373,7 +374,7 @@ function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map
   $('gJar').setAttribute('display',pr==='jar'?'':'none');$('gBottle').setAttribute('display',pr==='bottle'?'':'none');$('gBox').setAttribute('display',pr==='box'?'':'none');
   if(pr){S.el.r=pr==='bottle'?300:pr==='jar'?150:120;S.el.s=pr==='bottle'?30:pr==='jar'?40:50}}
 showTip();
-$('dishes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.dish=DISH[+b.dataset.i];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));showTip()});
+$('dishes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.dish=DISH[+b.dataset.i];if(e.isTrusted)fdMan=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));showTip()});
 
 function setPill(el,lvl,txt){el.innerHTML=`<i style="background:${lvl===2?'var(--ok)':lvl===1?'var(--warn)':'var(--bad)'}"></i>${txt}`}
 function stepOn(n){[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
@@ -394,7 +395,7 @@ $('camBtn').addEventListener('click',async()=>{
     try{await Promise.race([vid.play(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     $('ov').hidden=false;$('hud').hidden=false;$('empty').hidden=true;$('shutter').hidden=false;
     $('camNote').textContent='Ακολούθησε τις ενδείξεις: όταν είναι όλες πράσινες, πάτα τη λήψη.';track('camera-ok');
-    startTilt();liveLoop();
+    startTilt();liveLoop();startDish();
   }catch(err){vid.hidden=true;$('camBtn').textContent='Ξαναδοκίμασε';const n=err&&err.name;track('camera-'+(n||'err'));
     if(n==='Insecure')camErr('Η ζωντανή κάμερα θέλει ασφαλή σύνδεση (https), που δεν είναι ακόμα ενεργή σε αυτή τη διεύθυνση. Πάτα «Τράβηξε με την κάμερα του κινητού»: η φωτογραφία ελέγχεται αμέσως μετά.');
     else if(inApp)camErr('Μέσα από Instagram ή Facebook η κάμερα δεν ανοίγει. Άνοιξε τη σελίδα στο '+(isIOS?'Safari ή στο Chrome':'Chrome')+'.');
@@ -791,7 +792,8 @@ let aiP={};
 /* phones get a small model: U^2-Net-p (Apache-2.0, 4.5 MB) run with onnxruntime-web; computers get BiRefNet lite 512 */
 const ORTV='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',U2='https://huggingface.co/BritishWerewolf/U-2-Netp/resolve/main/onnx/model.onnx';
 let u2P=null;
-function loadU2(){if(!u2P)u2P=(async()=>{const ort=await import(ORTV+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=ORTV;ort.env.wasm.numThreads=1;
+let ortP=null;function loadU2ort(){if(!ortP)ortP=import(ORTV+'ort.wasm.min.mjs').then(ort=>{ort.env.wasm.wasmPaths=ORTV;ort.env.wasm.numThreads=1;return {ort}}).catch(e=>{ortP=null;throw e});return ortP}
+function loadU2(){if(!u2P)u2P=(async()=>{const {ort}=await loadU2ort();
   const s=await ort.InferenceSession.create(U2,{executionProviders:['wasm']});return {ort,s}})().catch(e=>{u2P=null;throw e});return u2P}
 async function runU2(src){const {ort,s}=await loadU2(),Z=320,c=mk(Z,Z),x=c.getContext('2d');x.drawImage(src,0,0,Z,Z);
   const px=x.getImageData(0,0,Z,Z).data,f=new Float32Array(3*Z*Z),m=[.485,.456,.406],sd=[.229,.224,.225];
@@ -824,6 +826,29 @@ async function aiSegment(){
 if(MOBILE){$('aiAsk').innerHTML='Το <b>AI</b> ξεχωρίζει το πιάτο από το φόντο με ένα μικρό μοντέλο που τρέχει μέσα στο κινητό. Την πρώτη φορά κατεβάζει περίπου <b>5 MB</b>.<div class="row" style="margin-top:8px"><button class="btnR" id="aiGo">Κατέβασμα (5 MB) και χρήση</button><button id="aiNo">Όχι τώρα</button></div>'}
 $('aiGo').addEventListener('click',()=>{$('aiAsk').hidden=true;try{localStorage.setItem('ffcam_ai','1')}catch(e){}setSel('ai')});
 $('aiNo').addEventListener('click',()=>{$('aiAsk').hidden=true});
+/* dish recognition (v1.37): ConvNeXt-tiny Food-101 (Apache-2.0, ~34 MB), runs in the phone; suggests the shooting angle */
+const FD='https://huggingface.co/juan1211/pratos-convnext-tiny-food101/resolve/main/onnx/model_quantized.onnx';
+/* label:Greek name:DISH index (0 pasta/salad 45°, 1 pizza top 90°, 2 burger side, 3 glass side, 4 plate 45°) */
+const FDL='Μηλόπιτα:4|Χοιρινά παϊδάκια:4|Μπακλαβάς:4|Καρπάτσιο:1|Ταρτάρ μοσχαριού:4|Παντζαροσαλάτα:0|Λουκουμάδες:4|Μπιμπιμπάπ:1|Πουτίγκα ψωμιού:4|Μπουρίτο:2|Μπρουσκέτα:1|Σαλάτα Caesar:0|Κανόλι:4|Καπρέζε:1|Κέικ καρότου:2|Σεβίτσε:0|Τσίζκεϊκ:2|Πιατέλα τυριών:1|Κοτόπουλο κάρι:0|Κεσαντίγια:4|Φτερούγες κοτόπουλου:4|Κέικ σοκολάτας:2|Μους σοκολάτας:3|Τσούρος:4|Σούπα clam chowder:1|Κλαμπ σάντουιτς:2|Κροκέτες καβουριού:4|Κρεμ μπρουλέ:1|Κροκ μαντάμ:4|Καπκέικ:2|Αυγά γεμιστά:1|Ντόνατς:1|Ντάμπλινγκ:4|Εντάμαμε:1|Αυγά Μπενεντίκτ:4|Σαλιγκάρια:1|Φαλάφελ:4|Φιλέτο:4|Ψάρι με πατάτες:4|Φουά γκρα:4|Πατάτες τηγανητές:4|Κρεμμυδόσουπα:0|Αυγόφετες:4|Καλαμαράκια:4|Τηγανητό ρύζι:0|Παγωμένο γιαούρτι:3|Σκορδόψωμο:4|Νιόκι:0|Χωριάτικη σαλάτα:0|Τοστ τυριού:2|Σολομός σχάρας:4|Γουακαμόλε:1|Γκιόζα:4|Μπέργκερ:2|Σούπα:1|Χοτ ντογκ:2|Ουέβος ραντσέρος:1|Χούμους:1|Παγωτό:3|Λαζάνια / μουσακάς:4|Μπισκ αστακού:1|Σάντουιτς αστακού:2|Μακαρόνια με τυρί:0|Μακαρόν:1|Μίσο σούπα:1|Μύδια:0|Νάτσος:1|Ομελέτα:4|Δαχτυλίδια κρεμμυδιού:4|Στρείδια:1|Παντ τάι:0|Παέγια:1|Πανκέικ:2|Πανακότα:3|Πάπια Πεκίνου:4|Φο:1|Πίτσα:1|Μπριζόλα χοιρινή:4|Πουτίν:4|Μοσχαρίσια μπριζόλα:4|Σάντουιτς pulled pork:2|Ράμεν:1|Ραβιόλια:0|Κέικ red velvet:2|Ριζότο:0|Σαμόσα:4|Σασίμι:1|Χτένια:4|Σαλάτα φυκιών:0|Γαρίδες με γκριτς:0|Μακαρόνια μπολονέζ:0|Καρμπονάρα:0|Ανοιξιάτικα ρολά:4|Στέικ:4|Τούρτα φράουλα:2|Σούσι:1|Τάκος:2|Τακογιάκι:1|Τιραμισού:2|Ταρτάρ τόνου:4|Βάφλες:1'.split('|').map(s=>{const [n,g]=s.split(':');return {n,g:+g}});
+let fdP=null,fdOn=false,fdMan=false,fdT=0;
+const fdReady=()=>{try{return localStorage.getItem('ffcam_dish')==='1'}catch(e){return false}};
+function loadFD(){if(!fdP)fdP=(async()=>{const {ort}=await loadU2ort();return {ort,s:await ort.InferenceSession.create(FD,{executionProviders:['wasm']})}})().catch(e=>{fdP=null;throw e});return fdP}
+async function classify(src,sw,sh){const {ort,s}=await loadFD(),Z=224,c=mk(Z,Z),x=c.getContext('2d'),m=Math.min(sw,sh)*.875;
+  x.drawImage(src,(sw-m)/2,(sh-m)/2,m,m,0,0,Z,Z);const p=x.getImageData(0,0,Z,Z).data,f=new Float32Array(3*Z*Z),mu=[.485,.456,.406],sd=[.229,.224,.225];
+  for(let i=0;i<Z*Z;i++)for(let k=0;k<3;k++)f[k*Z*Z+i]=(p[i*4+k]/255-mu[k])/sd[k];
+  const o=await s.run({pixel_values:new ort.Tensor('float32',f,[1,3,Z,Z])}),l=o.logits.data;let mx=-1e9;for(const v of l)mx=Math.max(mx,v);
+  const e=Array.from(l,v=>Math.exp(v-mx)),z=e.reduce((a,b)=>a+b,0),g=[0,0,0,0,0];let bi=0;e.forEach((v,i)=>{g[FDL[i].g]+=v/z;if(v>e[bi])bi=i});
+  const gi=g.indexOf(Math.max(...g));return {n:FDL[bi].n,p:e[bi]/z,g:gi,gp:g[gi]}}
+function dishPill(t,lvl){const el=$('pDish');el.hidden=false;if(lvl==null){el.innerHTML=t;return}setPill(el,lvl,t)}
+async function dishLoop(){
+  if(!S.stream||!fdOn)return;
+  if(!S.dish.prod&&vid.readyState>=2&&!document.hidden){try{const r=await classify(vid,vid.videoWidth,vid.videoHeight);
+      if(r.p>=.5){dishPill(`${r.n} · ${DISH[r.g].t}`,2);if(!fdMan&&r.gp>=.6&&S.dish!==DISH[r.g]){S.dish=DISH[r.g];document.querySelectorAll('#dishes .chip').forEach((c,i)=>c.setAttribute('aria-pressed',i===r.g));showTip()}}
+      else dishPill('Δεν αναγνωρίζω ακόμα το πιάτο',1)}catch(e){dishPill('Η αναγνώριση δεν δούλεψε εδώ',0);fdOn=false;return}}
+  fdT=setTimeout(dishLoop,1500)}
+function startDish(){if(S.dish.prod)return;if(!fdReady()){dishPill('<b>Αναγνώριση πιάτου</b> · πάτα (34 MB)');return}
+  fdOn=true;dishPill('Φόρτωση αναγνώρισης…',1);loadFD().then(()=>{clearTimeout(fdT);dishLoop()}).catch(()=>{dishPill('Η αναγνώριση δεν φόρτωσε. Χρειάζεται internet την πρώτη φορά.',0);fdOn=false})}
+$('pDish').addEventListener('click',()=>{if(fdOn)return;try{localStorage.setItem('ffcam_dish','1')}catch(e){}track('dish-on');startDish()});
 /* zoom and crop after shooting (v1.32) */
 S.zoom=1;S.pan={x:.5,y:.5};
 let zT=0;const reZoom=()=>{clearTimeout(zT);zT=setTimeout(exportImg,25)};
