@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.23 · build 20261206.0455</span>
+  <span class="ver">v1.24 · build 20261206.0500</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -190,6 +190,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .final img{max-width:100%;max-height:60vh;border-radius:12px}
 input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .morelink{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:600 14px Jost,system-ui,sans-serif;background:#c9a86a;color:#0f0e0d;text-decoration:none;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px -6px #0006}
+.coach{position:fixed;inset:0;z-index:50;background:rgba(15,14,13,.72);display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));color:#f4efe6;-webkit-user-select:none;user-select:none}
+.coach.top{justify-content:flex-start}.coach.bot{justify-content:flex-end}
+.coach .bub{max-width:320px;background:#0f0e0d;border:1px solid #c9a86a;border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.45;text-align:left}
+.coach .bub b{color:#c9a86a}.coach .bub small{display:block;color:#a59b8c;margin-top:8px;font-size:13px}
+.coach .ar{width:56px;height:56px;color:#c9a86a;animation:bob 1s ease-in-out infinite}
+.coach.top .ar{align-self:flex-end;margin-right:6px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.coach.bot .ar{animation-name:bobd}@keyframes bobd{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
 .mini{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
 footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </style>
@@ -229,9 +237,10 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </section>
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.23 · build 20261206.0455 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.24 · build 20261206.0500 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
+<div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
 
 <script>
 {
@@ -593,7 +602,11 @@ if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||naviga
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 addEventListener('appinstalled',()=>{$('installTip').hidden=true;track('installed')});
 const insHelp=h=>{const p=$('insHelp');p.innerHTML=h;p.hidden=false};
-$('insIos').addEventListener('click',()=>{track('install-ios');
+function coach(chrome){const c=$('coach'),up='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>',dn=up.replace('M12 20V4M5 11l7-7 7 7','M12 4v16M5 13l7 7 7-7');
+  const bub=`<div class="bub">Πάτα το κουμπί <b>Κοινοποίηση</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> ${chrome?'εδώ πάνω δεξιά, στη γραμμή διεύθυνσης':'εδώ κάτω, στη μπάρα του Safari'} και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>.<small>${chrome?'Αν η γραμμή διεύθυνσης είναι κάτω, το κουμπί είναι εκεί. Αν δεν φαίνεται, πάτα ⋯ → Κοινοποίηση.':'Αν δεν φαίνεται, πάτα πρώτα τις τρεις τελείες ⋯.'} Πάτα οπουδήποτε για να κλείσει.</small></div>`;
+  c.className='coach '+(chrome?'top':'bot');c.innerHTML=chrome?up+bub:bub+dn;c.hidden=false}
+$('coach').addEventListener('click',()=>{$('coach').hidden=true});
+$('insIos').addEventListener('click',()=>{track('install-ios');coach(/CriOS/.test(navigator.userAgent));
   if(/CriOS/.test(navigator.userAgent)){insHelp('<b>iPhone (Chrome)</b><br>1. Πάτα το κουμπί <b>Κοινοποίηση</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> δεξιά στη γραμμή διεύθυνσης, πάνω. Αν δεν φαίνεται, πάτα τις <b>τρεις τελείες ⋯</b> και μετά <b>Κοινοποίηση</b>.<br>2. Κατέβα στη λίστα και πάτα <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>. Αν δεν τη βλέπεις, πάτα <b>«Περισσότερα»</b>.<br>3. Πάτα <b>Προσθήκη</b>.<br><span style="color:var(--mut)">Χρειάζεται iOS 16.4 ή νεότερο. Αλλιώς άνοιξε τη σελίδα στο Safari.</span>');$('insHelp').scrollIntoView({behavior:'smooth',block:'center'});return}
   insHelp('<b>iPhone (Safari)</b><br>1. Πάτα το κουμπί <b>Κοινοποίηση</b> του Safari <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> στη μπάρα κάτω. Αν δεν φαίνεται, πάτα πρώτα τις <b>τρεις τελείες ⋯</b>.<br>2. Κατέβα στη λίστα και πάτα <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>. Αν δεν τη βλέπεις, πάτα <b>«Περισσότερα»</b> ή <b>«Επεξεργασία ενεργειών»</b>.<br>3. Πάτα <b>Προσθήκη</b>.<br><span style="color:var(--mut)">Αν άνοιξες τη σελίδα μέσα από Instagram ή Facebook, άνοιξέ τη πρώτα στο Safari.</span>');
   $('insHelp').scrollIntoView({behavior:'smooth',block:'center'})});
