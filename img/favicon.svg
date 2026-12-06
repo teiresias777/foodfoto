@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f0e0d"/>
-  <circle cx="32" cy="32" r="20" fill="none" stroke="#c9a86a" stroke-width="3"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="30" fill="#c9a86a">f</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="19.25" fill="none" stroke="#c9a86a" stroke-width="5.5"/><g stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"><path d="M-5.77 -17.13L10.01 -7.89" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.77 -17.13L10.01 -7.89" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.77 -17.13L10.01 -7.89" transform="translate(32.00 32.00) rotate(240)"/></g></svg>

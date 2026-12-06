@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Foodfoto Cam · www.foodfoto.gr</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: practical kitchen tool, confident, quick — a shipped product
    IDEA: a chef's pass ticket rail: three tickets, shoot → fix → serve
    PICTURE: the viewfinder itself, with plate ring, thirds grid and angle level
-   COLOUR and TYPE: tomato red dominant, aubergine support, white ground; Outfit
+   COLOUR and TYPE: foodfoto.gr brand: black, gold #c9a86a, warm paper ground; Jost
    LAYOUT: one calm column, viewfinder first, sticky shutter on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101a);--ink:light-dark(#1d1420,#f4eef6);--mut:light-dark(#6b5f70,#b3a6b8);--red:#e8432a;--aub:light-dark(#2e1838,#3b2347);--card:light-dark(#f6f1f7,#21182a);--line:light-dark(#e6dde9,#33283d);--ok:#2f9e5b;--warn:#d98a0b}
+:root{color-scheme:light dark;--bg:light-dark(#faf7f1,#0f0e0d);--ink:light-dark(#0f0e0d,#f4efe6);--mut:light-dark(#655d52,#a59b8c);--red:#c9a86a;--bad:#d8402a;--aub:#0f0e0d;--card:light-dark(#f1ebdf,#1c1a17);--line:light-dark(#e2d9c8,#302b25);--ok:#2f9e5b;--warn:#d98a0b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 button,input,select{font:inherit}
 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9b7b3f;outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -31,17 +32,17 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 <style>
 .top{background:var(--aub);color:#fff}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--red);display:grid;place-items:center;flex:none}
-.top h1{font-size:22px;font-weight:800}
+.logo{width:36px;height:36px;border-radius:10px;flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(201,168,106,.35)}
+.top h1{font:italic 500 22px/1.1 "Playfair Display",Georgia,serif}
 .ver{margin-left:auto;font-size:13px;opacity:.8;white-space:nowrap}
 .steps{display:flex;gap:6px;padding-block:14px}
 .steps span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:var(--card);color:var(--mut);font-size:14px;font-weight:600}
-.steps span.on{background:var(--red);color:#fff}
+.steps span.on{background:var(--red);color:#0f0e0d}
 </style>
 <header class="top"><div class="wrap">
-  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4h8"/></svg></div>
+  <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.08 · build 20261206.0315</span>
+  <span class="ver">v1.09 · build 20261206.0320</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -60,7 +61,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid va
 .pill{background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
 .pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--ok)}
 .shoot{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 0;flex-wrap:wrap}
-.btnR{background:var(--red);color:#fff;border:0;font-weight:600}
+.btnR{background:var(--red);color:#0f0e0d;border:0;font-weight:600}
 .shutter{width:72px;height:72px;border-radius:50%;border:5px solid var(--red);background:#fff;padding:0}
 label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
@@ -79,7 +80,7 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
       <ellipse id="ring" cx="200" cy="150" rx="110" ry="110" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>
     </svg>
     <div class="empty" id="empty">
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="40" rx="26" ry="9" fill="#3b2347"/><ellipse cx="32" cy="36" rx="26" ry="9" fill="#fff"/><ellipse cx="32" cy="35" rx="15" ry="5" fill="#e8432a"/><path d="M22 20c2-6 8-6 10 0M34 16c2-6 8-6 10 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="40" rx="26" ry="9" fill="#2a2622"/><ellipse cx="32" cy="36" rx="26" ry="9" fill="#fff"/><ellipse cx="32" cy="35" rx="15" ry="5" fill="#c9a86a"/><path d="M22 20c2-6 8-6 10 0M34 16c2-6 8-6 10 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
       <div style="font-size:18px;font-weight:600">Βάλε το πιάτο δίπλα σε παράθυρο</div>
       <button class="btnR" id="camBtn">Άνοιξε την κάμερα</button>
     </div>
@@ -149,7 +150,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .final{margin-top:14px;text-align:center}
 .final img{max-width:100%;max-height:60vh;border-radius:12px}
 input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
-.morelink{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:600 14px Outfit,system-ui,sans-serif;background:#e8432a;color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px -6px #0006}
+.morelink{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:5;font:600 14px Jost,system-ui,sans-serif;background:#c9a86a;color:#0f0e0d;text-decoration:none;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px -6px #0006}
 footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </style>
 <section class="sec" id="s3" hidden>
@@ -175,7 +176,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   </div>
   <p class="note" id="dlNote">Αν το κουμπί δεν αποθηκεύει, πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση».</p>
 </section>
-<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.08 · build 20261206.0315 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.09 · build 20261206.0320 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -203,7 +204,7 @@ function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map
 showTip();
 $('dishes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.dish=DISH[+b.dataset.i];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));showTip()});
 
-function setPill(el,lvl,txt){el.innerHTML=`<i style="background:${lvl===2?'var(--ok)':lvl===1?'var(--warn)':'var(--red)'}"></i>${txt}`}
+function setPill(el,lvl,txt){el.innerHTML=`<i style="background:${lvl===2?'var(--ok)':lvl===1?'var(--warn)':'var(--bad)'}"></i>${txt}`}
 function stepOn(n){[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
 
 /* live camera */
@@ -268,7 +269,7 @@ function checks(){
    ['Χρώμα',Math.abs(c)>.12?0:Math.abs(c)>.07?1:2,c>.07?'Κίτρινο φως λάμπας. Κλείσε τα φώτα.':c<-.07?'Κρύο, μπλε. Διορθώνεται.':'Φυσικά χρώματα.'],
    ['Ευκρίνεια',a.sh<60?0:a.sh<180?1:2,a.sh<60?'Θολή. Στήριξε τους αγκώνες, ξανατράβηξε.':a.sh<180?'Λίγο μαλακή. Πάτα στην οθόνη για εστίαση.':'Καθαρή.']
   ];
-  $('checks').innerHTML=it.map(([n,l,t])=>`<div class="ck"><b><i style="background:${l===2?'var(--ok)':l===1?'var(--warn)':'var(--red)'}"></i>${n}</b><span>${t}</span></div>`).join('');
+  $('checks').innerHTML=it.map(([n,l,t])=>`<div class="ck"><b><i style="background:${l===2?'var(--ok)':l===1?'var(--warn)':'var(--bad)'}"></i>${n}</b><span>${t}</span></div>`).join('');
 }
 function auto(){
   const a=S.an,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
