@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>www.foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.15 · build 20261206.0440</span>
+  <span class="ver">v1.16 · build 20261206.0355</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -147,7 +147,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
   <div class="out"><canvas id="outC"></canvas><span class="pill badge" id="badge">Μετά</span></div>
   <div class="sl" id="cmpRow" hidden><label for="r_cmp">Πριν ◀ ▶ Μετά</label><input type="range" id="r_cmp" min="0" max="100" value="50"><output id="o_cmp"></output></div>
   <div id="edgeRow" hidden>
-    <div class="chips" id="brush" style="margin-top:10px"></div>
+    <div class="chips" id="brush" style="margin-top:10px" hidden></div>
     <div class="sl" id="bszRow" hidden><label for="r_bsz">Μέγεθος πινέλου</label><input type="range" id="r_bsz" min="6" max="70" value="24"><output id="o_bsz">24</output></div>
     <div class="sl"><label for="r_edge">Άκρη πιάτου</label><input type="range" id="r_edge" min="-50" max="50" value="0"><output id="o_edge">0</output></div>
     <div class="sl" id="hzRow" hidden><label for="r_hz">Άκρη τραπεζιού</label><input type="range" id="r_hz" min="5" max="80" value="36"><output id="o_hz">36%</output></div>
@@ -215,7 +215,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
     <div class="row"><button class="btnR" id="saveAll">Αποθήκευση όλων</button><button id="clearMenu">Άδειασμα</button></div>
   </div>
 </section>
-<footer><span id="installTip">Βάλ' το στην αρχική οθόνη: στο iPhone Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», στο Android μενού → «Εγκατάσταση εφαρμογής».</span><br><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.15 · build 20261206.0440 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+<footer><span id="installTip">Βάλ' το στην αρχική οθόνη: στο iPhone Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», στο Android μενού → «Εγκατάσταση εφαρμογής».</span><br><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.16 · build 20261206.0355 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 
@@ -503,9 +503,9 @@ function persp(x,im,W,H,view){
 }
 viewUi();
 /* brush refine (v1.15) */
-S.brush='off';S.bsz=24;
+S.brush='off';S.bsz=24;const BRUSH_ON=false; /* brush hidden for now (v1.16); set true to bring it back */
 const BR=[['off','Επιλογή πιάτου'],['add','Πινέλο + πιάτο'],['sub','Πινέλο − φόντο']];
-function brushUi(){$('brush').innerHTML=BR.map(([k,n])=>`<button class="chip" data-b="${k}" aria-pressed="${k===S.brush}">${n}</button>`).join('');$('bszRow').hidden=S.brush==='off';outC.style.touchAction=S.brush==='off'?'':'none'}
+function brushUi(){$('brush').hidden=!BRUSH_ON;if(!BRUSH_ON)S.brush='off';$('brush').innerHTML=BR.map(([k,n])=>`<button class="chip" data-b="${k}" aria-pressed="${k===S.brush}">${n}</button>`).join('');$('bszRow').hidden=S.brush==='off';outC.style.touchAction=S.brush==='off'?'':'none'}
 brushUi();
 $('brush').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.brush=b.dataset.b;brushUi()});
 $('r_bsz').addEventListener('input',e=>{S.bsz=+e.target.value;$('o_bsz').textContent=e.target.value});
