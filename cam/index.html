@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <span class="ver">v1.27 · build 20261206.1610</span>
+  <span class="ver">v1.28 · build 20261206.1625</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -74,9 +74,6 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <main class="wrap">
 <section id="s1">
-  <details class="vguide" id="vguide"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Δες πώς δουλεύει (βίντεο 38″)</summary>
-    <video src="video/guide.mp4" poster="video/poster.jpg" controls playsinline muted preload="none"></video>
-  </details>
   <h2 style="font-size:20px;margin:4px 0 10px">Τι φωτογραφίζουμε;</h2>
   <div class="chips" id="dishes"></div>
   <div class="tip" id="tip"></div>
@@ -203,10 +200,16 @@ input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid 
 .coach.top .ar{align-self:flex-end;margin-right:6px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 .coach.bot .ar{animation-name:bobd}@keyframes bobd{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
-.vguide{margin:0 0 12px}
-.vguide summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;list-style:none;font-weight:600;font-size:15px;-webkit-user-select:none;user-select:none}
-.vguide summary::-webkit-details-marker{display:none}
-.vguide video{display:block;width:100%;max-width:360px;margin:12px auto 0;border-radius:16px;background:#000}
+.guide{padding:22px 0 6px;border-top:1px solid var(--line);margin-top:10px}
+.guide h2{font-size:20px;margin-bottom:4px}.guide .gsub{margin:0 0 12px;color:var(--mut);font-size:15px}
+.guide details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 8px;padding:0 14px}
+.guide details>summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;font-weight:600;-webkit-user-select:none;user-select:none}
+.guide details>summary::-webkit-details-marker{display:none}
+.guide details>summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--mut)}.guide details[open]>summary::after{content:'−'}
+.guide ul,.guide ol{margin:0 0 14px;padding-left:20px}.guide li{margin-bottom:8px;line-height:1.5}
+.dish{margin:0 0 14px}.dish dt{font-weight:600;margin-top:10px;color:var(--ink)}.dish dd{margin:2px 0 0;color:var(--mut);line-height:1.5}
+.vguide{margin:0 0 8px}
+.vguide video{display:block;width:100%;max-width:360px;margin:4px auto 14px;border-radius:16px;background:#000}
 .mini{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
 footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 </style>
@@ -244,9 +247,71 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
     <div class="row"><button class="btnR" id="saveAll">Αποθήκευση όλων</button><button id="clearMenu">Άδειασμα</button></div>
   </div>
 </section>
+<section class="guide" id="guide">
+  <h2>Οδηγός &amp; μυστικά</h2>
+  <p class="gsub">Πώς δουλεύει η εφαρμογή, και τα κόλπα του επαγγελματία για καλύτερες φωτογραφίες με το κινητό.</p>
+
+  <details class="vguide" id="vguide"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Πώς δουλεύει (βίντεο 38″)</summary>
+    <video src="video/guide.mp4" poster="video/poster.jpg" controls playsinline muted preload="none"></video>
+    <ol>
+      <li><b>Λήψη:</b> διάλεξε τύπο πιάτου, άνοιξε την κάμερα και ακολούθησε τον κύκλο και τις ενδείξεις. Πάτα λήψη όταν είναι πράσινες.</li>
+      <li><b>Βελτίωση:</b> πάτα «Αυτόματη διόρθωση» ή ρύθμισε με το χέρι. Αν θες, άλλαξε το φόντο.</li>
+      <li><b>Εξαγωγή:</b> διάλεξε κάδρο (μενού, delivery, Instagram), βάλε λογότυπο και αποθήκευσε.</li>
+      <li><b>Όλο το μενού:</b> «Αποθήκευση» στο «Το στυλ μου» και «Επόμενο πιάτο», για να έχουν όλα τα πιάτα την ίδια εμφάνιση.</li>
+    </ol>
+  </details>
+
+  <details><summary>Φως: το πιο σημαντικό</summary>
+    <ul>
+      <li><b>Φως παραθύρου, από το πλάι ή λίγο από πίσω.</b> Αναδεικνύει την υφή και κάνει το φαγητό να γυαλίζει. Το φως από μπροστά το «πλακώνει».</li>
+      <li><b>Κλείσε τα φώτα του χώρου.</b> Το κίτρινο φως της λάμπας με το φως της μέρας δίνει παράξενα χρώματα.</li>
+      <li><b>Ήλιος κατευθείαν; Μαλάκωσέ τον.</b> Μια λευκή κουρτίνα, χαρτί ψησίματος ή ένα λευκό σεντόνι στο τζάμι κάνει τις σκιές απαλές.</li>
+      <li><b>Λευκό χαρτόνι απέναντι από το παράθυρο</b> (ή ένα λευκό μενού) ανοίγει τις σκοτεινές σκιές. Ένα <b>μαύρο</b> τις κάνει πιο δραματικές, ιδανικό για σκούρα πιάτα και κρέατα.</li>
+      <li><b>Ποτέ φλας.</b> Ισιώνει το φαγητό και καίει τις λάμψεις.</li>
+      <li><b>Καλύτερη ώρα:</b> πρωί ή απόγευμα, με φωτεινό αλλά όχι καυτό ήλιο. Φωτογράφιζε όλο το μενού την ίδια ώρα, για ίδια χρώματα.</li>
+    </ul>
+  </details>
+
+  <details><summary>Το κινητό σου</summary>
+    <ul>
+      <li><b>Καθάρισε τον φακό</b> με ένα μαλακό πανί. Στην κουζίνα μαζεύει λίπος και η φωτογραφία βγαίνει θαμπή.</li>
+      <li><b>Όχι ψηφιακό ζουμ.</b> Πλησίασε. Για λοξές και πλάγιες λήψεις, ο φακός <b>2x ή 3x</b> δίνει πιο φυσικές αναλογίες από τον ευρυγώνιο (1x).</li>
+      <li><b>Πάτα πάνω στο φαγητό</b> για εστίαση. Σύρε λίγο προς τα κάτω για πιο σκούρα φωτογραφία, ώστε να κρατήσεις λεπτομέρεια στα λευκά.</li>
+      <li><b>Σταθερά χέρια:</b> στήριξε τους αγκώνες στο τραπέζι ή ακούμπησε το κινητό σε ένα ποτήρι. Ένα μικρό τρίποδο κάνει θαύματα.</li>
+      <li><b>Πορτρέτο (θολό φόντο):</b> ωραίο για μπέργκερ και ποτά, αλλά πρόσεξε τις άκρες. Για κάτοψη μην το χρησιμοποιείς.</li>
+    </ul>
+  </details>
+
+  <details><summary>Στήσιμο πιάτου</summary>
+    <ul>
+      <li><b>Φωτογράφισε αμέσως.</b> Σε 2–3 λεπτά το φαγητό «πέφτει», στεγνώνει και χάνει τη λάμψη του.</li>
+      <li><b>Λίγο λάδι ή νερό με πινέλο</b> λίγο πριν τη λήψη δίνει φρεσκάδα και γυαλάδα.</li>
+      <li><b>Μικρότερη μερίδα, στο κέντρο, με ύψος.</b> Ένα γεμάτο πιάτο φαίνεται βαρύ στη φωτογραφία.</li>
+      <li><b>Καθαρό χείλος πιάτου.</b> Σκούπισε σταγόνες και δαχτυλιές με χαρτί κουζίνας.</li>
+      <li><b>Ένα στοιχείο ιστορίας</b> στο πλάι: μαχαιροπίρουνο, πετσέτα, ένα υλικό της συνταγής, ψωμί. Ένα, όχι πέντε.</li>
+      <li><b>Ίδια εικόνα σε όλο το μενού:</b> ίδιο φόντο, ίδια γωνία ανά κατηγορία, ίδια πιάτα.</li>
+    </ul>
+  </details>
+
+  <details><summary>Μυστικά ανά πιάτο</summary>
+    <dl class="dish">
+      <dt>Ζυμαρικά</dt><dd>Γωνία 45°. Στρίψε τα με πιρούνι σε «φωλιά» για ύψος. Λίγη σάλτσα από πάνω, τριμμένο τυρί και φρέσκο βασιλικό την τελευταία στιγμή.</dd>
+      <dt>Σαλάτες</dt><dd>Κάτοψη ή 45°. Ψέκασε λίγο νερό για φρεσκάδα. Το dressing στο πλάι ή τελευταία στιγμή, αλλιώς τα φύλλα μαραίνονται.</dd>
+      <dt>Πίτσα &amp; τάρτες</dt><dd>Κάτοψη 90°, ολόκληρη. Για να φανεί το λιωμένο τυρί, τράβα ένα κομμάτι λίγο έξω και φωτογράφισε πλάγια, χαμηλά.</dd>
+      <dt>Μπέργκερ &amp; σάντουιτς</dt><dd>Πλάγια, στο ύψος του, με φακό 2x–3x και φως από πίσω-πλάγια. Κόψε το στη μέση να φανεί η γέμιση. Μια οδοντογλυφίδα από πίσω το κρατάει όρθιο.</dd>
+      <dt>Σούπες &amp; ζεστά πιάτα</dt><dd>45° ή κάτοψη. Ο ατμός φαίνεται μόνο με φως από πίσω και σκούρο φόντο. Η γαρνιτούρα να επιπλέει στη μέση.</dd>
+      <dt>Κρέατα &amp; ψητά</dt><dd>Πλάγιο φως για να φανεί η κρούστα. Κόψε μια φέτα να φαίνεται το εσωτερικό και πέρασε λίγο λάδι για γυαλάδα. Σκούρο ξύλο ή πέτρα στο φόντο.</dd>
+      <dt>Ψάρι &amp; θαλασσινά</dt><dd>Φως ημέρας, όχι κίτρινο. Λεμόνι, μυρωδικά, λίγο λάδι. Ανοιχτό φόντο ή μπλε λινό για αίσθηση θάλασσας.</dd>
+      <dt>Γλυκά</dt><dd>Πλάγια ή 45°. Κόψε ένα κομμάτι για να φανούν οι στρώσεις. Άχνη ζάχαρη και σάλτσες στο τέλος. Το παγωτό μένει στην κατάψυξη ως την τελευταία στιγμή.</dd>
+      <dt>Καφές</dt><dd>Latte art από πάνω (κάτοψη). Freddo και φραπέ πλάγια, στο ύψος του ποτηριού, με φως από πίσω.</dd>
+      <dt>Ποτά &amp; κοκτέιλ</dt><dd>Πλάγια, στο ύψος του ποτηριού. Φως από πίσω για να «ανάψει» το υγρό. Γυάλισε το ποτήρι. Για θολάδα, βάλε το ποτήρι στην κατάψυξη 10 λεπτά.</dd>
+    </dl>
+  </details>
+</section>
+
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.27 · build 20261206.1610 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.28 · build 20261206.1625 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a>
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
