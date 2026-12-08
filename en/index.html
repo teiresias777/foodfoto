@@ -9,7 +9,7 @@
 <meta name="description" content="Professional menu photography for restaurants, hotels and cafés with character in Greece, with drone and video.">
 <link rel="alternate" hreflang="el" href="https://www.foodfoto.gr/">
 <link rel="alternate" hreflang="en" href="https://www.foodfoto.gr/en/">
-<!-- v1.53 · build 20261206.0440 -->
+<!-- v1.54 · build 20261208.1422 -->
 <style>
   :root {
     --ink: #0f0e0d;
@@ -306,7 +306,7 @@
     <p class="kicker">Contact</p>
     <h2>Let’s talk about your menu.</h2>
     <p class="lede">Send us your menu or a link to your venue and we’ll reply with a quote.</p>
-    <p class="line"><a class="mail" href="mailto:foodfotogr@gmail.com">foodfotogr@gmail.com</a></p>
+    <p class="line"><a class="mail" href="mailto:info@foodfoto.gr">info@foodfoto.gr</a></p>
     <div class="formwrap">
     <h3 class="formtitle">Contact form</h3>
     <p class="formsub">Tell us about your menu or your venue, and we’ll send you a quote.</p>
@@ -339,7 +339,7 @@
       <label>Message <textarea name="message" rows="4"></textarea></label>
       <button class="btn" type="submit">Send request</button>
     </form>
-    <p class="formsub" style="margin:18px 0 0">Or email us directly: <a href="mailto:foodfotogr@gmail.com" style="color:var(--ink);font-weight:600">foodfotogr@gmail.com</a></p>
+    <p class="formsub" style="margin:18px 0 0">Or email us directly: <a href="mailto:info@foodfoto.gr" style="color:var(--ink);font-weight:600">info@foodfoto.gr</a></p>
     </div>
     <script>
     (function(){try{if(new URLSearchParams(location.search).get('from')!=='cam')return;var f=document.getElementById('quote');var c=f.querySelector('input[name=svc]');if(c)c.checked=true;if(!f.message.value)f.message.value='I came from the Foodfoto Cam app.';}catch(e){}})();
@@ -348,7 +348,7 @@
       var f=e.target;
       var svc=[].slice.call(f.querySelectorAll('input[name=svc]:checked')).map(function(c){return c.value}).join(', ');
       var body=['Type of business: '+f.kind.value,'Interested in: '+(svc||'-'),'City: '+f.city.value,'Address: '+f.address.value,'Contact person: '+f.person.value,'Phone: '+f.phone.value,'Email: '+f.email.value,'','Message:',f.message.value].join('\n');
-      location.href='mailto:foodfotogr@gmail.com?subject='+encodeURIComponent('Quote request')+'&body='+encodeURIComponent(body);
+      location.href='mailto:info@foodfoto.gr?subject='+encodeURIComponent('Quote request')+'&body='+encodeURIComponent(body);
       return false;
     }
     </script>
@@ -362,7 +362,7 @@
 
 <footer>
   <span>© foodfoto.gr · Photo rights belong to their creators.</span>
-  <span>v1.53 · build 20261206.0440</span>
+  <span>v1.54 · build 20261208.1422</span>
 </footer>
 
 </body>
