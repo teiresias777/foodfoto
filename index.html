@@ -6,7 +6,7 @@
 <title>foodfoto.gr · Φωτογράφιση μενού για εστιατόρια γαστρονομίας</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Επαγγελματική φωτογράφιση μενού για εστιατόρια γαστρονομίας, ξενοδοχεία και καφέ με χαρακτήρα, με drone και βίντεο.">
-<!-- v1.43 · build 20261202.1905 -->
+<!-- v1.44 · build 20261208.1420 -->
 <style>
   :root {
     --ink: #0f0e0d;
@@ -291,7 +291,7 @@
     <p class="kicker">Επικοινωνία</p>
     <h2>Ας μιλήσουμε για το μενού σου.</h2>
     <p class="lede">Στείλε μας το μενού ή τον σύνδεσμο του χώρου και θα σου απαντήσουμε με προσφορά.</p>
-    <p class="line"><a class="mail" href="mailto:foodfotogr@gmail.com">foodfotogr@gmail.com</a></p>
+    <p class="line"><a class="mail" href="mailto:info@foodfoto.gr">info@foodfoto.gr</a></p>
     <div class="formwrap">
     <h3 class="formtitle">Φόρμα επικοινωνίας</h3>
     <p class="formsub">Πες μας για το μενού ή τον χώρο σου, και σου στέλνουμε προσφορά.</p>
@@ -324,7 +324,7 @@
       <label>Μήνυμα <textarea name="message" rows="4"></textarea></label>
       <button class="btn" type="submit">Αποστολή αιτήματος</button>
     </form>
-    <p class="formsub" style="margin:18px 0 0">Ή γράψε μας απευθείας: <a href="mailto:foodfotogr@gmail.com" style="color:var(--ink);font-weight:600">foodfotogr@gmail.com</a></p>
+    <p class="formsub" style="margin:18px 0 0">Ή γράψε μας απευθείας: <a href="mailto:info@foodfoto.gr" style="color:var(--ink);font-weight:600">info@foodfoto.gr</a></p>
     </div>
     <script>
     function sendQuote(e){
@@ -332,7 +332,7 @@
       var f=e.target;
       var svc=[].slice.call(f.querySelectorAll('input[name=svc]:checked')).map(function(c){return c.value}).join(', ');
       var body=['Τύπος επιχείρησης: '+f.kind.value,'Ενδιαφέρομαι για: '+(svc||'-'),'Πόλη: '+f.city.value,'Διεύθυνση: '+f.address.value,'Υπεύθυνος: '+f.person.value,'Τηλέφωνο: '+f.phone.value,'Email: '+f.email.value,'','Μήνυμα:',f.message.value].join('\n');
-      location.href='mailto:foodfotogr@gmail.com?subject='+encodeURIComponent('Αίτημα προσφοράς')+'&body='+encodeURIComponent(body);
+      location.href='mailto:info@foodfoto.gr?subject='+encodeURIComponent('Αίτημα προσφοράς')+'&body='+encodeURIComponent(body);
       return false;
     }
     </script>
@@ -346,7 +346,7 @@
 
 <footer>
   <span>© foodfoto.gr · Τα δικαιώματα των φωτογραφιών ανήκουν στους δημιουργούς τους.</span>
-  <span>v1.43 · build 20261202.1905</span>
+  <span>v1.44 · build 20261208.1420</span>
 </footer>
 
 </body>
