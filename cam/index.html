@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.71 · build 20261210.0458</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.72 · build 20261210.0518</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -273,7 +273,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .ratios button small{color:var(--mut);font-size:13px}
 .ratios button[aria-pressed=true]{border:2px solid var(--red)}
 .final{margin-top:14px;text-align:center}
-.final img{max-width:100%;max-height:60vh;border-radius:12px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.final img{max-width:100%;max-height:60vh;border-radius:12px;touch-action:pan-x pan-y;cursor:default;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
 .morelink{font:500 13px Jost,system-ui,sans-serif;color:#c9a86a;text-decoration:none;border:1px solid rgba(201,168,106,.5);border-radius:999px;padding:5px 12px;margin-left:auto}.morelink+.ver{margin-left:0}
 .intro{margin:4px 0 14px;padding:14px 16px;border-radius:14px;background:var(--card)}
@@ -445,7 +445,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.71 · build 20261210.0458 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.72 · build 20261210.0518 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -654,7 +654,7 @@ function syncSl(){SL.forEach(s=>{const v=Math.round((S.adj[s.k]||0)*100);$('r_'+
 
 /* render */
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(doRender);modeVis()}
-function modeVis(){const m=document.getElementById('bgMode'),on=!!(S.bg&&S.bg!=='none');if(m)m.hidden=!(on&&$('aBg').open);const sb=document.getElementById('shdBox');if(sb)sb.hidden=!on;const sn=document.getElementById('shdNone');if(sn)sn.hidden=on}
+function modeVis(){if(typeof outC!=='undefined')outC.style.touchAction=S.sel==='ell'&&S.bg&&S.bg!=='none'?'none':'';const m=document.getElementById('bgMode'),on=!!(S.bg&&S.bg!=='none');if(m)m.hidden=!(on&&$('aBg').open);const sb=document.getElementById('shdBox');if(sb)sb.hidden=!on;const sn=document.getElementById('shdNone');if(sn)sn.hidden=on}
 /* realistic shadow (v1.57): a soft shadow away from the light plus a tight contact shadow under the plate */
 S.shd=45;S.sdir='l';
 function shadowDraw(W,H){const k=S.shd/100;if(k<=0)return;const u=Math.max(W,H),dx=S.sdir==='l'?1:S.sdir==='r'?-1:0,ko=Math.min(k,1.3);ox.save();
@@ -719,6 +719,7 @@ function exportImg(){
   fc.width=ow;fc.height=oh;const fx=fc.getContext('2d');fx.imageSmoothingQuality='high';const png=S.png&&S.bg!=='none'&&S.conf;fx.drawImage(png?fgC:outC,sx,sy,cw,ch,0,0,ow,oh);cw=ow;ch=oh;
   if(L.img){const x=fc.getContext('2d'),lw=cw*L.size/100,lh=lw*L.img.height/L.img.width,m=Math.min(cw,ch)*.04;
     const px=L.pos[1]==='l'?m:cw-lw-m,py=L.pos[0]==='t'?m:ch-lh-m;x.globalAlpha=L.op/100;x.imageSmoothingQuality='high';x.drawImage(L.img,px,py,lw,lh);x.globalAlpha=1}
+  const zz=(S.zoom||1)>1.001;$('fin').style.touchAction=zz?'none':'';$('fin').style.cursor=zz?'grab':'';
   $('fin').src=png?fc.toDataURL('image/png'):fc.toDataURL('image/jpeg',.9);document.querySelector('.final').classList.toggle('chk',!!png);
 }
 $('ratios').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ratio=b.dataset.r;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x===b));exportImg()});
@@ -1041,7 +1042,7 @@ S.sel=(()=>{try{return localStorage.getItem('ffcam_ai')==='1'?'ai':'auto'}catch(
 const MOBILE=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(navigator.deviceMemory&&navigator.deviceMemory<=4);
 const SEL=[['ai','✨ AI · καλύτερο'],['auto','Γρήγορο (πάτημα)'],['ell','Σχήμα με το χέρι']];
 function selUi(){$('bgMode').innerHTML=[['auto','Χωρίς AI'],['ai','✨ Με AI · καλύτερο']].map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');$('selMode').innerHTML=SEL.map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');
-  $('ellRow').hidden=S.sel!=='ell';setRange('esz',S.el.s,S.el.s+'%');setRange('eh',S.el.r,S.el.r+'%');outC.style.touchAction=S.sel==='ell'?'none':''}
+  $('ellRow').hidden=S.sel!=='ell';setRange('esz',S.el.s,S.el.s+'%');setRange('eh',S.el.r,S.el.r+'%');outC.style.touchAction=S.sel==='ell'&&S.bg!=='none'?'none':''}
 function setSel(k){
   if(k==='ai'){try{localStorage.setItem('ffcam_ai','1')}catch(e){}}
   $('aiAsk').hidden=true;S.sel=k;selUi();if(k==='ai'){if(S.bg!=='none'){S.conf=null;segment()}return}if(k==='ell'){if(S.view==='top'&&S.el.r===62)S.el.r=100;ellConf();buildMask();render()}else if(S.bg!=='none'){S.conf=null;segment()}}
