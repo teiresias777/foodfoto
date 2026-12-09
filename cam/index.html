@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.65 · build 20261210.0320</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.66 · build 20261210.0340</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -437,7 +437,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.65 · build 20261210.0320 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.66 · build 20261210.0340 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -700,7 +700,7 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const texCache={};
 function texture(k,W,H){
-  const key=k+W+'x'+H+(k==='custom'?S.cid:'')+(k==='pick'?SOLID.pick[1]:'')+(IMGBG[k]||SOLID[k]?S.view+(S.view==='side'?S.hz:''):'');if(Object.keys(texCache).length>16)for(const q in texCache)delete texCache[q];if(texCache[key])return texCache[key];
+  const key=k+W+'x'+H+'|'+(S.autoK??'')+'|'+(S.texScale||'')+(k==='custom'?S.cid:'')+(k==='pick'?SOLID.pick[1]:'')+(IMGBG[k]||SOLID[k]?S.view+(S.view==='side'?S.hz:''):'');if(Object.keys(texCache).length>16)for(const q in texCache)delete texCache[q];if(texCache[key])return texCache[key];
   const c=mk(W,H),x=c.getContext('2d'),r=rnd(7),u=Math.max(W,H)/1000;
   const vign=(a)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,'+a+')');x.fillStyle=g;x.fillRect(0,0,W,H)};
   const noise=(n,col,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${col},${(r()*a).toFixed(3)})`;const s=(1+r()*2.5)*u;x.fillRect(r()*W,r()*H,s,s)}};
@@ -771,10 +771,47 @@ function composite(){$('hzRow').hidden=true;
   ox.save();
   if(S.bg==='blur'){tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
     ox.imageSmoothingQuality='high';ox.drawImage(tinyC,0,0,W,H);ox.drawImage(fgC,0,0)}
-  else{ox.drawImage(texture(S.bg,W,H),0,0);shadowDraw(W,H);ox.drawImage(fgC,0,0)}
+  else{const st=sceneStats(W,H);ox.drawImage(texture(S.bg,W,H),0,0);realBg(W,H,st);shadowDraw(W,H);ox.drawImage(fgC,0,0);lightWrap(W,H)}
   ox.restore();
 }
 function preferAI(){}
+/* realism (v1.66): the new table takes the photo's light, colour, depth, grain and scale */
+const smC=mk(1,1),smM=mk(1,1),blC=mk(1,1),tmpC=mk(1,1),grC=mk(1,1);
+function sceneStats(W,H){const w=96,h=Math.max(8,Math.round(96*H/W));smC.width=smM.width=w;smC.height=smM.height=h;
+  const a=smC.getContext('2d',{willReadFrequently:true}),b=smM.getContext('2d',{willReadFrequently:true});a.drawImage(outC,0,0,w,h);b.clearRect(0,0,w,h);b.drawImage(maskF,0,0,w,h);
+  const p=a.getImageData(0,0,w,h).data,m=b.getImageData(0,0,w,h).data;let r=0,g=0,bb=0,n=0,d=0,dn=0,R=0,G=0,B=0,N=0;
+  for(let i=0;i<w*h;i++){const q=i*4;R+=p[q];G+=p[q+1];B+=p[q+2];N++;if(m[q+3]<40){r+=p[q];g+=p[q+1];bb+=p[q+2];n++;
+    if(i%w<w-1&&m[q+7]<40){d+=Math.abs((p[q]+p[q+1]+p[q+2])-(p[q+4]+p[q+5]+p[q+6]))/3;dn++}}}
+  if(n<w*h*.08){r=R;g=G;bb=B;n=N}r/=n;g/=n;bb/=n;const L=(.299*r+.587*g+.114*bb)/255,mx=Math.max(r,g,bb,1);
+  /* texture scale from plate size (7): a plate is about 27 cm, the wood textures about 1 m across */
+  const bx=maskBox();S.texScale=bx?Math.max(.25,Math.min(.98,.27/Math.max(.15,bx.x1-bx.x0))):null;
+  return {L,tint:[r/mx,g/mx,bb/mx],noise:dn?d/dn:0}}
+function realBg(W,H,st){
+  /* 1 light & colour: warm/cool cast and brightness of the original scene */
+  ox.save();const t=st.tint,c=`rgb(${Math.round(255*(.55+.45*t[0]))},${Math.round(255*(.55+.45*t[1]))},${Math.round(255*(.55+.45*t[2]))})`;
+  ox.globalCompositeOperation='multiply';ox.globalAlpha=.55;ox.fillStyle=c;ox.fillRect(0,0,W,H);
+  ox.globalCompositeOperation='source-over';const dl=st.L-.45;if(dl<0){ox.globalAlpha=Math.min(.35,-dl*.8);ox.fillStyle='#000'}else{ox.globalAlpha=Math.min(.18,dl*.4);ox.fillStyle='#fff'}ox.fillRect(0,0,W,H);
+  /* 3 light direction: brighter where the light comes from */
+  ox.globalAlpha=1;const d=S.sdir,g=d==='t'?ox.createLinearGradient(0,0,0,H):ox.createLinearGradient(d==='r'?W:0,0,d==='r'?0:W,0);
+  g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');ox.fillStyle=g;ox.fillRect(0,0,W,H);ox.restore();
+  /* 2 depth of field: the far part of the table goes soft, more in low angles */
+  const k=S.autoK!=null?S.autoK:S.view==='side'?2.2:S.view==='top'?.5:1.2;if(k>.7){const s=Math.max(10,Math.round(W/(k>1.8?26:40)));
+    blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));const bx=blC.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(outC,0,0,blC.width,blC.height);
+    tmpC.width=W;tmpC.height=H;const tx=tmpC.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(blC,0,0,W,H);
+    const gm=tx.createLinearGradient(0,0,0,H);gm.addColorStop(0,'rgba(0,0,0,1)');gm.addColorStop(k>1.8?.55:.4,'rgba(0,0,0,.55)');gm.addColorStop(k>1.8?.85:.7,'rgba(0,0,0,0)');
+    tx.globalCompositeOperation='destination-in';tx.fillStyle=gm;tx.fillRect(0,0,W,H);ox.drawImage(tmpC,0,0)}
+  /* 5 grain: as much noise as the photo has */
+  const amt=Math.max(.04,Math.min(.3,(st.noise-2)/18));if(!grC.width||grC.width<2){grC.width=grC.height=192;const gx=grC.getContext('2d'),id=gx.createImageData(192,192);
+    for(let i=0;i<id.data.length;i+=4){const v=128+(Math.random()-.5)*110;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}gx.putImageData(id,0,0)}
+  ox.save();ox.globalCompositeOperation='overlay';ox.globalAlpha=amt;ox.fillStyle=ox.createPattern(grC,'repeat');ox.fillRect(0,0,W,H);ox.restore()}
+/* 4 edges: a touch of the new table's light wraps onto the plate rim, hiding any halo of the old table */
+const lwC=mk(1,1),mbC=mk(1,1);
+function lightWrap(W,H){const s=Math.max(6,Math.round(W/90));blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));
+  blC.getContext('2d').drawImage(texture(S.bg,W,H),0,0,blC.width,blC.height);
+  mbC.width=blC.width;mbC.height=blC.height;const mx=mbC.getContext('2d');mx.clearRect(0,0,mbC.width,mbC.height);mx.drawImage(maskF,0,0,mbC.width,mbC.height);
+  lwC.width=W;lwC.height=H;const lx=lwC.getContext('2d');lx.imageSmoothingQuality='high';lx.drawImage(blC,0,0,W,H);
+  lx.globalCompositeOperation='destination-out';lx.drawImage(mbC,0,0,W,H);lx.globalCompositeOperation='destination-in';lx.drawImage(maskF,0,0,W,H);
+  ox.save();ox.globalAlpha=.45;ox.drawImage(lwC,0,0);ox.restore()}
 function pickBg(k){S.bg=k;preferAI();document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
   const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
   if(!on){bgst('');render()}else if(!S.conf)segment();else render()}
@@ -817,15 +854,15 @@ $('r_lop').addEventListener('input',e=>{L.op=+e.target.value;$('o_lop').textCont
 /* shooting angle → background perspective (v1.13) */
 const VIEWS=[['top','Κάτοψη 90°'],['45','Λοξά 45°'],['side','Πλάγια 0–20°']];
 S.view='45';S.shotAng=null;S.hz=.36;
-function setViewFromAngle(){const a=S.shotAng!=null?S.shotAng:S.dish.ang,src=S.shotAng!=null?'από τη γωνία του κινητού στη λήψη':'από τον τύπο πιάτου';
+function setViewFromAngle(){const a=S.shotAng!=null?S.shotAng:S.dish.ang;S.autoK=S.shotAng!=null?Math.max(.5,Math.min(2.4,.5+(90-a)/75*1.9)):null;const src=S.shotAng!=null?'από τη γωνία του κινητού στη λήψη':'από τον τύπο πιάτου';
   S.view=a>=68?'top':a>=25?'45':'side';S.viewSrc=`Η γωνία των φόντων ορίστηκε ${src}. Άλλαξέ τη αν δεν ταιριάζει με τη φωτογραφία.`;S.shotAng=null;viewUi()}
 function viewUi(){$('views').innerHTML=VIEWS.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${k===S.view}">${n}</button>`).join('');$('viewHint').textContent=S.viewSrc||''}
-$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.viewSrc='Η γωνία των φόντων ορίστηκε από εσένα.';viewUi();render()});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.autoK=null;S.viewSrc='Η γωνία των φόντων ορίστηκε από εσένα.';viewUi();render()});
 let hzT=0;$('r_hz').addEventListener('input',e=>{S.hz=e.target.value/100;$('o_hz').textContent=e.target.value+'%';clearTimeout(hzT);hzT=setTimeout(render,40)});
 function persp(x,im,W,H,view){
   /* v1.65: one continuous table plane in every view: no studio sweep, no fold, and the texture never wraps (no seam) */
-  const N=Math.min(im.naturalWidth,im.naturalHeight),k=view==='side'?2.2:view==='top'?.5:1.2;
-  let base=N*.62;const Vt=()=>base*H/W*(1+k)*.55;
+  const N=Math.min(im.naturalWidth,im.naturalHeight),k=S.autoK!=null?S.autoK:view==='side'?2.2:view==='top'?.5:1.2;
+  let base=N*(S.texScale||.62);const Vt=()=>base*H/W*(1+k)*.55;
   let tot=0;for(let y=0;y<H;y++){const v=(y+.5)/H;tot+=Vt()*(1+k)/((1+k*v)**2)/H}
   const f=Math.min(1,(N-4)/tot,N*.98/(base*(1+k)));base*=f;
   x.imageSmoothingQuality='high';let ty=N-2;
