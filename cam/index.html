@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.62 · build 20261210.0230</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.63 · build 20261210.0255</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -437,7 +437,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.62 · build 20261210.0230 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.63 · build 20261210.0255 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -688,7 +688,11 @@ S.grp='basic';
 /* colour slider (v1.58): any hue, soft catalogue-style saturation, plus lightness */
 S.hue=30;S.lit=70;const pickCol=()=>`hsl(${S.hue} ${S.lit>85||S.lit<22?12:24}% ${S.lit}%)`;SOLID.pick=['Δικό μου χρώμα',pickCol()];
 S.tex={};
-function loadTex(k){return S.tex[k]?Promise.resolve(S.tex[k]):new Promise((ok,no)=>{const im=new Image();im.onload=()=>{S.tex[k]=im;ok(im)};im.onerror=no;im.src='bg/'+k+'.jpg'})}
+const WOOD=k=>(IMGS.find(x=>x[1]===k)||[])[0]==='wood';
+/* v1.63: wood grain runs away from the camera: textures with sideways grain are turned 90° */
+const ROT=new Set(['wood_table','wood_table_worn','smoked_walnut_veneer']);
+function rot90(im){const c=document.createElement('canvas');c.width=im.naturalHeight;c.height=im.naturalWidth;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);c.naturalWidth=c.width;c.naturalHeight=c.height;return c}
+function loadTex(k){return S.tex[k]?Promise.resolve(S.tex[k]):new Promise((ok,no)=>{const im=new Image();im.onload=()=>{S.tex[k]=ROT.has(k)?rot90(im):im;ok(S.tex[k])};im.onerror=no;im.src='bg/'+k+'.jpg?v=2'})}
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL='https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite';
 let segP=null;
@@ -701,7 +705,7 @@ function texture(k,W,H){
   const vign=(a)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,'+a+')');x.fillStyle=g;x.fillRect(0,0,W,H)};
   const noise=(n,col,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${col},${(r()*a).toFixed(3)})`;const s=(1+r()*2.5)*u;x.fillRect(r()*W,r()*H,s,s)}};
   if(k==='custom'){const im=S.customImg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);return texCache[key]=c}
-  if(IMGBG[k]&&S.view!=='top'){persp(x,S.tex[k],W,H,S.view);return texCache[key]=c}
+  if(IMGBG[k]&&(S.view!=='top'||WOOD(k))){persp(x,S.tex[k],W,H,S.view);return texCache[key]=c}
   if(IMGBG[k]){const im=S.tex[k],sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
     const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(255,255,255,.04)');x.fillStyle=g;x.fillRect(0,0,W,H);return texCache[key]=c}
   const sc2=(SOLID[k]||SOLID.white)[1];x.fillStyle=sc2;x.fillRect(0,0,W,H);
@@ -711,7 +715,7 @@ function texture(k,W,H){
 }
 function swatches(){
   $('grps').innerHTML=GROUPS.map(([g,n])=>`<button class="chip" data-g="${g}" aria-pressed="${g===S.grp}">${n}</button>`).join('');
-  $('bgs').innerHTML=GROUPS.map(([g,gn])=>`<h4 class="bgh">${gn}</h4>`+(g==='color'?`<div class="huebox"><div class="sl"><label for="r_hue">Χρώμα</label><input type="range" id="r_hue" min="0" max="360" value="${S.hue}"><i class="hsw" style="background:${pickCol()}"></i></div><div class="sl"><label for="r_lit">Φωτεινότητα</label><input type="range" id="r_lit" min="15" max="92" value="${S.lit}"><output>${S.lit}%</output></div></div>`:'')+`<div class="bgg">`+BGS.filter(b=>b.g===g).map(b=>{let st='';if(b.img)st=`background-image:url(bg/${b.k}-s.jpg)`;else if(b.col)st=`background:${b.col}`;else if(b.k==='custom'&&!S.customImg)st='background:repeating-linear-gradient(45deg,var(--card) 0 8px,var(--line) 8px 16px);display:grid;place-items:center;font-size:28px;font-style:normal;color:var(--mut)';else if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
+  $('bgs').innerHTML=GROUPS.map(([g,gn])=>`<h4 class="bgh">${gn}</h4>`+(g==='color'?`<div class="huebox"><div class="sl"><label for="r_hue">Χρώμα</label><input type="range" id="r_hue" min="0" max="360" value="${S.hue}"><i class="hsw" style="background:${pickCol()}"></i></div><div class="sl"><label for="r_lit">Φωτεινότητα</label><input type="range" id="r_lit" min="15" max="92" value="${S.lit}"><output>${S.lit}%</output></div></div>`:'')+`<div class="bgg">`+BGS.filter(b=>b.g===g).map(b=>{let st='';if(b.img)st=`background-image:url(bg/${b.k}-s.jpg?v=2)`;else if(b.col)st=`background:${b.col}`;else if(b.k==='custom'&&!S.customImg)st='background:repeating-linear-gradient(45deg,var(--card) 0 8px,var(--line) 8px 16px);display:grid;place-items:center;font-size:28px;font-style:normal;color:var(--mut)';else if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
     return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}">${b.k==='custom'&&!S.customImg?'+':''}</i>${b.n}</button>`}).join('')+'</div>').join('');
 }
 swatches();
@@ -820,7 +824,7 @@ $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 let hzT=0;$('r_hz').addEventListener('input',e=>{S.hz=e.target.value/100;$('o_hz').textContent=e.target.value+'%';clearTimeout(hzT);hzT=setTimeout(render,40)});
 function persp(x,im,W,H,view){
   /* 45°: floor in perspective. Side: seamless studio sweep (floor curves up into the back wall, no fold line). */
-  const N=Math.min(im.naturalWidth,im.naturalHeight),side=view==='side',k=side?4.5:1.7,hz=side?H*S.hz:0,TH=H-hz;
+  const N=Math.min(im.naturalWidth,im.naturalHeight),side=view==='side',k=side?4.5:view==='top'?.6:1.7,hz=side?H*S.hz:0,TH=H-hz;
   const base=N*.62,Vt=base*TH/W*(1+k)*.55,farSpan=Math.min(N*.98,base*(1+k)),rhoW=farSpan/W,band=H*.16;
   const sm=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
   x.imageSmoothingQuality='high';let ty=N-2;
