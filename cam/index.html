@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.68 · build 20261210.0400</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.69 · build 20261210.0415</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -442,7 +442,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.68 · build 20261210.0400 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.69 · build 20261210.0415 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -807,16 +807,29 @@ function realBg(W,H,st){
   /* 3 light direction: brighter where the light comes from */
   ox.globalAlpha=1;const d=S.sdir,g=d==='t'?ox.createLinearGradient(0,0,0,H):ox.createLinearGradient(d==='r'?W:0,0,d==='r'?0:W,0);
   g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');ox.fillStyle=g;ox.fillRect(0,0,W,H);ox.restore();
-  /* 2 depth of field: the far part of the table goes soft, more in low angles */
-  const k=S.autoK!=null?S.autoK:S.view==='side'?2.2:S.view==='top'?.5:1.2;if(k>.7){const s=Math.max(10,Math.round(W/(k>1.8?26:40)));
-    blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));const bx=blC.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(outC,0,0,blC.width,blC.height);
-    tmpC.width=W;tmpC.height=H;const tx=tmpC.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(blC,0,0,W,H);
-    const gm=tx.createLinearGradient(0,0,0,H);gm.addColorStop(0,'rgba(0,0,0,1)');gm.addColorStop(k>1.8?.55:.4,'rgba(0,0,0,.55)');gm.addColorStop(k>1.8?.85:.7,'rgba(0,0,0,0)');
-    tx.globalCompositeOperation='destination-in';tx.fillStyle=gm;tx.fillRect(0,0,W,H);ox.drawImage(tmpC,0,0)}
+  /* 2 depth of field (v1.69): smooth lens blur that grows with distance from the plate's plane, in three steps blended softly */
+  const k=S.autoK!=null?S.autoK:S.view==='side'?2.2:S.view==='top'?.5:1.2;if(k>.7)dof(W,H,k);
   /* 5 grain: as much noise as the photo has */
   const amt=Math.max(.04,Math.min(.3,(st.noise-2)/18));if(!grC.width||grC.width<2){grC.width=grC.height=192;const gx=grC.getContext('2d'),id=gx.createImageData(192,192);
     for(let i=0;i<id.data.length;i+=4){const v=128+(Math.random()-.5)*110;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}gx.putImageData(id,0,0)}
   ox.save();ox.globalCompositeOperation='overlay';ox.globalAlpha=amt;ox.fillStyle=ox.createPattern(grC,'repeat');ox.fillRect(0,0,W,H);ox.restore()}
+const dofC=mk(1,1),dlC=mk(1,1),dhC=mk(1,1);
+let canFilter=null;function hasFilter(){if(canFilter===null){try{const c=mk(4,4).getContext('2d');c.filter='blur(2px)';canFilter=c.filter==='blur(2px)'}catch(e){canFilter=false}}return canFilter}
+function blurred(src,W,H,r){ /* gaussian-like blur: canvas filter where available, else a soft down/up-scale pyramid */
+  dofC.width=W;dofC.height=H;const x=dofC.getContext('2d');x.clearRect(0,0,W,H);
+  if(hasFilter()){x.filter=`blur(${r.toFixed(1)}px)`;x.drawImage(src,0,0);x.filter='none';x.globalCompositeOperation='destination-over';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';return dofC}
+  let w=W,h=H,cur=src;const steps=Math.max(1,Math.round(Math.log2(Math.max(2,r))));
+  for(let i=0;i<steps;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);const t=i%2?dhC:dlC;t.width=w;t.height=h;const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(cur,0,0,w,h);cur=t}
+  x.imageSmoothingQuality='high';x.drawImage(cur,0,0,W,H);return dofC}
+const lvC=mk(1,1);
+function dof(W,H,k){const bx=maskBox(),fy=bx?Math.max(.25,Math.min(.85,(bx.y0+bx.y1)/2)):.6,u=Math.max(W,H)/1000,
+    maxR=(k>1.8?16:k>1?11:7)*u,src=mk(W,H);src.getContext('2d').drawImage(outC,0,0);
+  [[.33,.0],[.66,.0],[1,.0]].forEach(([f],n)=>{const b=blurred(src,W,H,maxR*f);lvC.width=W;lvC.height=H;const lx=lvC.getContext('2d');lx.drawImage(b,0,0);
+    /* each step reaches further down towards the plate; the sharp band sits on the plate */
+    const top=fy*H,end=top*(1-[.15,.45,.7][n]),g=lx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(Math.max(.01,end/H),'rgba(0,0,0,1)');g.addColorStop(Math.min(.99,(end+(top-end)*.9)/H),'rgba(0,0,0,0)');
+    if(n===0){const fb=Math.min(.99,(top+(H-top)*.55)/H);g.addColorStop(fb,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)')}else g.addColorStop(1,'rgba(0,0,0,0)');
+    lx.globalCompositeOperation='destination-in';lx.fillStyle=g;lx.fillRect(0,0,W,H);ox.drawImage(lvC,0,0)})}
 /* 4 edges: a touch of the new table's light wraps onto the plate rim, hiding any halo of the old table */
 const lwC=mk(1,1),mbC=mk(1,1);
 function lightWrap(W,H){const s=Math.max(6,Math.round(W/90));blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));
