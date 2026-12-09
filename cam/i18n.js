@@ -1,4 +1,4 @@
-/* Foodfoto Cam · English (i18n) · v1.06 · build 20261210.0135 · by Lambros Kazan
+/* Foodfoto Cam · English (i18n) · v1.07 · build 20261210.0230 · by Lambros Kazan
    Load at the very end of <body>, after the app's main script:  <script src="i18n.js"></script>
    Greek stays the default for Greek phones; everyone else gets English. The switch in the header
    saves the choice in localStorage 'ffcam_lang' ('el' | 'en') and reloads the page. */
@@ -170,7 +170,7 @@ var DICT={
  'Φόρτωση AI…':'Loading AI…','Το AI κόβει το πιάτο…':'The AI is cutting out the dish…',
 
  /* step 3: export */
- 'Εξαγωγή':'Export','Λήψη':'Shoot','Πριν':'Before','Διπλό πάτημα στην τιμή: επαναφορά':'Double-tap the value to reset',
+ 'Εξαγωγή':'Export','Κλείσιμο κάμερας':'Close camera','Πλήρης οθόνη':'Full screen','Πρόχειρο εργαλείων':'Tools sheet','Σύρε για μεγαλύτερο ή μικρότερο πάνελ':'Drag to resize the panel','Αποθηκεύτηκε':'Saved','Κοινοποιήθηκε':'Shared','Επόμενο πιάτο':'Next dish','Πάτα τη φωτογραφία για επανάληψη':'Tap the photo to replay','Η φωτογραφία σου είναι έτοιμη':'Your photo is ready','Λήψη':'Shoot','Πριν':'Before','Διπλό πάτημα στην τιμή: επαναφορά':'Double-tap the value to reset',
  'Όνομα πιάτου (για το όνομα αρχείου)':'Dish name (for the file name)',
  'π.χ. Μουσακάς':'e.g. Moussaka',
  'Τετράγωνο 1:1':'Square 1:1','Μενού, QR, social':'Menu, QR, social',
