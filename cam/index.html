@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.56 · build 20261210.0135</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.57 · build 20261210.0145</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -63,7 +63,8 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 .vf video,.vf canvas.prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vf svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vf .empty{position:relative;text-align:center;color:#fff;padding:20px;display:grid;gap:10px;justify-items:center}
-.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.hud{position:absolute;inset:10px;display:flex;gap:6px;flex-wrap:wrap;align-content:flex-end;pointer-events:none}.hud>*{pointer-events:auto}
+#pLight,#pCol{position:absolute;top:0;max-width:34%;white-space:normal;line-height:1.25}#pLight{left:0}#pCol{right:0;text-align:right}
 .pill{background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
 .pill i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--ok)}
 .shoot{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 0;flex-wrap:wrap}
@@ -73,7 +74,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .note{font-size:13px;color:var(--mut);text-align:center}
-.zsw{position:absolute;top:10px;right:10px;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55)}
+.zsw{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55)}
 .zsw button{min-height:40px;min-width:44px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:#fff;font-weight:600}
 .zsw button[aria-pressed=true]{background:#c9a86a;color:#0f0e0d}
 .snaprow{flex:0 0 100%;display:flex;justify-content:center}
@@ -81,17 +82,33 @@ label.file.snap{gap:10px;min-height:56px;padding:0 34px;border-radius:999px;bord
 label.file.snap:active{transform:scale(.97)}
 </style>
 <main class="wrap">
-<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT" hidden><div class="wbox"><svg class="wart" viewBox="0 0 240 170" fill="none" stroke="#c9a86a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M20 150h200"/>
-  <ellipse cx="168" cy="140" rx="38" ry="8"/><ellipse cx="168" cy="137" rx="24" ry="4.5"/>
-  <path d="M156 128c-3-6 3-9 0-15M168 126c-3-6 3-9 0-15M180 128c-3-6 3-9 0-15" stroke-width="1.8" opacity=".75"/>
-  <circle cx="70" cy="34" r="13"/>
-  <path d="M58 30c4-9 20-11 25-2"/>
-  <path d="M70 47v18M58 150l6-42h12l6 42"/>
-  <path d="M52 108c0-26 6-43 18-43s18 17 18 43z"/>
-  <path d="M80 72l22 4M62 74l26 10"/>
-  <rect x="100" y="66" width="26" height="18" rx="3"/><circle cx="113" cy="75" r="5"/><path d="M104 66l3-4h6l2 4"/>
-  <path d="M126 76l22 44" stroke-width="1.4" stroke-dasharray="3 5" opacity=".7"/>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT" hidden><div class="wbox"><svg class="wart" viewBox="0 0 320 220" aria-hidden="true" fill="none" stroke="#c9a86a" stroke-linecap="round" stroke-linejoin="round">
+<g stroke-width="1" opacity=".3"><path d="M302 6 226 120"/><path d="M318 18 250 122"/><path d="M288 2 204 118"/></g>
+<path d="M168 146h140" stroke-width="2.2"/><path d="M178 146v60M298 146v60" stroke-width="1.6"/><path d="M168 152h140" stroke-width="1" opacity=".45"/>
+<ellipse cx="240" cy="140" rx="40" ry="7.5" stroke-width="2"/>
+<ellipse cx="240" cy="138.5" rx="27" ry="4.5" stroke-width="1.1" opacity=".6"/>
+<path d="M219 137c4-10 10-14 21-14s17 4 21 14" stroke-width="1.8"/>
+<path d="M226 131c3 1 6 0 8-3M242 126c2 2 5 2 8 0M233 134c2-1 4-1 6 0M248 132c2 0 4-1 5-3" stroke-width="1" opacity=".8"/>
+<path d="M230 116c-4-5 4-8 0-13s4-8 0-12M242 112c-4-5 4-8 0-13s4-8 0-12M254 116c-4-5 4-8 0-13" stroke-width="1.1" opacity=".5"/>
+<path d="M120 50c-8-3-12-11-11-20 1-10 9-17 19-17 8 0 14 5 16 12" stroke-width="2"/>
+<path d="M109 28c4-11 16-17 27-12 5 2 8 6 9 10-7-3-14-2-20 2-5 3-10 3-16 0z" stroke-width="1.5"/>
+<path d="M128 52c2 0 5-1 7-3" stroke-width="1.6"/>
+<circle cx="117" cy="34" r="3" stroke-width="1.2" opacity=".7"/>
+<path d="M141 26h27a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3h-27a3 3 0 0 1-3-3V29a3 3 0 0 1 3-3z" stroke-width="2"/>
+<path d="M146 26l3-5h9l3 5" stroke-width="1.7"/>
+<path d="M163 40l9 9a7 7 0 0 1 0 10l-3 3a7 7 0 0 1-10 0l-7-7" stroke-width="1.9"/>
+<path d="M168 51l-6 6" stroke-width="1" opacity=".7"/>
+<path d="M141 31h-3" stroke-width="1.6"/>
+<path d="M175 63 226 127" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>
+<path d="M121 51l-1 9M131 52l3 8" stroke-width="1.7"/>
+<path d="M119 60c-13 3-20 13-22 28l-5 58h54l-4-58c-1-15-5-24-12-28" stroke-width="2.2"/>
+<path d="M123 62l6 14 6-14" stroke-width="1.3" opacity=".7"/>
+<path d="M129 76v40" stroke-width="1" opacity=".45"/>
+<path d="M137 66c10 6 15 13 16 20l2-38" stroke-width="2"/>
+<path d="M114 66c-2 12 2 21 10 24 6 2 12-8 18-40" stroke-width="2"/>
+<path d="M100 146l-6 54h11l5-46M120 154l6 46h11l-1-54" stroke-width="2"/>
+<path d="M94 200h-8M137 200h9" stroke-width="2.3"/>
+<path d="M24 206h296" stroke-width="1" opacity=".35"/>
 </svg><h2 id="wT">Καλώς ήρθες στο Foodfoto Cam</h2><div class="intro" style="background:transparent;padding:0;margin:0"><b style="font-weight:400;color:var(--mut)">Επαγγελματική φωτογραφία φαγητού, από το κινητό σου</b><ol><li><strong>Φωτογράφισε</strong>το πιάτο, με οδηγίες για γωνία και φως</li><li><strong>Βελτίωσε</strong>φως και χρώμα, και άλλαξε φόντο με AI</li><li><strong>Αποθήκευσε</strong>έτοιμη για μενού, Wolt/efood και social</li></ol><small>Δωρεάν. Όλα γίνονται μέσα στη συσκευή σου: οι φωτογραφίες σου δεν ανεβαίνουν πουθενά.</small></div><button class="btnR" id="wGo">Ξεκίνα</button></div></div>
 
 <section id="s1">
@@ -207,6 +224,11 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <div class="bgs" id="bgs"></div>
     <input type="file" accept="image/*" id="fBg" hidden>
     <p class="bgst" id="bgst" aria-live="polite"></p>
+    <div id="shdBox" hidden>
+      <div class="sl"><label for="r_shd">Σκιά</label><input type="range" id="r_shd" min="0" max="100" value="45"><output id="o_shd">45</output></div>
+      <div class="chips" id="shdDir"></div>
+      <p class="honest" style="margin:2px 0 6px">Η σκιά κάτω από το πιάτο κάνει το νέο φόντο να δείχνει αληθινό.</p>
+    </div>
     <div class="chips" id="views"></div>
     <p class="honest" id="viewHint" style="margin:4px 0 0"></p>
     <p class="honest" style="margin-top:2px">Υφές φόντου: <a href="https://polyhaven.com" style="color:inherit">Poly Haven</a> (CC0, ελεύθερες για κάθε χρήση).</p>
@@ -255,9 +277,12 @@ input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid 
 .bgmode{margin:6px 0 0;justify-content:center}.bgmode .chip{min-height:44px}
 .welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow:auto}
 .wbox{max-width:440px;width:100%;display:grid;gap:14px;text-align:left}
-.wart{width:min(78%,300px);justify-self:center;margin-bottom:4px}
+.wart{width:min(92%,380px);justify-self:center;margin-bottom:4px}
 .welcome h2{font:italic 500 26px/1.15 "Playfair Display",Georgia,serif}
 #wGo{min-height:52px;font-size:18px;margin-top:6px}
+.pngopt{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;font-weight:600;cursor:pointer}.pngopt input{width:22px;height:22px;accent-color:var(--red)}
+.final.chk img{background:repeating-conic-gradient(#d9d4ca 0 25%,#f4f1ea 0 50%) 0 0/18px 18px}
+a.pro{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;text-decoration:none}
 .tabhint{font-size:14px;color:var(--mut);margin:2px 0 8px}
 .aicard{margin:4px 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--red);background:var(--card);display:grid;gap:6px}
 .aicard b{font-size:16px}.aicard span{font-size:14px;color:var(--mut);line-height:1.45}.aicard button{justify-self:start}
@@ -288,6 +313,8 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   <label for="dname" style="font-size:14px;color:var(--mut)">Όνομα πιάτου (για το όνομα αρχείου)</label>
   <input type="text" id="dname" placeholder="π.χ. Μουσακάς" style="margin:4px 0 12px">
   <div class="ratios" id="ratios"></div>
+  <label class="pngopt"><input type="checkbox" id="pngT"><span>Διάφανο φόντο (PNG)</span></label>
+  <p class="honest" style="margin:2px 0 0">Για e-shop και καταλόγους: μόνο το πιάτο, χωρίς φόντο.</p>
   <div class="zoombar">
     <div class="sl" style="margin:12px 0 6px"><label for="r_zoom">Μεγέθυνση</label><input type="range" id="r_zoom" min="100" max="300" value="100"><output id="o_zoom">100%</output></div>
     <div class="row" style="margin-top:0"><button class="btnR" id="fillB">Γέμισε το κάδρο με το πιάτο</button><button id="zoomReset">Όλη η φωτογραφία</button></div>
@@ -314,6 +341,10 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
     <button id="addMenu">Πρόσθεσε στο μενού</button>
     <button id="nextB">Επόμενο πιάτο →</button>
   </div>
+  <div class="row" style="justify-content:center"><button id="baB">Πριν / Μετά για social</button></div>
+  <div id="baBox" hidden style="margin-top:12px;text-align:center"><img id="baImg" alt="Πριν / Μετά" style="max-width:100%;max-height:60vh;border-radius:12px">
+    <div class="row" style="justify-content:center"><button class="btnR" id="baSave">Αποθήκευση Πριν / Μετά</button><button id="baShare">Κοινοποίηση</button></div></div>
+  <div class="row" style="justify-content:center;margin-top:18px"><a class="btnR pro" id="proA" href="https://www.foodfoto.gr/?from=cam#epikoinonia">Θέλω επαγγελματική φωτογράφιση</a></div>
   <p class="note">Το «Επόμενο πιάτο» κρατάει φόντο, γωνία, ρυθμίσεις, κάδρο και λογότυπο, ώστε όλο το μενού να έχει το ίδιο στυλ.</p>
   <div class="cta" id="cta" hidden><button class="x" id="ctaX" aria-label="Κλείσιμο">✕</button><b>Επαγγελματική φωτογράφιση για όλο το μενού σας</b><p>Η εταιρεία μας έχει φωτογραφίσει πάνω από 500 καταστήματα εστίασης.</p><a class="btnR" id="ctaA" href="https://www.foodfoto.gr/?from=cam#epikoinonia">Ζητήστε προσφορά</a></div>
   <div id="menuBox" hidden>
@@ -388,7 +419,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.56 · build 20261210.0135 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.57 · build 20261210.0145 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -460,6 +491,26 @@ async function mainLens(st){try{
 (()=>{let seen=false;try{seen=localStorage.getItem('ffcam_welcome')==='1'}catch(e){}
   if(!seen){$('welcome').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('wGo').focus(),50)}
   $('wGo').addEventListener('click',()=>{try{localStorage.setItem('ffcam_welcome','1')}catch(e){}$('welcome').hidden=true;document.body.style.overflow='';window.scrollTo(0,0)})})();
+/* transparent PNG (v1.57) */
+S.png=false;
+$('pngT').addEventListener('change',e=>{S.png=e.target.checked;track('png-'+S.png);
+  if(S.png&&S.bg==='none'){S.grp='color';swatches();pickBg('white')}else if(S.png&&!S.conf){segment()}else exportImg()});
+/* before / after for social (v1.57) */
+function makeBA(){if(!S.orig||!outC.width)return;const W=outC.width,H=outC.height,q=Math.min(W,H),
+  sx=Math.round(Math.min(W-q,Math.max(0,(S.pan?S.pan.x:.5)*W-q/2))),sy=Math.round(Math.min(H-q,Math.max(0,(S.pan?S.pan.y:.5)*H-q/2))),Z=1080,c=mk(Z,Z),x=c.getContext('2d');
+  x.imageSmoothingQuality='high';x.drawImage(work,sx,sy,q/2,q,0,0,Z/2,Z);x.drawImage(outC,sx+q/2,sy,q/2,q,Z/2,0,Z/2,Z);
+  x.fillStyle='#c9a86a';x.fillRect(Z/2-3,0,6,Z);
+  const en=document.documentElement.lang==='en',lab=(t,px,al)=>{x.font='600 34px Jost, system-ui, sans-serif';const w=x.measureText(t).width+40,X=al==='l'?px:px-w;
+    x.fillStyle='rgba(15,14,13,.72)';x.beginPath();if(x.roundRect)x.roundRect(X,28,w,58,29);else x.rect(X,28,w,58);x.fill();x.fillStyle='#f4efe6';x.textBaseline='middle';x.fillText(t,X+20,58)};
+  lab(en?'BEFORE':'ΠΡΙΝ',28,'l');lab(en?'AFTER':'ΜΕΤΑ',Z-28,'r');
+  x.font='500 24px Jost, system-ui, sans-serif';const tag='Foodfoto Cam · foodfoto.gr',tw=x.measureText(tag).width+28;x.fillStyle='rgba(15,14,13,.65)';x.fillRect(Z-tw-20,Z-62,tw,40);x.fillStyle='#c9a86a';x.textBaseline='middle';x.fillText(tag,Z-tw-6,Z-42);
+  if(L.img){const lw=Z*.16,lh=lw*L.img.height/L.img.width;x.globalAlpha=.95;x.drawImage(L.img,24,Z-lh-24,lw,lh);x.globalAlpha=1}
+  $('baImg').src=c.toDataURL('image/jpeg',.9);$('baBox').hidden=false;$('baBox').scrollIntoView({behavior:'smooth',block:'center'});track('before-after')}
+const baName=()=>{const n=($('dname').value||'piato').trim().replace(/[^\p{L}\p{N}]+/gu,'-');return n+'_prin-meta.jpg'};
+$('baB').addEventListener('click',makeBA);
+$('baSave').addEventListener('click',()=>{const a=document.createElement('a');a.href=$('baImg').src;a.download=baName();document.body.appendChild(a);a.click();a.remove()});
+$('baShare').addEventListener('click',async()=>{try{const bl=await (await fetch($('baImg').src)).blob(),f=new File([bl],baName(),{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else throw 0}catch(e){}});
+$('proA').addEventListener('click',()=>track('pro-shoot'));
 /* 2× zoom (v1.40): uses the camera's zoom if it offers one, else a telephoto lens if the phone names one */
 let ZM=null;
 async function setupZoom(){ZM=null;$('zoomSw').hidden=true;try{
@@ -561,7 +612,14 @@ function syncSl(){SL.forEach(s=>{const v=Math.round(S.adj[s.k]*100);$('r_'+s.k).
 
 /* render */
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(doRender);modeVis()}
-function modeVis(){const m=document.getElementById('bgMode');if(m)m.hidden=!(S.bg&&S.bg!=='none'&&!$('pBg').hidden)}
+function modeVis(){const m=document.getElementById('bgMode'),on=!!(S.bg&&S.bg!=='none');if(m)m.hidden=!(on&&!$('pBg').hidden);const sb=document.getElementById('shdBox');if(sb)sb.hidden=!on}
+/* realistic shadow (v1.57): a soft shadow away from the light plus a tight contact shadow under the plate */
+S.shd=45;S.sdir='l';
+function shadowDraw(W,H){const k=S.shd/100;if(k<=0)return;const u=Math.max(W,H),dx=S.sdir==='l'?1:S.sdir==='r'?-1:0;ox.save();
+  ox.shadowColor=`rgba(0,0,0,${(.5*k).toFixed(3)})`;ox.shadowBlur=u*(.025+.04*k);ox.shadowOffsetX=dx*u*.03*k;ox.shadowOffsetY=u*(dx?.012:.025)*k;ox.drawImage(fgC,0,0);
+  ox.shadowColor=`rgba(0,0,0,${(.65*k).toFixed(3)})`;ox.shadowBlur=u*.006;ox.shadowOffsetX=dx*u*.002;ox.shadowOffsetY=u*.003;ox.drawImage(fgC,0,0);ox.restore()}
+const SDIR=[['l','Φως από αριστερά'],['t','Από πάνω'],['r','Από δεξιά']];
+function shdUi(){const d=document.getElementById('shdDir');if(d)d.innerHTML=SDIR.map(([k,n])=>`<button class="chip" data-d="${k}" aria-pressed="${k===S.sdir}">${n}</button>`).join('')}
 function lut(mul,c){const L=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let x=Math.min(1,i*mul/255);x=x+c*.6*(x-.5)*(1-Math.abs(2*x-1))*1.6;L[i]=Math.round(x*255)}return L}
 function doRender(){
   if(!S.orig)return;const A=S.adj,e=2**A.exp,t=A.temp;
@@ -590,15 +648,15 @@ function exportImg(){
   const z=S.zoom||1;cw=Math.round(cw/z);ch=Math.round(ch/z);
   const sx=Math.round(Math.min(W-cw,Math.max(0,S.pan.x*W-cw/2))),sy=Math.round(Math.min(H-ch,Math.max(0,S.pan.y*H-ch/2)));S.crop={sx,sy,cw,ch,W,H};
   const up=Math.max(1,1200/Math.max(cw,ch)),ow=Math.round(cw*up),oh=Math.round(ch*up);
-  fc.width=ow;fc.height=oh;const fx=fc.getContext('2d');fx.imageSmoothingQuality='high';fx.drawImage(outC,sx,sy,cw,ch,0,0,ow,oh);cw=ow;ch=oh;
+  fc.width=ow;fc.height=oh;const fx=fc.getContext('2d');fx.imageSmoothingQuality='high';const png=S.png&&S.bg!=='none'&&S.conf;fx.drawImage(png?fgC:outC,sx,sy,cw,ch,0,0,ow,oh);cw=ow;ch=oh;
   if(L.img){const x=fc.getContext('2d'),lw=cw*L.size/100,lh=lw*L.img.height/L.img.width,m=Math.min(cw,ch)*.04;
     const px=L.pos[1]==='l'?m:cw-lw-m,py=L.pos[0]==='t'?m:ch-lh-m;x.globalAlpha=L.op/100;x.imageSmoothingQuality='high';x.drawImage(L.img,px,py,lw,lh);x.globalAlpha=1}
-  $('fin').src=fc.toDataURL('image/jpeg',.9);
+  $('fin').src=png?fc.toDataURL('image/png'):fc.toDataURL('image/jpeg',.9);document.querySelector('.final').classList.toggle('chk',!!png);
 }
 $('ratios').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ratio=b.dataset.r;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x===b));exportImg()});
-const fname=()=>{const n=($('dname').value||'piato').trim().replace(/[^\p{L}\p{N}]+/gu,'-');return `${n}_${S.ratio.replace(':','x')}.jpg`};
+const fname=()=>{const n=($('dname').value||'piato').trim().replace(/[^\p{L}\p{N}]+/gu,'-');return `${n}_${S.ratio.replace(':','x')}.${S.png&&S.bg!=='none'&&S.conf?'png':'jpg'}`};
 $('dlB').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=$('fin').src;a.download=fname();document.body.appendChild(a);a.click();a.remove()}catch(e){$('dlNote').hidden=false}});
-$('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:'image/jpeg'});
+$('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:bl.type||'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname()});else throw 0}catch(e){$('dlNote').textContent='Η κοινοποίηση δεν υποστηρίζεται εδώ. Πάτα παρατεταμένα την εικόνα.'}});
 /* background replacement (v1.04) */
 const IMGS=[['wood','wood_table','Ρουστίκ ξύλο'],['wood','wood_table_worn','Καρυδιά'],['wood','smoked_walnut_veneer','Ανοιχτή καρυδιά'],['wood','oak_veneer_01','Δρυς'],['wood','white_oak_veneer','Ανοιχτή δρυς'],
@@ -689,7 +747,7 @@ function composite(){$('hzRow').hidden=!((IMGBG[S.bg]||SOLID[S.bg])&&S.view==='s
   ox.save();
   if(S.bg==='blur'){tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
     ox.imageSmoothingQuality='high';ox.drawImage(tinyC,0,0,W,H);ox.drawImage(fgC,0,0)}
-  else{ox.drawImage(texture(S.bg,W,H),0,0);ox.shadowColor='rgba(0,0,0,.42)';ox.shadowBlur=W/32;ox.shadowOffsetY=W/110;ox.drawImage(fgC,0,0);ox.shadowColor='transparent';ox.drawImage(fgC,0,0)}
+  else{ox.drawImage(texture(S.bg,W,H),0,0);shadowDraw(W,H);ox.drawImage(fgC,0,0)}
   ox.restore();
 }
 function preferAI(){}
@@ -707,6 +765,8 @@ $('bgs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 outC.addEventListener('click',e=>{if(S.bg==='none'||!S.orig||S.brush!=='off'||S.sel!=='auto')return;const r=outC.getBoundingClientRect();S.pt={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};segment()});
 let mT=0;const remask=()=>{clearTimeout(mT);mT=setTimeout(()=>{buildMask();render()},60)};
 $('r_edge').addEventListener('input',e=>{S.edge=+e.target.value;$('o_edge').textContent=e.target.value;remask()});
+shdUi();$('shdDir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sdir=b.dataset.d;shdUi();render()});
+let shT=0;$('r_shd').addEventListener('input',e=>{S.shd=+e.target.value;$('o_shd').textContent=e.target.value;clearTimeout(shT);shT=setTimeout(render,40)});
 $('r_fea').addEventListener('input',e=>{S.fea=+e.target.value;$('o_fea').textContent=e.target.value+' px';remask()});
 /* logo (v1.07) */
 const CORN=[['tl','Πάνω αριστερά'],['tr','Πάνω δεξιά'],['bl','Κάτω αριστερά'],['br','Κάτω δεξιά']];
@@ -793,7 +853,7 @@ $('mgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('clearMenu').addEventListener('click',()=>{S.menu=[];renderMenu()});
 $('nextB').addEventListener('click',()=>{S.carry=snapshot();$('dname').value='';window.scrollTo({top:0,behavior:'smooth'});
   $('batchSt').textContent='Τράβηξε ή διάλεξε το επόμενο πιάτο: θα πάρει το ίδιο στυλ.'});
-const toFile=(m)=>{const b=atob(m.url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],m.name,{type:'image/jpeg'})};
+const toFile=(m)=>{const b=atob(m.url.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],m.name,{type:m.url.slice(5,m.url.indexOf(';'))||'image/jpeg'})};
 $('saveAll').addEventListener('click',async()=>{if(!S.menu.length)return;const files=S.menu.map(toFile);track('save-all');
   try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});showCta();return}}catch(e){if(e&&e.name==='AbortError')return}
   for(const [i,m] of S.menu.entries()){const a=document.createElement('a');a.href=m.url;a.download=m.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350))}showCta()});
