@@ -1,4 +1,4 @@
-/* Foodfoto Cam · English (i18n) · v1.02 · build 20261210.0225 · by Lambros Kazan
+/* Foodfoto Cam · English (i18n) · v1.03 · build 20261210.0310 · by Lambros Kazan
    Load at the very end of <body>, after the app's main script:  <script src="i18n.js"></script>
    Greek stays the default for Greek phones; everyone else gets English. The switch in the header
    saves the choice in localStorage 'ffcam_lang' ('el' | 'en') and reloads the page. */
@@ -122,7 +122,7 @@ var DICT={
  /* backgrounds */
  'Χωρίς αλλαγή':'No change','Δικό μου φόντο':'My own background',
  'Βασικά':'Basics','Ξύλο':'Wood','Πέτρα':'Stone','Ύφασμα':'Fabric','Χρώματα':'Colors',
- 'Ρουστίκ ξύλο':'Rustic wood','Καρυδιά':'Walnut','Ανοιχτή καρυδιά':'Light walnut','Δρυς':'Oak','Ανοιχτή δρυς':'Light oak',
+ 'Ρουστίκ ξύλο':'Rustic wood','Σκούρο ξύλο':'Dark wood','Φυσική καρυδιά':'Natural walnut','Δρυς μόκα':'Mocha oak','Σφένδαμος':'Maple','Γκρι δρυς':'Gray oak','Ανθρακί ξύλο':'Charcoal wood','Καρυδιά':'Walnut','Ανοιχτή καρυδιά':'Light walnut','Δρυς':'Oak','Ανοιχτή δρυς':'Light oak',
  'Μαύρη πέτρα':'Black stone','Σκούρο μάρμαρο':'Dark marble',
  'Καρό τραπεζομάντιλο':'Gingham tablecloth','Λινάτσα':'Burlap','Μπλε λινό':'Blue linen','Ροζ βαμβάκι':'Pink cotton',
  'Κίτρινο πικέ':'Yellow piqué','Ψαροκόκαλο':'Herringbone','Γκρι ζακάρ':'Gray jacquard','Κόκκινο ζακάρ':'Red jacquard',
