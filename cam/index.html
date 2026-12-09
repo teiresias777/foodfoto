@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.58 · build 20261210.0200</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.59 · build 20261210.0204</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -283,7 +283,7 @@ input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid 
 .pngopt{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;font-weight:600;cursor:pointer}.pngopt input{width:22px;height:22px;accent-color:var(--red)}
 .final.chk img{background:repeating-conic-gradient(#d9d4ca 0 25%,#f4f1ea 0 50%) 0 0/18px 18px}
 a.pro{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;text-decoration:none}
-.huebox{margin-top:8px;padding:6px 12px;border-radius:12px;background:var(--card)}
+.huebox{margin:0 0 8px;padding:6px 12px;border-radius:12px;background:var(--card)}
 #r_hue{-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;background:linear-gradient(90deg,hsl(0 24% 60%),hsl(45 24% 60%),hsl(90 24% 60%),hsl(150 24% 60%),hsl(200 24% 60%),hsl(250 24% 60%),hsl(300 24% 60%),hsl(360 24% 60%))}
 #r_lit{-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;background:linear-gradient(90deg,#1e1d1b,#8a857d,#f4f2ee)}
 #r_hue::-webkit-slider-thumb,#r_lit::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #c9a86a}
@@ -424,7 +424,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.58 · build 20261210.0200 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.59 · build 20261210.0204 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -698,8 +698,8 @@ function texture(k,W,H){
 }
 function swatches(){
   $('grps').innerHTML=GROUPS.map(([g,n])=>`<button class="chip" data-g="${g}" aria-pressed="${g===S.grp}">${n}</button>`).join('');
-  $('bgs').innerHTML=GROUPS.map(([g,gn])=>`<h4 class="bgh">${gn}</h4><div class="bgg">`+BGS.filter(b=>b.g===g).map(b=>{let st='';if(b.img)st=`background-image:url(bg/${b.k}-s.jpg)`;else if(b.col)st=`background:${b.col}`;else if(b.k==='custom'&&!S.customImg)st='background:repeating-linear-gradient(45deg,var(--card) 0 8px,var(--line) 8px 16px);display:grid;place-items:center;font-size:28px;font-style:normal;color:var(--mut)';else if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
-    return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}">${b.k==='custom'&&!S.customImg?'+':''}</i>${b.n}</button>`}).join('')+'</div>'+(g==='color'?`<div class="huebox"><div class="sl"><label for="r_hue">Χρώμα</label><input type="range" id="r_hue" min="0" max="360" value="${S.hue}"><i class="hsw" style="background:${pickCol()}"></i></div><div class="sl"><label for="r_lit">Φωτεινότητα</label><input type="range" id="r_lit" min="15" max="92" value="${S.lit}"><output>${S.lit}%</output></div></div>`:'')).join('');
+  $('bgs').innerHTML=GROUPS.map(([g,gn])=>`<h4 class="bgh">${gn}</h4>`+(g==='color'?`<div class="huebox"><div class="sl"><label for="r_hue">Χρώμα</label><input type="range" id="r_hue" min="0" max="360" value="${S.hue}"><i class="hsw" style="background:${pickCol()}"></i></div><div class="sl"><label for="r_lit">Φωτεινότητα</label><input type="range" id="r_lit" min="15" max="92" value="${S.lit}"><output>${S.lit}%</output></div></div>`:'')+`<div class="bgg">`+BGS.filter(b=>b.g===g).map(b=>{let st='';if(b.img)st=`background-image:url(bg/${b.k}-s.jpg)`;else if(b.col)st=`background:${b.col}`;else if(b.k==='custom'&&!S.customImg)st='background:repeating-linear-gradient(45deg,var(--card) 0 8px,var(--line) 8px 16px);display:grid;place-items:center;font-size:28px;font-style:normal;color:var(--mut)';else if(b.k==='none')st='background:linear-gradient(135deg,#6f5644,#a58b6c)';else if(b.k==='blur')st='background:radial-gradient(circle at 50% 55%,#f4f0ea 0 28%,#7d6650 60%)';else st=`background-image:url(${texture(b.k,160,120).toDataURL('image/jpeg',.8)})`;
+    return `<button data-k="${b.k}" aria-pressed="${b.k===S.bg}"><i style="${st}">${b.k==='custom'&&!S.customImg?'+':''}</i>${b.n}</button>`}).join('')+'</div>').join('');
 }
 swatches();
 $('grps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grp=b.dataset.g;swatches()});
