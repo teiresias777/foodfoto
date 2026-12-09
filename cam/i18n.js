@@ -1,4 +1,4 @@
-/* Foodfoto Cam · English (i18n) · v1.01 · build 20261210.0140 · by Lambros Kazan
+/* Foodfoto Cam · English (i18n) · v1.02 · build 20261210.0225 · by Lambros Kazan
    Load at the very end of <body>, after the app's main script:  <script src="i18n.js"></script>
    Greek stays the default for Greek phones; everyone else gets English. The switch in the header
    saves the choice in localStorage 'ffcam_lang' ('el' | 'en') and reloads the page. */
@@ -117,7 +117,7 @@ var DICT={
  'Μέγεθος':'Size','Ύψος':'Height',
  'Σύρε πάνω στη φωτογραφία για να βάλεις το σχήμα πάνω στο πιάτο ή το προϊόν.':'Drag on the photo to place the shape over the dish or product.',
  'Μέγεθος πινέλου':'Brush size','Άκρη πιάτου':'Plate edge','Άκρη τραπεζιού':'Table edge','Απαλή άκρη':'Soft edge',
- 'Διάλεξε πρώτα φόντο από πάνω.':'Pick a background above first.',
+ 'Διάλεξε πρώτα φόντο από πάνω.':'Pick a background above first.','Διάλεξε πρώτα φόντο.':'Pick a background first.',
  'Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.':'It only fixes light and color and, if you want, changes the table. It never adds, removes or changes anything in the food: the customer gets what they see.',
  /* backgrounds */
  'Χωρίς αλλαγή':'No change','Δικό μου φόντο':'My own background',
