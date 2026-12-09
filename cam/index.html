@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.39 · build 20261210.0005</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.40 · build 20261210.0010</span>
 </div></header>
 <div class="wrap"><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -72,6 +72,9 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .note{font-size:13px;color:var(--mut);text-align:center}
+.zsw{position:absolute;top:10px;right:10px;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55)}
+.zsw button{min-height:40px;min-width:44px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:#fff;font-weight:600}
+.zsw button[aria-pressed=true]{background:#c9a86a;color:#0f0e0d}
 .snaprow{flex:0 0 100%;display:flex;justify-content:center}
 label.file.snap{gap:10px;min-height:56px;padding:0 34px;border-radius:999px;border:0;background:#d8402a;color:#fff;font-weight:600;font-size:19px;letter-spacing:.04em;box-shadow:0 8px 20px -8px rgba(216,64,42,.7)}
 label.file.snap:active{transform:scale(.97)}
@@ -105,6 +108,7 @@ label.file.snap:active{transform:scale(.97)}
       <span class="pill" id="pCol"><i></i>Χρώμα —</span>
       <button class="pill" id="pDish" hidden style="border:0;font:inherit;font-size:13px;cursor:pointer"></button>
     </div>
+    <div class="zsw" id="zoomSw" hidden role="group" aria-label="Ζουμ"><button data-z="1" aria-pressed="true">1×</button><button data-z="2" aria-pressed="false">2×</button></div>
   </div>
   <div class="shoot">
     <button class="shutter" id="shutter" aria-label="Λήψη" hidden></button>
@@ -363,7 +367,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.39 · build 20261210.0005 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.40 · build 20261210.0010 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -416,6 +420,20 @@ const camErr=m=>{const e=$('camErr');e.textContent=m;e.hidden=false;$('camAlt').
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),isCh=/CriOS/.test(navigator.userAgent),inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\//.test(navigator.userAgent);
 async function getCam(){const tries=[{video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
   let last;for(const c of tries){try{return await navigator.mediaDevices.getUserMedia(c)}catch(e){last=e;if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e}}throw last}
+/* 2× zoom (v1.40): uses the camera's zoom if it offers one, else a telephoto lens if the phone names one */
+let ZM=null;
+async function setupZoom(){ZM=null;$('zoomSw').hidden=true;try{
+  const t=S.stream.getVideoTracks()[0],cap=t.getCapabilities?t.getCapabilities():{};
+  if(cap.zoom&&cap.zoom.max>=2){ZM={mode:'zoom',min:cap.zoom.min||1}}
+  else{const ds=await navigator.mediaDevices.enumerateDevices(),tele=ds.find(d=>d.kind==='videoinput'&&/tele|τηλε/i.test(d.label));
+    if(tele)ZM={mode:'dev',tele:tele.deviceId,main:(t.getSettings()||{}).deviceId}}
+  if(ZM){$('zoomSw').hidden=false;zoomUi(1)}}catch(e){}}
+function zoomUi(z){document.querySelectorAll('#zoomSw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===z))}
+$('zoomSw').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!ZM||!S.stream)return;const z=+b.dataset.z;
+  try{if(ZM.mode==='zoom'){await S.stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:z===2?2:ZM.min}]})}
+    else{const id=z===2?ZM.tele:ZM.main;if(!id)return;S.stream.getTracks().forEach(t=>t.stop());
+      S.stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id},width:{ideal:1920},height:{ideal:1440}},audio:false});vid.srcObject=S.stream;try{await vid.play()}catch(_){}}
+    zoomUi(z);track('zoom-'+z)}catch(err){$('zoomSw').hidden=true}});
 $('camBtn').addEventListener('click',async()=>{
   $('camErr').hidden=true;$('camBtn').textContent='Άνοιγμα κάμερας…';
   try{
@@ -426,7 +444,7 @@ $('camBtn').addEventListener('click',async()=>{
     try{await Promise.race([vid.play(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     $('ov').hidden=false;$('hud').hidden=false;$('empty').hidden=true;$('shutter').hidden=false;
     $('camNote').textContent='Ακολούθησε τις ενδείξεις: όταν είναι όλες πράσινες, πάτα τη λήψη.';track('camera-ok');
-    startTilt();liveLoop();startDish();
+    startTilt();liveLoop();startDish();setupZoom();
   }catch(err){vid.hidden=true;$('camBtn').textContent='Ξαναδοκίμασε';const n=err&&err.name;track('camera-'+(n||'err'));
     if(n==='Insecure')camErr('Η ζωντανή κάμερα θέλει ασφαλή σύνδεση (https), που δεν είναι ακόμα ενεργή σε αυτή τη διεύθυνση. Πάτα «Τράβηξε με την κάμερα του κινητού»: η φωτογραφία ελέγχεται αμέσως μετά.');
     else if(inApp)camErr('Μέσα από Instagram ή Facebook η κάμερα δεν ανοίγει. Άνοιξε τη σελίδα στο '+(isIOS?'Safari ή στο Chrome':'Chrome')+'.');
