@@ -1,4 +1,4 @@
-/* Foodfoto Cam · English (i18n) · v1.03 · build 20261210.0310 · by Lambros Kazan
+/* Foodfoto Cam · English (i18n) · v1.04 · build 20261210.0450 · by Lambros Kazan
    Load at the very end of <body>, after the app's main script:  <script src="i18n.js"></script>
    Greek stays the default for Greek phones; everyone else gets English. The switch in the header
    saves the choice in localStorage 'ffcam_lang' ('el' | 'en') and reloads the page. */
@@ -87,6 +87,12 @@ var DICT={
  'Έλεγχος & βελτίωση':'Check & enhance',
  'Μετά':'After','Πριν ◀ ▶ Μετά':'Before ◀ ▶ After','Πριν | Μετά':'Before | After',
  'Τρόπος αλλαγής φόντου':'Background cut-out mode',
+ 'Φωτεινά σημεία':'Highlights','Σκιές':'Shadows','Υφή φαγητού':'Food texture','Χρώμα φαγητού':'Food color',
+ 'Φυσικό':'Natural','Ζεστό εστιατόριο':'Warm restaurant','Φωτεινό καφέ':'Bright café','Σκοτεινό moody':'Dark moody','Ίσιωμα':'Leveling',
+ 'Ενιαίο ύφος σε όλα':'One look for all','Κατάλογος PDF':'PDF catalogue','Χρειάζονται τουλάχιστον 2 πιάτα στο μενού.':'You need at least 2 dishes in the menu.',
+ 'Ευθυγραμμίζω τα πιάτα…':'Matching the dishes…','Τα πιάτα έχουν ήδη ενιαίο ύφος.':'The dishes already share one look.',
+ 'Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.':'The catalogue is loading, try again in a moment.','Instagram 4:5':'Instagram 4:5','Έτοιμο 1080×1350':'Ready at 1080×1350',
+ 'μεγάλο πιάτο':'large plate','μεσαίο':'medium','μικρό':'small',
  'Φως & χρώμα':'Light & color','Φόντο':'Background',
  'Διορθώνει φως και χρώμα. Πάτα «Αυτόματη διόρθωση» ή ρύθμισε με το χέρι.':'Fixes light and color. Tap “Auto fix” or adjust by hand.',
  'Αρχική':'Original','Αυτόματη διόρθωση':'Auto fix','Σύγκριση':'Compare',
@@ -327,6 +333,8 @@ var HTML_DICT={
 /* Dynamic strings with numbers or names */
 function plural(n,one,many){return (+n===1)?one:many}
 var RX=[
+ [/^Ισιώθηκε αυτόματα κατά ([\d.,]+)°\.$/,'Leveled automatically by $1°.'],
+ [/^Ευθυγραμμίστηκαν (\d+) πιάτα, για ενιαίο φως και χρώμα\.$/,'Matched $1 dishes for one light and color.'],
  [/^Γωνία (-?\d+)° \(στόχος (\d+)°\)$/,'Angle $1° (target $2°)'],
  [/^Κατέβασμα AI: (\d+) \/ (\d+) MB \(μόνο την πρώτη φορά\)$/,'Downloading AI: $1 / $2 MB (first time only)'],
  [/^Έτοιμο σε ([\d.,]+)″\. Αν θες, διάλεξε άλλο φόντο\.$/,'Done in $1 s. Pick another background if you like.'],

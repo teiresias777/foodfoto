@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.69 · build 20261210.0415</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.70 · build 20261210.0450</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -219,6 +219,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       <button class="btnR" id="autoB">Αυτόματη διόρθωση</button>
       <button id="cmpB" aria-pressed="false">Σύγκριση</button>
     </div>
+    <div class="chips" id="looks" style="margin:10px 0 2px"></div>
     <div id="sliders"></div>
     <div class="checks" id="checks"></div>
     <div class="stylebar"><span>Το στυλ μου</span><button id="styApply" disabled>Εφαρμογή</button><button id="stySave">Αποθήκευση</button></div>
@@ -372,6 +373,8 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
     <h3 style="font-size:18px;margin:24px 0 10px">Το μενού μου (<span id="mCount">0</span>)</h3>
     <div class="mgrid" id="mgrid"></div>
     <div class="row"><button class="btnR" id="saveAll">Αποθήκευση όλων</button><button id="clearMenu">Άδειασμα</button></div>
+    <div class="row"><button id="harmB">Ενιαίο ύφος σε όλα</button><button id="catB">Κατάλογος PDF</button></div>
+    <p class="note" id="harmSt" aria-live="polite" style="text-align:left"></p>
   </div>
   </details>
   <p class="honest" style="margin-top:12px">Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.</p>
@@ -442,7 +445,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.69 · build 20261210.0415 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.70 · build 20261210.0450 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -460,9 +463,9 @@ const DISH=[
  {k:'bottle',prod:'bottle',n:'Μπουκάλι',ang:5,t:'Προϊόν: ίσια μπροστά, 0–10°',l:['Κινητό στη μέση του μπουκαλιού, ίσιο','Φως από πίσω-πλάγια: το υγρό φωτίζεται','Μαύρο χαρτόνι στα πλάγια για καθαρές άκρες στο γυαλί']},
  {k:'box',prod:'box',n:'Κουτί / συσκευασία',ang:20,t:'Προϊόν: λίγο από πάνω, 15–25°',l:['Να φαίνεται η μπροστινή και λίγο η πάνω πλευρά','Ίσιες γραμμές, στο κέντρο του κάδρου','Μαλακό φως από το πλάι, χωρίς γυαλάδες στην ετικέτα']}
 ];
-const RAT=[{k:'1:1',n:'Τετράγωνο 1:1',d:'Μενού, QR, social'},{k:'4:3',n:'Οριζόντιο 4:3',d:'Κατάλογοι delivery'},{k:'16:9',n:'Φαρδύ 16:9',d:'Banner, εξώφυλλο'},{k:'4:5',n:'Κάθετο 4:5',d:'Instagram post'}];
-const SL=[{k:'exp',n:'Φωτεινότητα'},{k:'con',n:'Αντίθεση'},{k:'temp',n:'Θερμοκρασία'},{k:'vib',n:'Ζωντάνια'}];
-const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null,bg:'none',pt:{x:.5,y:.55},conf:null,edge:0,fea:1};
+const RAT=[{k:'1:1',n:'Τετράγωνο 1:1',d:'Μενού, QR, social'},{k:'4:3',n:'Οριζόντιο 4:3',d:'Κατάλογοι delivery'},{k:'16:9',n:'Φαρδύ 16:9',d:'Banner, εξώφυλλο'},{k:'4:5',n:'Instagram 4:5',d:'Έτοιμο 1080×1350'}];
+const SL=[{k:'exp',n:'Φωτεινότητα'},{k:'con',n:'Αντίθεση'},{k:'hi',n:'Φωτεινά σημεία'},{k:'sh',n:'Σκιές'},{k:'temp',n:'Θερμοκρασία'},{k:'vib',n:'Ζωντάνια'},{k:'ftx',n:'Υφή φαγητού'},{k:'fvib',n:'Χρώμα φαγητού'}];
+const S={dish:DISH[0],adj:{exp:0,con:0,temp:0,vib:0,hi:0,sh:0,ftx:0,fvib:0},ratio:'1:1',orig:null,an:null,beta:null,stream:null,bg:'none',pt:{x:.5,y:.55},conf:null,edge:0,fea:1};
 const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
 const outC=$('outC'),ox=outC.getContext('2d');
 
@@ -584,7 +587,7 @@ function liveHud(a){
   const c=a.cast;setPill($('pCol'),Math.abs(c)>0.12?0:Math.abs(c)>0.07?1:2,c>0.07?'Χρώμα: κίτρινο φως':c<-0.07?'Χρώμα: μπλε/κρύο':'Χρώμα: φυσικό');
 }
 function startTilt(){
-  const on=e=>{if(e.beta==null)return;S.beta=e.beta;const ang=Math.round(90-Math.abs(e.beta));const diff=Math.abs(ang-S.dish.ang);
+  const on=e=>{if(e.beta==null)return;S.beta=e.beta;S.gamma=e.gamma;const ang=Math.round(90-Math.abs(e.beta));const diff=Math.abs(ang-S.dish.ang);
     $('pAngle').hidden=false;setPill($('pAngle'),diff<8?2:diff<18?1:0,`Γωνία ${Math.max(0,ang)}° (στόχος ${S.dish.ang}°)`)};
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
@@ -592,9 +595,20 @@ function startTilt(){
     }else addEventListener('deviceorientation',on);
   }catch(e){}
 }
-$('shutter').addEventListener('click',()=>{S.shotAng=S.beta==null?null:Math.max(0,90-Math.abs(S.beta));const W=vid.videoWidth,H=vid.videoHeight,ew=vid.clientWidth||W,eh=vid.clientHeight||H,k=Math.max(ew/W,eh/H),sw=Math.min(W,Math.round(ew/k)),sh=Math.min(H,Math.round(eh/k)),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2);
+function grab(){const W=vid.videoWidth,H=vid.videoHeight,ew=vid.clientWidth||W,eh=vid.clientHeight||H,k=Math.max(ew/W,eh/H),sw=Math.min(W,Math.round(ew/k)),sh=Math.min(H,Math.round(eh/k)),sx=Math.round((W-sw)/2),sy=Math.round((H-sh)/2);
   /* v1.36: keep exactly what the preview shows (object-fit:cover crop) */
-  const c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);load(c,c.width,c.height)});
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(vid,sx,sy,sw,sh,0,0,sw,sh);return c}
+function sharpness(c){const w=160,h=Math.round(160*c.height/c.width),t=mk(w,h),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,c.width*.2,c.height*.2,c.width*.6,c.height*.6,0,0,w,h);
+  const p=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
+  let s=0,n=0;for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s+=l*l;n++}return s/n}
+function straighten(c,deg){const a=deg*Math.PI/180,W=c.width,H=c.height,f=1/(Math.cos(Math.abs(a))+Math.sin(Math.abs(a))*Math.max(W/H,H/W)),o=mk(Math.round(W*f),Math.round(H*f)),x=o.getContext('2d');
+  x.imageSmoothingQuality='high';x.translate(o.width/2,o.height/2);x.rotate(a);x.drawImage(c,-W/2,-H/2);return o}
+/* v1.70: burst of 4 frames, keep the sharpest; level the horizon from the phone's tilt */
+$('shutter').addEventListener('click',async()=>{if(S.busy)return;S.busy=true;$('shutter').disabled=true;
+  S.shotAng=S.beta==null?null:Math.max(0,90-Math.abs(S.beta));const roll=(S.gamma!=null&&S.beta!=null&&Math.abs(S.beta)>35)?S.gamma:null;
+  let best=null,bs=-1;for(let n=0;n<4;n++){const c=grab(),v=sharpness(c);if(v>bs){bs=v;best=c}if(n<3)await new Promise(r=>setTimeout(r,90))}
+  S.leveled=null;if(roll!=null&&Math.abs(roll)>=1.2&&Math.abs(roll)<=12){best=straighten(best,-roll);S.leveled=Math.round(roll*10)/10}
+  track('burst');$('shutter').disabled=false;S.busy=false;load(best,best.width,best.height)});
 
 /* files */
 function fromFile(f){if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{load(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};im.src=u}
@@ -625,6 +639,7 @@ function checks(){
   const it=[
    ['Φως',L<0.3||a.lo>.15?0:L<0.4||L>0.72||a.hi>.08?1:2,L<0.3?'Σκοτεινή. Πλησίασε στο παράθυρο.':a.hi>.08?'Καμένα λευκά. Απόφυγε τον ήλιο απευθείας.':L<0.4?'Λίγο σκοτεινή, διορθώνεται.':'Καλό φως.'],
    ['Χρώμα',Math.abs(c)>.12?0:Math.abs(c)>.07?1:2,c>.07?'Κίτρινο φως λάμπας. Κλείσε τα φώτα.':c<-.07?'Κρύο, μπλε. Διορθώνεται.':'Φυσικά χρώματα.'],
+   ...(S.leveled!=null?[['Ίσιωμα',2,`Ισιώθηκε αυτόματα κατά ${Math.abs(S.leveled)}°.`]]:[]),
    ['Ευκρίνεια',a.sh<60?0:a.sh<180?1:2,a.sh<60?'Θολή. Στήριξε τους αγκώνες, ξανατράβηξε.':a.sh<180?'Λίγο μαλακή. Πάτα στην οθόνη για εστίαση.':'Καθαρή.']
   ];
   $('checks').innerHTML=it.map(([n,l,t])=>`<div class="ck"><b><i style="background:${l===2?'var(--ok)':l===1?'var(--warn)':'var(--bad)'}"></i>${n}</b><span>${t}</span></div>`).join('');
@@ -635,7 +650,7 @@ function auto(){
   S.adj.temp=a.cast<-.02?cl((-a.cast)*6,0,.8):a.cast>.09?-cl((a.cast-.06)*5,0,.6):0;
   S.adj.con=.18;S.adj.vib=.25;syncSl();render();
 }
-function syncSl(){SL.forEach(s=>{const v=Math.round(S.adj[s.k]*100);$('r_'+s.k).value=v;$('o_'+s.k).textContent=v})}
+function syncSl(){SL.forEach(s=>{const v=Math.round((S.adj[s.k]||0)*100);$('r_'+s.k).value=v;$('o_'+s.k).textContent=v})}
 
 /* render */
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(doRender);modeVis()}
@@ -655,15 +670,37 @@ function lut(mul,c){const L=new Uint8ClampedArray(256);for(let i=0;i<256;i++){le
 function doRender(){
   if(!S.orig)return;const A=S.adj,e=2**A.exp,t=A.temp;
   const LR=lut(e*(1+.09*t),A.con),LG=lut(e*(1+.02*t),A.con),LB=lut(e*(1-.09*t),A.con);
-  const s=S.orig.data,o=new ImageData(S.orig.width,S.orig.height),d=o.data,v=A.vib;
+  const s=S.orig.data,o=new ImageData(S.orig.width,S.orig.height),d=o.data,v=A.vib,HS=!!(A.hi||A.sh);
   for(let i=0;i<s.length;i+=4){let r=LR[s[i]],g=LG[s[i+1]],b=LB[s[i+2]];
     if(v){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),av=(r+g+b)/3,sat=mx?(mx-mn)/mx:0,k=v*.9*(1-sat);r+=(r-av)*k;g+=(g-av)*k;b+=(b-av)*k}
+    if(HS){const L=(.299*r+.587*g+.114*b)/255,q=A.sh*75*(1-L)*(1-L)*(L<.55?1:.3)+A.hi*75*L*L*(L>.45?1:.3);r+=q;g+=q;b+=q}
     d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
-  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;if(S.bg!=='none'&&S.conf)composite();exportImg();drawEll();drawCmp();
+  outC.width=o.width;outC.height=o.height;ox.putImageData(o,0,0);S.out=o;if((A.ftx||A.fvib)&&S.conf)foodEnhance();if(S.bg!=='none'&&S.conf)composite();exportImg();drawEll();drawCmp();
 }
-SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;render()}));
+SL.forEach(s=>$('r_'+s.k).addEventListener('input',e=>{S.adj[s.k]=e.target.value/100;$('o_'+s.k).textContent=e.target.value;
+  if((s.k==='ftx'||s.k==='fvib')&&!S.conf&&!foodSeg){foodSeg=true;segment().finally(()=>{foodSeg=false});return}render()}));
+let foodSeg=false;
+/* food-only texture and colour (v1.70): clarity and saturation inside the plate mask only */
+const fbC=mk(1,1),fmC=mk(1,1);
+function foodEnhance(){const W=outC.width,H=outC.height,A=S.adj;if(!maskF.width)return;
+  fbC.width=Math.max(4,Math.round(W/10));fbC.height=Math.max(4,Math.round(H/10));const bx=fbC.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(outC,0,0,fbC.width,fbC.height);
+  fmC.width=W;fmC.height=H;const mx=fmC.getContext('2d',{willReadFrequently:true});mx.imageSmoothingQuality='high';mx.drawImage(fbC,0,0,W,H);
+  const bl=mx.getImageData(0,0,W,H).data;mx.clearRect(0,0,W,H);mx.drawImage(maskF,0,0,W,H);const m=mx.getImageData(0,0,W,H).data;
+  const im=ox.getImageData(0,0,W,H),d=im.data,tx=A.ftx*1.1,fv=A.fvib*.9;
+  for(let i=0;i<d.length;i+=4){const a=m[i+3]/255;if(a<.02)continue;let r=d[i],g=d[i+1],b=d[i+2];
+    if(tx){r+=(r-bl[i])*tx*a;g+=(g-bl[i+1])*tx*a;b+=(b-bl[i+2])*tx*a}
+    if(fv){const av=(r+g+b)/3,mxx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mxx?(mxx-mn)/mxx:0,k=fv*a*(fv>0?(1-sat):1);r+=(r-av)*k;g+=(g-av)*k;b+=(b-av)*k}
+    d[i]=r;d[i+1]=g;d[i+2]=b}
+  ox.putImageData(im,0,0);S.out=im}
 $('autoB').addEventListener('click',auto);
-function toOriginal(){S.adj={exp:0,con:0,temp:0,vib:0};syncSl();
+/* looks (v1.70): one-tap food styles */
+const LOOKS=[['natural','Φυσικό',{exp:.06,con:.12,hi:-.3,sh:.2,temp:0,vib:.18,ftx:.25,fvib:.1}],['warm','Ζεστό εστιατόριο',{exp:0,con:.18,hi:-.25,sh:.12,temp:.32,vib:.2,ftx:.3,fvib:.15}],
+  ['bright','Φωτεινό καφέ',{exp:.32,con:-.04,hi:-.45,sh:.35,temp:-.04,vib:.12,ftx:.2,fvib:.1}],['moody','Σκοτεινό moody',{exp:-.28,con:.38,hi:-.35,sh:-.18,temp:.08,vib:.06,ftx:.45,fvib:.2}]];
+S.look=null;
+function looksUi(){$('looks').innerHTML=LOOKS.map(([k,n])=>`<button class="chip" data-l="${k}" aria-pressed="${k===S.look}">${n}</button>`).join('')}
+looksUi();$('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=LOOKS.find(x=>x[0]===b.dataset.l);S.look=L[0];looksUi();
+  Object.assign(S.adj,L[2]);syncSl();track('look-'+L[0]);if((S.adj.ftx||S.adj.fvib)&&!S.conf&&!foodSeg){foodSeg=true;segment().finally(()=>{foodSeg=false})}else render()});
+function toOriginal(){S.adj={exp:0,con:0,temp:0,vib:0,hi:0,sh:0,ftx:0,fvib:0};syncSl();
   if(typeof pickBg==='function'&&S.bg!=='none')pickBg('none');else render()}
 $('resetB').addEventListener('click',toOriginal);
 S.cmp=false;S.cmpX=50;
@@ -678,7 +715,7 @@ function exportImg(){
   let cw=W,ch=Math.round(W/want);if(ch>H){ch=H;cw=Math.round(H*want)}
   const z=S.zoom||1;cw=Math.round(cw/z);ch=Math.round(ch/z);
   const sx=Math.round(Math.min(W-cw,Math.max(0,S.pan.x*W-cw/2))),sy=Math.round(Math.min(H-ch,Math.max(0,S.pan.y*H-ch/2)));S.crop={sx,sy,cw,ch,W,H};
-  const up=Math.max(1,1200/Math.max(cw,ch)),ow=Math.round(cw*up),oh=Math.round(ch*up);
+  const up=S.ratio==='4:5'?1350/ch:Math.max(1,1200/Math.max(cw,ch)),ow=S.ratio==='4:5'?1080:Math.round(cw*up),oh=S.ratio==='4:5'?1350:Math.round(ch*up);
   fc.width=ow;fc.height=oh;const fx=fc.getContext('2d');fx.imageSmoothingQuality='high';const png=S.png&&S.bg!=='none'&&S.conf;fx.drawImage(png?fgC:outC,sx,sy,cw,ch,0,0,ow,oh);cw=ow;ch=oh;
   if(L.img){const x=fc.getContext('2d'),lw=cw*L.size/100,lh=lw*L.img.height/L.img.width,m=Math.min(cw,ch)*.04;
     const px=L.pos[1]==='l'?m:cw-lw-m,py=L.pos[0]==='t'?m:ch-lh-m;x.globalAlpha=L.op/100;x.imageSmoothingQuality='high';x.drawImage(L.img,px,py,lw,lh);x.globalAlpha=1}
@@ -919,7 +956,7 @@ const snapshot=()=>({sel:S.sel,el:{...S.el},adj:{...S.adj},bg:S.bg==='custom'&&!
 function setRange(id,v,txt){$('r_'+id).value=v;$('o_'+id).textContent=txt}
 async function applyStyle(st){
   if(st.sel){S.sel=st.sel;if(st.el)S.el={...S.el,s:st.el.s,r:st.el.r};selUi()}
-  S.adj={...st.adj};syncSl();S.fea=st.fea??1;setRange('fea',S.fea,S.fea+' px');S.edge=st.edge??0;setRange('edge',S.edge,S.edge);
+  S.adj={exp:0,con:0,temp:0,vib:0,hi:0,sh:0,ftx:0,fvib:0,...st.adj};syncSl();S.fea=st.fea??1;setRange('fea',S.fea,S.fea+' px');S.edge=st.edge??0;setRange('edge',S.edge,S.edge);
   S.hz=st.hz??.36;setRange('hz',Math.round(S.hz*100),Math.round(S.hz*100)+'%');
   if(st.ratio){S.ratio=st.ratio;document.querySelectorAll('#ratios button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===S.ratio))}
   if(st.view){S.view=st.view;S.viewSrc='Η γωνία ήρθε από το στυλ σου.';viewUi()}
@@ -938,6 +975,18 @@ S.menu=[];
 function renderMenu(){$('menuBox').hidden=!S.menu.length;$('mCount').textContent=S.menu.length;
   $('mgrid').innerHTML=S.menu.map((m,i)=>`<figure><img src="${m.url}" alt=""><figcaption></figcaption><button data-i="${i}" aria-label="Αφαίρεση">✕</button></figure>`).join('');
   [...$('mgrid').querySelectorAll('figcaption')].forEach((c,i)=>c.textContent=S.menu[i].name)}
+/* v1.70: one look for the whole menu: brightness and colour of every dish pulled towards the menu's average */
+const imgOf=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
+async function harmonize(){if(S.menu.length<2){$('harmSt').textContent='Χρειάζονται τουλάχιστον 2 πιάτα στο μενού.';return}
+  $('harmSt').textContent='Ευθυγραμμίζω τα πιάτα…';const ims=await Promise.all(S.menu.map(m=>imgOf(m.url))),means=ims.map(im=>{const c=mk(64,64),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,64,64);
+    const p=x.getImageData(0,0,64,64).data;let r=0,g=0,b=0,n=0;for(let i=0;i<p.length;i+=4){if(p[i+3]<128)continue;r+=p[i];g+=p[i+1];b+=p[i+2];n++}return n?[r/n,g/n,b/n]:[128,128,128]});
+  const T=[0,1,2].map(k=>means.reduce((a,m)=>a+m[k],0)/means.length);let moved=0;
+  for(let i=0;i<ims.length;i++){const im=ims[i],gn=[0,1,2].map(k=>Math.max(.85,Math.min(1.15,1+(T[k]/Math.max(1,means[i][k])-1)*.7)));if(gn.every(v=>Math.abs(v-1)<.02))continue;moved++;
+    const c=mk(im.naturalWidth,im.naturalHeight),x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),q=d.data;
+    for(let j=0;j<q.length;j+=4){q[j]*=gn[0];q[j+1]*=gn[1];q[j+2]*=gn[2]}x.putImageData(d,0,0);const png=S.menu[i].url.startsWith('data:image/png');S.menu[i].url=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.9)}
+  renderMenu();track('harmonize');$('harmSt').textContent=moved?`Ευθυγραμμίστηκαν ${moved} πιάτα, για ενιαίο φως και χρώμα.`:'Τα πιάτα έχουν ήδη ενιαίο ύφος.'}
+$('harmB').addEventListener('click',harmonize);
+$('catB').addEventListener('click',()=>{if(window.FFCatalog)FFCatalog.open(S.menu,{logo:L.img||null});else $('harmSt').textContent='Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.'});
 function addToMenu(){if(!$('fin').src)return;S.menu.push({name:fname(),url:$('fin').src});renderMenu();track('menu-add')}
 $('addMenu').addEventListener('click',()=>{addToMenu();showCta()});
 $('mgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.menu.splice(+b.dataset.i,1);renderMenu()});
@@ -1116,6 +1165,6 @@ fin.addEventListener('pointermove',e=>{if(!pz)return;const r=fin.getBoundingClie
 fin.addEventListener('dragstart',e=>e.preventDefault());
 }
 </script>
-<script src="i18n.js?v=103"></script>
+<script src="i18n.js?v=104"></script>
 </body>
 </html>
