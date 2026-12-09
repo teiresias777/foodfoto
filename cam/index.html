@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.67 · build 20261210.0345</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v1.68 · build 20261210.0400</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -120,7 +120,12 @@ label.file.snap:active{transform:scale(.97)}
     <canvas class="prev" id="prev" hidden></canvas>
     <svg class="ov" id="ov" viewBox="0 0 400 300" preserveAspectRatio="none">
       <g stroke="rgba(255,255,255,.45)" stroke-width="1"><line x1="133" y1="0" x2="133" y2="300"/><line x1="267" y1="0" x2="267" y2="300"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="200" x2="400" y2="200"/></g>
-      <ellipse id="ring" cx="200" cy="150" rx="110" ry="110" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>
+      <g id="ring" fill="none" stroke="#fff" stroke-dasharray="6 6">
+        <ellipse class="rg" data-r="140" cx="200" cy="150" rx="140" ry="140" stroke-width="2"/>
+        <ellipse class="rg" data-r="100" cx="200" cy="150" rx="100" ry="100" stroke-width="1.6" opacity=".8"/>
+        <ellipse class="rg" data-r="62" cx="200" cy="150" rx="62" ry="62" stroke-width="1.4" opacity=".65"/>
+        <g fill="#fff" stroke="none" font-size="10" font-family="Jost, system-ui, sans-serif" opacity=".85" id="ringL"><text class="rl" x="200" y="0" text-anchor="middle"></text><text class="rl" x="200" y="0" text-anchor="middle"></text><text class="rl" x="200" y="0" text-anchor="middle"></text></g>
+      </g>
       <rect id="gJar" x="148" y="62" width="104" height="186" rx="18" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" display="none"/>
       <path id="gBottle" d="M186 22h28v44c0 14 26 22 26 48v130a10 10 0 0 1-10 10h-60a10 10 0 0 1-10-10V114c0-26 26-34 26-48z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" display="none"/>
       <path id="gBox" d="M130 92l70-28 70 28v128l-70 28-70-28zM130 92l70 28 70-28M200 120v128" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" display="none"/>
@@ -437,7 +442,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.67 · build 20261210.0345 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v1.68 · build 20261210.0400 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -475,7 +480,11 @@ $('dishes').innerHTML=DISH.map((d,i)=>`<button class="chip" data-i="${i}" aria-p
 $('ratios').innerHTML=RAT.map(r=>`<button data-r="${r.k}" aria-pressed="${r.k==='1:1'}"><b>${r.n}</b><small>${r.d}</small></button>`).join('');
 $('sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="r_${s.k}">${s.n}</label><input type="range" id="r_${s.k}" min="-100" max="100" value="0"><output id="o_${s.k}">0</output></div>`).join('');
 
-function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;const pr=d.prod;$('emptyT').textContent=pr?'Βάλε το προϊόν δίπλα σε παράθυρο':'Βάλε το πιάτο δίπλα σε παράθυρο';$('ring').setAttribute('display',pr?'none':'');$('ring').setAttribute('ry',d.ang>=80?110:d.ang>=30?70:35);
+/* v1.68: three guide rings, one inside the other: large, medium and small plate */
+function ringShape(q){document.querySelectorAll('#ring .rg').forEach(e=>e.setAttribute('ry',(+e.dataset.r*q).toFixed(1)));
+  const en=document.documentElement.lang==='en',N=en?['large plate','medium','small']:['μεγάλο πιάτο','μεσαίο','μικρό'];
+  document.querySelectorAll('#ring .rl').forEach((t,i)=>{const r=[140,100,62][i]*q;t.setAttribute('y',(150+r-3).toFixed(1));t.textContent=N[i]})}
+function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;const pr=d.prod;$('emptyT').textContent=pr?'Βάλε το προϊόν δίπλα σε παράθυρο':'Βάλε το πιάτο δίπλα σε παράθυρο';$('ring').setAttribute('display',pr?'none':'');ringShape(d.ang>=80?1:d.ang>=30?.64:.32);
   $('gJar').setAttribute('display',pr==='jar'?'':'none');$('gBottle').setAttribute('display',pr==='bottle'?'':'none');$('gBox').setAttribute('display',pr==='box'?'':'none');
   if(pr){S.el.r=pr==='bottle'?300:pr==='jar'?150:120;S.el.s=pr==='bottle'?30:pr==='jar'?40:50}}
 showTip();
@@ -553,7 +562,7 @@ $('camBtn').addEventListener('click',async()=>{
     try{await Promise.race([vid.play(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
     $('ov').hidden=false;$('hud').hidden=false;$('empty').hidden=true;$('shutter').hidden=false;
     $('camNote').textContent='Ακολούθησε τις ενδείξεις: όταν είναι όλες πράσινες, πάτα τη λήψη.';track('camera-ok');
-    fitVf();startTilt();liveLoop();startDish();setupZoom();
+    fitVf();showTip();startTilt();liveLoop();startDish();setupZoom();
   }catch(err){vid.hidden=true;$('camBtn').textContent='Ξαναδοκίμασε';const n=err&&err.name;track('camera-'+(n||'err'));
     if(n==='Insecure')camErr('Η ζωντανή κάμερα θέλει ασφαλή σύνδεση (https), που δεν είναι ακόμα ενεργή σε αυτή τη διεύθυνση. Πάτα «Τράβηξε με την κάμερα του κινητού»: η φωτογραφία ελέγχεται αμέσως μετά.');
     else if(inApp)camErr('Μέσα από Instagram ή Facebook η κάμερα δεν ανοίγει. Άνοιξε τη σελίδα στο '+(isIOS?'Safari ή στο Chrome':'Chrome')+'.');
