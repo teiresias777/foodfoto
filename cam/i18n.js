@@ -1,4 +1,4 @@
-/* Foodfoto Cam · English (i18n) · v1.04 · build 20261210.0450 · by Lambros Kazan
+/* Foodfoto Cam · English (i18n) · v1.05 · build 20261210.0600 · by Lambros Kazan
    Load at the very end of <body>, after the app's main script:  <script src="i18n.js"></script>
    Greek stays the default for Greek phones; everyone else gets English. The switch in the header
    saves the choice in localStorage 'ffcam_lang' ('el' | 'en') and reloads the page. */
@@ -87,6 +87,11 @@ var DICT={
  'Έλεγχος & βελτίωση':'Check & enhance',
  'Μετά':'After','Πριν ◀ ▶ Μετά':'Before ◀ ▶ After','Πριν | Μετά':'Before | After',
  'Τρόπος αλλαγής φόντου':'Background cut-out mode',
+ 'Φως παραθύρου από το πλάι':'Window light from the side','Φλας: σκληρή σκιά, λάμψεις':'Flash: harsh shadow, glare','Μόνο φως ημέρας':'Daylight only',
+ 'Λάμπα και παράθυρο μαζί: παράξενα χρώματα':'Lamp and window together: strange colors','Πλησίασε με το κινητό':'Move the phone closer','Ψηφιακό ζουμ: θολό, με «κουτάκια»':'Digital zoom: blurry and blocky',
+ 'Λευκό πιάτο σε σκούρο τραπέζι':'White plate on a dark table','Άσπρο σε άσπρο: το πιάτο χάνεται':'White on white: the plate disappears','Καθαρό χείλος πιάτου':'Clean plate rim','Σταγόνες και πιτσιλιές':'Drips and splashes',
+ 'Ένα στοιχείο στο πλάι':'One prop on the side','Πολλά αντικείμενα: χάνεται το πιάτο':'Too many objects: the dish gets lost',
+ 'Κάτοψη 90° για πίτσα και σαλάτες · 45° για τα περισσότερα πιάτα · πλάγια 0–20° για μπέργκερ και ποτά':'Top-down 90° for pizza and salads · 45° for most dishes · side 0–20° for burgers and drinks',
  'Φωτεινά σημεία':'Highlights','Σκιές':'Shadows','Υφή φαγητού':'Food texture','Χρώμα φαγητού':'Food color',
  'Φυσικό':'Natural','Ζεστό εστιατόριο':'Warm restaurant','Φωτεινό καφέ':'Bright café','Σκοτεινό moody':'Dark moody','Ίσιωμα':'Leveling',
  'Ενιαίο ύφος σε όλα':'One look for all','Κατάλογος PDF':'PDF catalogue','Χρειάζονται τουλάχιστον 2 πιάτα στο μενού.':'You need at least 2 dishes in the menu.',
