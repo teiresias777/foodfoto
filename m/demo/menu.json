@@ -1,0 +1,65 @@
+{
+ "shop": "Ταβέρνα Δείγμα",
+ "line2": "Θεσσαλονίκη · δείγμα μενού foodfoto.gr",
+ "lang": "el",
+ "layout": "list",
+ "updated": "2026-12-10T03:50:00Z",
+ "items": [
+  {
+   "title": "Πέννες με ντομάτα & παρμεζάνα",
+   "price": "9,50",
+   "desc": "Φρέσκια σάλτσα ντομάτας, δεντρολίβανο, παρμεζάνα Reggiano",
+   "cat": "Ζυμαρικά",
+   "img": "img/01-pennes-me-ntomata-parmezana.jpg",
+   "thumb": "img/01-pennes-me-ntomata-parmezana-s.jpg"
+  },
+  {
+   "title": "Σαλάτα Caesar με κοτόπουλο",
+   "price": "8,90",
+   "desc": "Μαρούλι, κοτόπουλο σχάρας, κρουτόν, σως Caesar",
+   "cat": "Σαλάτες",
+   "img": "img/02-salata-caesar-me-kotopoulo.jpg",
+   "thumb": "img/02-salata-caesar-me-kotopoulo-s.jpg"
+  },
+  {
+   "title": "Πίτσα πεπερόνι",
+   "price": "11,00",
+   "desc": "Ζύμη 48 ωρών, μοτσαρέλα, πεπερόνι, βασιλικός",
+   "cat": "Πίτσες",
+   "img": "img/03-pitsa-peperoni.jpg",
+   "thumb": "img/03-pitsa-peperoni-s.jpg"
+  },
+  {
+   "title": "Πίτσα με φέτα & ελιές",
+   "price": "10,50",
+   "desc": "Φέτα ΠΟΠ, ελιές Καλαμών, ρίγανη",
+   "cat": "Πίτσες",
+   "img": "img/04-pitsa-me-feta-elies.jpg",
+   "thumb": "img/04-pitsa-me-feta-elies-s.jpg"
+  },
+  {
+   "title": "Ribeye σχάρας",
+   "price": "24,00",
+   "desc": "300 γρ., πατάτες baby, βούτυρο μυρωδικών",
+   "cat": "Κυρίως",
+   "img": "img/05-ribeye-scharas.jpg",
+   "thumb": "img/05-ribeye-scharas-s.jpg"
+  },
+  {
+   "title": "Burger cheddar",
+   "price": "12,50",
+   "desc": "Μοσχάρι 180 γρ., cheddar, καραμελωμένα κρεμμύδια",
+   "cat": "Κυρίως",
+   "img": "img/06-burger-cheddar.jpg",
+   "thumb": "img/06-burger-cheddar-s.jpg"
+  },
+  {
+   "title": "Σοκολατένια καρδιά",
+   "price": "6,50",
+   "desc": "Μους σοκολάτας 70%, γλάσο καθρέφτη",
+   "cat": "Γλυκά",
+   "img": "img/07-sokolatenia-kardia.jpg",
+   "thumb": "img/07-sokolatenia-kardia-s.jpg"
+  }
+ ]
+}
