@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.01 · build 20261210.0200 · by Lambros Kazan
+/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.02 · build 20261210.0220 · by Lambros Kazan
    Load at the end of <body>, after the inline app script, v2-skin.css, v2-ui.js and i18n.js:
      <link rel="stylesheet" href="v2-pro.css?v=101"><script src="v2-pro.js?v=101"></script>
    The app's state (S, RAT, LOOKS, L …) lives in a block scope and is not reachable from here, so this
@@ -30,7 +30,7 @@ const T={
  'Brand kit: αποθήκευσέ το μία φορά και μπαίνει σε κάθε νέα φωτογραφία.':'Brand kit: save it once and it goes on every new photo.',
  'Όνομα καταστήματος':'Shop name','π.χ. Ταβέρνα Ο Μάνος':'e.g. Manos Taverna',
  'Φόντο':'Background','Στυλ':'Style','Κάδρο':'Frame','Λογότυπο':'Logo',
- 'Δεν έχει οριστεί':'Not set','Χωρίς αλλαγή':'No change','Το στυλ μου':'My style','Με λογότυπο':'With logo','Χωρίς λογότυπο':'No logo',
+ 'Δεν έχει οριστεί':'Not set','Οι τωρινές ρυθμίσεις':'Current settings','Χωρίς αλλαγή':'No change','Το στυλ μου':'My style','Με λογότυπο':'With logo','Χωρίς λογότυπο':'No logo',
  'Αυτόματα σε κάθε νέα φωτογραφία':'Automatically on every new photo',
  'Αποθήκευση τωρινών ρυθμίσεων':'Save current settings','Εφαρμογή τώρα':'Apply now',
  'Εξαγωγή':'Export','Εισαγωγή':'Import','Διαγραφή':'Delete',
@@ -146,7 +146,7 @@ function exactSize(){const fin=$('fin');if(!fin)return;const s=fin.getAttribute(
 const KEY='ffcam_brand';
 const rd=()=>{try{const k=JSON.parse(localStorage.getItem(KEY)||'null');return k&&k.ffcam==='brand'?k:null}catch(e){return null}};
 const wr=k=>{try{if(k)localStorage.setItem(KEY,JSON.stringify(k));else localStorage.removeItem(KEY);return true}catch(e){return false}};
-let kit=rd(),kitCard=null;
+let kit=rd(),kitCard=null;const draft={use:{bg:true,style:true,preset:true,logo:true},auto:true};
 function capture(){
   const bgB=document.querySelector('#bgs button[aria-pressed="true"]');let bg=bgB?bgB.dataset.k:'none',bgName=bgB?bgB.textContent.trim():'';
   let hue=null,lit=null;
@@ -159,20 +159,26 @@ function capture(){
   let logo=null;try{logo=JSON.parse(localStorage.getItem('ffcam_logo')||'null')}catch(e){}
   const old=kit||{};
   return{ffcam:'brand',v:1,app:'Foodfoto Cam',saved:new Date().toISOString(),
-    name:($('ffpName')&&$('ffpName').value.trim())||old.name||'',auto:old.auto!==false,
-    use:Object.assign({bg:true,style:true,preset:true,logo:true},old.use||{}),
+    name:($('ffpName')&&$('ffpName').value.trim())||old.name||'',auto:kit?old.auto!==false:draft.auto,
+    use:Object.assign({bg:true,style:true,preset:true,logo:true},kit?(old.use||{}):draft.use),
     bg,bgName,hue,lit,style,look:lkB?lkB.dataset.l:null,lookName:lkB?lkB.textContent.trim():'',preset:active||null,ratio:curRatio(),logo}}
 function kitUi(){if(!kitCard)return;const k=kit;
   $('ffpName').value=k?k.name||'':$('ffpName').value;
   const pr=k&&preOf(k.preset);
-  const vals={bg:k?(k.bg==='none'?tr('Χωρίς αλλαγή'):k.bgName||k.bg):null,
+  /* before the first save, show what «Αποθήκευση» would keep right now, and let the user pick */
+  const bgB=document.querySelector('#bgs button[aria-pressed="true"]'),lkB=document.querySelector('#looks [aria-pressed="true"]'),apr=preOf(active);
+  const now={bg:bgB?(bgB.dataset.k==='none'?tr('Χωρίς αλλαγή'):bgB.textContent.trim()):tr('Χωρίς αλλαγή'),
+    style:lkB?tr('Το στυλ μου')+' · '+lkB.textContent.trim():tr('Οι τωρινές ρυθμίσεις'),
+    preset:apr?tr(apr.n)+' · '+apr.w+'×'+apr.h:(curRatio()||'—'),
+    logo:hasLogo()?tr('Με λογότυπο'):tr('Χωρίς λογότυπο')};
+  const vals=!k?now:{bg:k?(k.bg==='none'?tr('Χωρίς αλλαγή'):k.bgName||k.bg):null,
     style:k?(k.style?(k.lookName?tr('Το στυλ μου')+' · '+k.lookName:tr('Το στυλ μου')):k.lookName||null):null,
     preset:k?(pr?tr(pr.n)+' · '+pr.w+'×'+pr.h:k.ratio||null):null,
     logo:k?(k.logo&&k.logo.src?tr('Με λογότυπο'):tr('Χωρίς λογότυπο')):null};
   kitCard.querySelectorAll('.ffp-row').forEach(r=>{const f=r.dataset.f,cb=r.querySelector('input'),v=r.querySelector('.ffp-v');
-    v.textContent=vals[f]||tr('Δεν έχει οριστεί');cb.checked=!!(k&&k.use&&k.use[f]!==false);cb.disabled=!k});
+    v.textContent=vals[f]||tr('Δεν έχει οριστεί');cb.checked=k?!!(k.use&&k.use[f]!==false):draft.use[f]!==false;cb.disabled=false;r.classList.toggle('draft',!k)});
   const lg=kitCard.querySelector('.ffp-lg');if(lg){lg.innerHTML='';if(k&&k.logo&&k.logo.src){const im=new Image();im.alt='';im.src=k.logo.src;lg.appendChild(im)}}
-  $('ffpAuto').checked=!!(k&&k.auto!==false);$('ffpAuto').disabled=!k;
+  $('ffpAuto').checked=k?k.auto!==false:draft.auto;$('ffpAuto').disabled=false;
   ['ffpApply','ffpExp','ffpDel'].forEach(id=>$(id).disabled=!k);
   kitCard.classList.toggle('on',!!k);
   const t=kitCard.querySelector('.ffp-kname');t.textContent=k&&k.name?k.name:'';t.hidden=!(k&&k.name)}
@@ -193,8 +199,8 @@ function mountKit(){if($('ffpKit'))return;const anchor=$('logoOpts')||$('ratios'
     msg('Αποθηκεύτηκε. Από την επόμενη φωτογραφία μπαίνει αυτόματα.');try{track('brand-save')}catch(e){}});
   $('ffpApply').addEventListener('click',()=>{if(!kit)return;if(!hasPhoto()){msg('Άνοιξε πρώτα μια φωτογραφία.');return}applyKit(true)});
   $('ffpName').addEventListener('change',()=>{if(kit){kit.name=$('ffpName').value.trim();wr(kit);kitUi()}});
-  $('ffpAuto').addEventListener('change',e=>{if(kit){kit.auto=e.target.checked;wr(kit)}});
-  kitCard.querySelector('.ffp-rows').addEventListener('change',e=>{const r=e.target.closest('.ffp-row');if(!r||!kit)return;kit.use=kit.use||{};kit.use[r.dataset.f]=e.target.checked;wr(kit)});
+  $('ffpAuto').addEventListener('change',e=>{if(kit){kit.auto=e.target.checked;wr(kit)}else draft.auto=e.target.checked});
+  kitCard.querySelector('.ffp-rows').addEventListener('change',e=>{const r=e.target.closest('.ffp-row');if(!r)return;if(!kit){draft.use[r.dataset.f]=e.target.checked;return}kit.use=kit.use||{};kit.use[r.dataset.f]=e.target.checked;wr(kit)});
   $('ffpDel').addEventListener('click',()=>{kit=null;wr(null);kitUi();msg('Το brand kit διαγράφηκε.')});
   $('ffpExp').addEventListener('click',()=>{if(!kit)return;const n=(kit.name||'foodfoto').trim().replace(/[^\p{L}\p{N}]+/gu,'-')||'foodfoto';
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(kit,null,1)],{type:'application/json'}));a.download=n+'_brand-kit.json';
@@ -204,7 +210,7 @@ function mountKit(){if($('ffpKit'))return;const anchor=$('logoOpts')||$('ratios'
       if(k.logo&&!(typeof k.logo.src==='string'&&k.logo.src.startsWith('data:image/')))k.logo=null;
       kit=k;wr(kit);if(k.style)try{localStorage.setItem('ffcam_style',JSON.stringify(k.style))}catch(_){}
       kitUi();msg('Το brand kit φορτώθηκε.')}catch(err){msg('Αυτό το αρχείο δεν είναι brand kit του Foodfoto Cam.')}});
-  kitUi()}
+  kitUi();setInterval(()=>{if(!kit&&kitCard&&kitCard.isConnected)kitUi()},1200)}
 
 /* apply: background → style → frame preset → logo; every step goes through the app's own controls */
 async function setBg(k){
