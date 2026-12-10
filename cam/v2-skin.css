@@ -114,3 +114,10 @@ body:has(.welcome:not([hidden])) .tbar,body:has(.coach:not([hidden])) .tbar{disp
 #pFix>.row button{padding:0 8px;font-size:14px;white-space:nowrap}
 #pFix>.row button .ic{width:17px;height:17px;margin-right:5px}
 .badge{top:14px;left:14px}
+/* v2.09: dish picker = icons only, one compact row; the chosen dish name shows under it */
+#dishes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;overflow:visible;padding:0}
+#dishes .chip{min-height:0;aspect-ratio:1;padding:0!important;display:grid!important;place-items:center;border-radius:14px}
+#dishes .chip .dico{width:24px;height:24px;margin:0}
+#dishes .chip .dn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#dishes .chip{position:relative}
+#dsel{margin:8px 0 2px;text-align:center;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);min-height:1.4em}

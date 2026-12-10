@@ -71,6 +71,11 @@ document.addEventListener('pointerup',e=>{const o=e.target.closest('.sl>output, 
   lastT=now;lastEl=o});
 const sl=$('sliders');if(sl&&!document.querySelector('.slhelp'))sl.insertAdjacentHTML('beforebegin','<p class="slhelp">Διπλό πάτημα στην τιμή: επαναφορά</p>');
 
+/* dish picker: icons only, chosen name below */
+const ds=$('dishes');if(ds&&!$('dsel')){const n=document.createElement('div');n.id='dsel';n.setAttribute('aria-live','polite');ds.after(n);
+  const upd=()=>{const b=ds.querySelector('[aria-pressed="true"] .dn');n.textContent=b?b.textContent:''};
+  new MutationObserver(upd).observe(ds,{subtree:true,attributes:true,attributeFilter:['aria-pressed'],childList:true,characterData:true});upd()}
+
 /* welcome hero: before / after of a real foodfoto.gr shoot */
 const w=$('welcome'),art=w&&w.querySelector('.wart');
 if(art){const h=document.createElement('div');h.className='whero';
