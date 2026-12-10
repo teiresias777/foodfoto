@@ -161,5 +161,5 @@ addEventListener('resize',()=>{if(ghost.classList.contains('on'))placeGhost()});
 syncUi();
 
 window.FFSHOOT={version:'1.01',build:'20261210.0300',get auto(){return auto},get ghost(){return ghostOn},ready,steady,tick,
-  get armed(){return armed},get counting(){return !!cdT}};
+  get armed(){return armed},get counting(){return !!cdT},get frameDiff(){return fDiff}};
 })();

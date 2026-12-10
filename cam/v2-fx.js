@@ -2,8 +2,9 @@
    Load at the very end of <body>, after the app's inline script and the other v2 files:
      <link rel="stylesheet" href="v2-fx.css?v=101"><script src="v2-fx.js?v=101"></script>
    Adds the «Ρετούς» section (details#aFx) right after #aFix inside #s2:
-   (4) Σβήσιμο λεκέδων: tap on the preview → patch-based heal (best-matching nearby patch, chosen by the
-       ring around the spot) + exact Laplace (Poisson-kernel) colour membrane + cosine feather. Edits S.orig,
+   (4) Σβήσιμο λεκέδων: tap on the preview → colour/light from an exact Laplace membrane (Poisson kernel of the
+       disk) of the spot's own edge + fine texture (high-pass) from the best clean nearby patch (robust ring
+       match, crumb/leaf outlier rejection) + cosine feather. Edits S.orig,
        so every later adjustment keeps them. Undo (region copies, max 8) and «Επαναφορά όλων».
    (5) Ατμός: seeded procedural wisps (domain-warped ridged noise) above the food box, cached per photo.
    (6) Γυάλισμα: specular extraction (pixels above local mean, bright + detailed + in the food mask),
@@ -125,36 +126,70 @@ function healAt(cx,cy,r){
   var cl=function(v,m){return v<0?0:v>m?m:v};
   var px=function(x,y,o){var i=(cl(Math.round(y),H-1)*W+cl(Math.round(x),W-1))*4;o[0]=d[i];o[1]=d[i+1];o[2]=d[i+2]};
   /* ring samples (target) */
-  var K=Math.max(48,Math.min(192,Math.round(2*Math.PI*Ro/2))),RX=[],RY=[],TR=[],tmp=[0,0,0],mr=[0,0,0];
+  var K=Math.max(48,Math.min(192,Math.round(2*Math.PI*Ro/2))),RX=[],RY=[],TR=[],tmp=[0,0,0];
   for(var k=0;k<K;k++){var a=k/K*2*Math.PI+(k&1)*.5/K*2*Math.PI,rr=R1+rw*(k&1?.8:.3);RX.push(Math.cos(a)*rr);RY.push(Math.sin(a)*rr);
-    px(cx+RX[k],cy+RY[k],tmp);TR.push(tmp[0],tmp[1],tmp[2]);mr[0]+=tmp[0];mr[1]+=tmp[1];mr[2]+=tmp[2]}
-  mr=[mr[0]/K,mr[1]/K,mr[2]/K];var varR=0;for(k=0;k<K;k++){var e0=TR[k*3]-mr[0],e1=TR[k*3+1]-mr[1],e2=TR[k*3+2]-mr[2];varR+=(e0*e0+e1*e1+e2*e2)/3}varR/=K;
+    px(cx+RX[k],cy+RY[k],tmp);TR.push(tmp[0],tmp[1],tmp[2])}
   /* interior samples (for the crumb-in-the-source penalty) */
-  var IX=[],IY=[];for(var i=0;i<56;i++){var ra=R1*Math.sqrt((i+.5)/56),an=i*2.39996;IX.push(Math.cos(an)*ra);IY.push(Math.sin(an)*ra)}
-  function cost(dx,dy,best){var sx=cx+dx,sy=cy+dy,s=0,t2=[0,0,0];
-    for(var k=0;k<K;k++){px(sx+RX[k],sy+RY[k],t2);var a=t2[0]-TR[k*3],b=t2[1]-TR[k*3+1],c=t2[2]-TR[k*3+2];s+=a*a+b*b+c*c;if(s>best*K*3)return 1e12}
-    s/=K*3;var m0=0,m1=0,m2=0,q=0,n=IX.length,v=[];
-    for(var i=0;i<n;i++){px(sx+IX[i],sy+IY[i],t2);v.push(t2[0],t2[1],t2[2]);m0+=t2[0];m1+=t2[1];m2+=t2[2]}
-    m0/=n;m1/=n;m2/=n;for(i=0;i<n;i++){var a1=v[i*3]-m0,b1=v[i*3+1]-m1,c1=v[i*3+2]-m2;q+=(a1*a1+b1*b1+c1*c1)/3}q/=n;
-    var mean=(m0-mr[0])*(m0-mr[0])+(m1-mr[1])*(m1-mr[1])+(m2-mr[2])*(m2-mr[2]);
-    s+=Math.max(0,q-2*varR-40)*.6+mean*.15;
+  var NI=Math.max(80,Math.min(260,Math.round(R1*R1/18))),IX=[],IY=[];for(var i=0;i<NI;i++){var ra=R1*Math.sqrt((i+.5)/NI),an=i*2.39996;IX.push(Math.cos(an)*ra);IY.push(Math.sin(an)*ra)}
+  /* robust ring statistics (median / MAD) in luma + two opponent chroma axes, so crumbs on the ring do not count */
+  var FT=function(r,g,b,o){o[0]=.299*r+.587*g+.114*b;o[1]=r-g;o[2]=b-g},fe=[0,0,0];
+  var med=[0,0,0],mF=[0,0,0],sF=[0,0,0],vR=0,ch,arr=new Float32Array(K);
+  for(ch=0;ch<3;ch++){for(k=0;k<K;k++)arr[k]=TR[k*3+ch];arr.sort();med[ch]=arr[K>>1];
+    for(k=0;k<K;k++)arr[k]=Math.abs(arr[k]-med[ch]);arr.sort();var sg=1.4826*arr[K>>1];vR+=sg*sg/3}
+  for(ch=0;ch<3;ch++){for(k=0;k<K;k++){FT(TR[k*3],TR[k*3+1],TR[k*3+2],fe);arr[k]=fe[ch]}arr.sort();mF[ch]=arr[K>>1];
+    for(k=0;k<K;k++)arr[k]=Math.abs(arr[k]-mF[ch]);arr.sort();sF[ch]=1.4826*arr[K>>1]}
+  var LIM=[Math.max(3.5*sF[0],32),Math.max(4*sF[1],12),Math.max(4*sF[2],12)];
+  var ER=new Float32Array(K),keep=Math.round(K*.8);
+  var SF=[new Float32Array(K),new Float32Array(K),new Float32Array(K)];
+  function cost(dx,dy){var sx=cx+dx,sy=cy+dy,t2=[0,0,0],k,i,ch;
+    for(k=0;k<K;k++){px(sx+RX[k],sy+RY[k],t2);var a=t2[0]-TR[k*3],b=t2[1]-TR[k*3+1],c=t2[2]-TR[k*3+2];ER[k]=a*a+b*b+c*c;FT(t2[0],t2[1],t2[2],fe);SF[0][k]=fe[0];SF[1][k]=fe[1];SF[2][k]=fe[2]}
+    ER.sort();var s=0;for(k=0;k<keep;k++)s+=ER[k];s/=keep*3;           /* trimmed: ignore the worst 20 % (crumbs) */
+    /* the source's own ring (robust: median + inter-quartile spread): an object inside the source patch that is
+       not on its ring (a leaf, a crumb) is an outlier */
+    var sm=[0,0,0],sl=[0,0,0];for(ch=0;ch<3;ch++){var A3=SF[ch];A3.sort();sm[ch]=A3[K>>1];var iq=(A3[Math.floor(K*.75)]-A3[Math.floor(K*.25)])/1.349;sl[ch]=ch?Math.max(4*iq,12):Math.max(3.5*iq,30)}
+    var m0=0,m1=0,m2=0,q=0,n=IX.length,out=0;
+    for(i=0;i<n;i++){px(sx+IX[i],sy+IY[i],t2);FT(t2[0],t2[1],t2[2],fe);m0+=fe[0];m1+=fe[1];m2+=fe[2];var e=fe[0]-mF[0];q+=e*e;
+      /* outliers: far from the clean ring (target's or the source's own) in brightness or hue */
+      var ex=Math.max(Math.abs(e)/LIM[0],Math.abs(fe[1]-mF[1])/LIM[1],Math.abs(fe[2]-mF[2])/LIM[2],
+         Math.abs(fe[0]-sm[0])/sl[0],Math.abs(fe[1]-sm[1])/sl[1],Math.abs(fe[2]-sm[2])/sl[2])-1;   /* how far beyond the limit */
+      if(ex>0)out+=Math.min(4,ex+.15)}
+    m0/=n;m1/=n;m2/=n;q/=n;
+    /* the patch that goes in must look like clean surroundings: same brightness and hue, no extra detail */
+    var mp=(m0-mF[0])*(m0-mF[0])+3*((m1-mF[1])*(m1-mF[1])+(m2-mF[2])*(m2-mF[2]));
+    s+=mp*1.5+Math.max(0,q-1.3*sF[0]*sF[0]-20)*1.2+out/n*25000;
     return s*(1+.015*Math.hypot(dx,dy)/R1)}
-  var SR=Math.max(Ro*4.5,48),st=Math.max(1,Math.round(R1/3)),minD=2*R1+2,best=1e12,bd=null;
+  var SR=Math.round(Math.max(Ro*4,48)),st=Math.max(1,Math.round(R1/3),Math.ceil(SR*Math.sqrt(Math.PI/900))),minD=2*R1+2,best=1e12,bd=null;
   for(var dy=-SR;dy<=SR;dy+=st)for(var dx=-SR;dx<=SR;dx+=st){var dd=Math.hypot(dx,dy);if(dd<minD||dd>SR)continue;
-    if(cx+dx-R1<1||cy+dy-R1<1||cx+dx+R1>W-2||cy+dy+R1>H-2)continue;var c=cost(dx,dy,best);if(c<best){best=c;bd=[dx,dy]}}
-  if(bd&&st>1){var b0=bd.slice();for(dy=-st;dy<=st;dy++)for(dx=-st;dx<=st;dx++){var ex=b0[0]+dx,ey=b0[1]+dy;if(Math.hypot(ex,ey)<minD)continue;
-    if(cx+ex-R1<1||cy+ey-R1<1||cx+ex+R1>W-2||cy+ey+R1>H-2)continue;c=cost(ex,ey,best);if(c<best){best=c;bd=[ex,ey]}}}
-  /* boundary differences target − source on the circle R1 (3×3 averages, circularly smoothed) */
+    if(cx+dx-R1<1||cy+dy-R1<1||cx+dx+R1>W-2||cy+dy+R1>H-2)continue;var c=cost(dx,dy);if(c<best){best=c;bd=[dx,dy]}}
+  /* coarse-to-fine refinement around the best candidate (3×3 neighbourhood, halving the step) */
+  for(var rs2=st>>1;bd&&rs2>=1;rs2>>=1){var b0=bd.slice();for(dy=-rs2;dy<=rs2;dy+=rs2)for(dx=-rs2;dx<=rs2;dx+=rs2){if(!dx&&!dy)continue;var ex=b0[0]+dx,ey=b0[1]+dy;if(Math.hypot(ex,ey)<minD)continue;
+    if(cx+ex-R1<1||cy+ey-R1<1||cx+ex+R1>W-2||cy+ey+R1>H-2)continue;c=cost(ex,ey);if(c<best){best=c;bd=[ex,ey]}}}
+  /* target colour on the circle R1 (3×3 averages, median + smoothing along the circle) */
   var Nb=Math.max(32,Math.min(256,Math.round(2*Math.PI*R1/3))),CB=new Float32Array(Nb),SB=new Float32Array(Nb),F=[new Float32Array(Nb),new Float32Array(Nb),new Float32Array(Nb)];
   var avg=function(x,y,o){var s0=0,s1=0,s2=0;for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++){px(x+i,y+j,tmp);s0+=tmp[0];s1+=tmp[1];s2+=tmp[2]}o[0]=s0/9;o[1]=s1/9;o[2]=s2/9};
-  var ta=[0,0,0],sa=[0,0,0];
+  var ta=[0,0,0];
   for(k=0;k<Nb;k++){var th=k/Nb*2*Math.PI,ux=Math.cos(th),uy=Math.sin(th);CB[k]=ux;SB[k]=uy;avg(cx+ux*R1,cy+uy*R1,ta);
-    if(bd){avg(cx+bd[0]+ux*R1,cy+bd[1]+uy*R1,sa)}else sa[0]=sa[1]=sa[2]=0;
-    F[0][k]=ta[0]-sa[0];F[1][k]=ta[1]-sa[1];F[2][k]=ta[2]-sa[2]}
-  F=F.map(function(f){var g=new Float32Array(Nb);for(var k=0;k<Nb;k++){var s=0;for(var j=-2;j<=2;j++)s+=f[(k+j+Nb)%Nb]*(3-Math.abs(j));g[k]=s/9}return g});
+    F[0][k]=ta[0];F[1][k]=ta[1];F[2][k]=ta[2]}
+  /* edge samples that are crumbs / sauce (outliers of the clean ring) are re-interpolated from their clean neighbours */
+  var bad=new Uint8Array(Nb),nb=0;for(k=0;k<Nb;k++){FT(F[0][k],F[1][k],F[2][k],fe);if(Math.abs(fe[0]-mF[0])>LIM[0]||Math.abs(fe[1]-mF[1])>LIM[1]||Math.abs(fe[2]-mF[2])>LIM[2]){bad[k]=1;nb++}}
+  if(nb&&nb<Nb*.6)F.forEach(function(f){var g=Float32Array.from(f);for(var k=0;k<Nb;k++)if(bad[k]){var a=1,b=1;while(bad[(k-a+Nb)%Nb])a++;while(bad[(k+b)%Nb])b++;
+    g[k]=(f[(k-a+Nb)%Nb]*b+f[(k+b)%Nb]*a)/(a+b)}f.set(g)});
+  F=F.map(function(f){var m=new Float32Array(Nb),w7=new Float32Array(7),g=new Float32Array(Nb),k,j;
+    for(k=0;k<Nb;k++){for(j=-3;j<=3;j++)w7[j+3]=f[(k+j+Nb)%Nb];w7.sort();m[k]=w7[3]}            /* median: a crumb on the edge is not smeared in */
+    for(k=0;k<Nb;k++){var s=0;for(j=-2;j<=2;j++)s+=m[(k+j+Nb)%Nb]*(3-Math.abs(j));g[k]=s/9}return g});
   /* grain for the no-source fallback */
-  var sd=Math.sqrt(varR)*.5,rs=seed^(Math.round(cx)*73856093)^(Math.round(cy)*19349663),rnd=function(){rs=(rs^(rs<<13))>>>0;rs^=rs>>>17;rs=(rs^(rs<<5))>>>0;return rs/4294967296};
+  var sd=Math.sqrt(vR)*.5,rs=seed^(Math.round(cx)*73856093)^(Math.round(cy)*19349663),rnd=function(){rs=(rs^(rs<<13))>>>0;rs^=rs>>>17;rs=(rs^(rs<<5))>>>0;return rs/4294967296};
   var w=x1-x0,h=y1-y0,o=new Uint8ClampedArray(w*h*4),R2=R1*R1;
+  /* texture = high-pass of the source patch (source − its local mean), so only grain and fine detail travel;
+     the colour and light come from the membrane of the target's own edge → no blotches, no hard seams */
+  var HPv=null,sx0=0,sy0=0,ww=0;
+  if(bd){var rb=Math.max(2,Math.round(R1/3)),hx0=Math.floor(cx+bd[0]-R1-rb-2),hy0=Math.floor(cy+bd[1]-R1-rb-2);ww=Math.ceil(2*R1+2*rb+5);sx0=hx0;sy0=hy0;
+    var C=[new Float32Array(ww*ww),new Float32Array(ww*ww),new Float32Array(ww*ww)];
+    for(var yy=0;yy<ww;yy++)for(var xx=0;xx<ww;xx++){var qi=(Math.min(H-1,Math.max(0,hy0+yy))*W+Math.min(W-1,Math.max(0,hx0+xx)))*4,wi=yy*ww+xx;C[0][wi]=d[qi];C[1][wi]=d[qi+1];C[2][wi]=d[qi+2]}
+    /* luminance-only, softly limited to the clean ring's own grain (σ): no colour ghosts, no copied crumbs */
+    var Y=new Float32Array(ww*ww);for(var i3=0;i3<Y.length;i3++)Y[i3]=.299*C[0][i3]+.587*C[1][i3]+.114*C[2][i3];
+    var Yb=blurF(blurF(Y,ww,ww,Math.round(rb/2)),ww,ww,Math.round(rb/2)),cc=Math.max(5,1.8*sF[0]);HPv=new Float32Array(ww*ww);
+    for(i3=0;i3<Y.length;i3++){var hv=Y[i3]-Yb[i3];HPv[i3]=cc*Math.tanh(hv/cc)}}
   /* Poisson kernel of the disk = exact harmonic (membrane) interpolation of the boundary differences.
      It is smooth, so it is evaluated on a coarse grid (≤ ~48 cells across) and interpolated bilinearly. */
   var gs=Math.max(1,R1/24),gn=Math.ceil(2*R1/gs)+3,GU=[new Float32Array(gn*gn),new Float32Array(gn*gn),new Float32Array(gn*gn)];
@@ -170,7 +205,7 @@ function healAt(cx,cy,r){
     o[oi]=d[ti];o[oi+1]=d[ti+1];o[oi+2]=d[ti+2];o[oi+3]=255;if(rho>=R1)continue;
     var al=rho<=r?1:.5+.5*Math.cos(Math.PI*(rho-r)/(R1-r));
     var u0=lerpG(0,X,Y),u1=lerpG(1,X,Y),u2=lerpG(2,X,Y),s0,s1,s2;
-    if(bd){var si=((y+bd[1])*W+(x+bd[0]))*4;s0=d[si]+u0;s1=d[si+1]+u1;s2=d[si+2]+u2}
+    if(HPv){var hp2=HPv[(y+bd[1]-sy0)*ww+(x+bd[0]-sx0)];s0=u0+hp2;s1=u1+hp2;s2=u2+hp2}
     else{var nz=(rnd()+rnd()+rnd()-1.5)*sd*1.4;s0=u0+nz;s1=u1+nz;s2=u2+nz}
     o[oi]=d[ti]+(s0-d[ti])*al;o[oi+1]=d[ti+1]+(s1-d[ti+1])*al;o[oi+2]=d[ti+2]+(s2-d[ti+2])*al}
   putRegion({x:x0,y:y0,w:w,h:h,data:o});uiSync();A.render();
@@ -207,9 +242,9 @@ function sig(c){var s=mk(48,48),x=ctx2(s);x.drawImage(c,0,0,48,48);var d=x.getIm
   for(var i=0;i<d.length;i+=4){h^=d[i]|(d[i+1]<<8)|(d[i+2]<<16);h=Math.imul(h,16777619)>>>0}return h+':'+c.width+'x'+c.height}
 
 /* ================= (6) gloss ================= */
-var glossCache=null;
+var glossCache=null,glossT=0,glossNow=false;
 function glossBuild(src){
-  var W=src.width,H=src.height,gs=Math.min(1,1100/Math.max(W,H)),gw=Math.max(8,Math.round(W*gs)),gh=Math.max(8,Math.round(H*gs));
+  var W=src.width,H=src.height,gs=Math.min(1,900/Math.max(W,H)),gw=Math.max(8,Math.round(W*gs)),gh=Math.max(8,Math.round(H*gs));
   var c=mk(gw,gh),cx=ctx2(c);cx.imageSmoothingQuality='high';cx.drawImage(src,0,0,gw,gh);var p=cx.getImageData(0,0,gw,gh).data,n=gw*gh;
   var L=new Float32Array(n),L2=new Float32Array(n),R=new Float32Array(n),G=new Float32Array(n),B=new Float32Array(n),i;
   for(i=0;i<n;i++){var r=p[i*4]/255,g=p[i*4+1]/255,b=p[i*4+2]/255;R[i]=r;G[i]=g;B[i]=b;L[i]=.299*r+.587*g+.114*b;L2[i]=L[i]*L[i]}
@@ -217,21 +252,21 @@ function glossBuild(src){
   var m=foodMask(gw,gh),spec=new Float32Array(n),HP=new Float32Array(n),SD=new Float32Array(n);
   for(i=0;i<n;i++){var hp=L[i]-mL[i],sd=Math.sqrt(Math.max(0,mL2[i]-mL[i]*mL[i]));HP[i]=hp;SD[i]=sd;if(m[i]<.01)continue;
     var mx=Math.max(mR[i],mG[i],mB[i]),mn=Math.min(mR[i],mG[i],mB[i]),sat=mx>0?(mx-mn)/mx:0;
-    var w=sst(.38,.82,L[i])*sst(.01,.07,hp)*sst(.02,.085,sd)*(.35+.65*sst(.1,.42,sat))*m[i];
-    spec[i]=Math.min(1,w*(.5+hp*4))}
+    /* a glint is a local peak: clearly above the local mean relative to the local contrast, and bright */
+    var z=hp/(sd+.025),w=sst(.9,2.3,z)*sst(.5,.88,L[i])*sst(.02,.08,sd)*(.4+.6*sst(.1,.42,sat))*m[i];
+    spec[i]=Math.min(1,w*(.45+hp*3.5))}
   var core=blurF(spec,gw,gh,1),bl=blurF(blurF(spec,gw,gh,Math.max(2,r1*.45)),gw,gh,Math.max(2,r1*.45));
   var A1=mk(gw,gh),D1=mk(gw,gh),ia=new ImageData(gw,gh),idd=new ImageData(gw,gh),a=ia.data,dd=idd.data;
-  for(i=0;i<n;i++){var al=Math.min(1,core[i]*1.15+bl[i]*.5);
+  for(i=0;i<n;i++){var al=Math.min(1,core[i]*1.1+bl[i]*.3);
     var mx2=Math.max(R[i],G[i],B[i],.01),tr=.78+.22*R[i]/mx2,tg=.78+.22*G[i]/mx2,tb=.78+.22*B[i]/mx2;
     a[i*4]=255*tr;a[i*4+1]=255*tg;a[i*4+2]=255*tb;a[i*4+3]=al*255;
-    var v=128+Math.max(-110,Math.min(110,HP[i]*2.4*255));dd[i*4]=dd[i*4+1]=dd[i*4+2]=v;
-    dd[i*4+3]=255*m[i]*sst(.2,.6,L[i])*sst(.012,.06,SD[i])*.9}
+    var v=128+Math.max(-90,Math.min(90,HP[i]*1.7*255));dd[i*4]=dd[i*4+1]=dd[i*4+2]=v;
+    dd[i*4+3]=255*m[i]*sst(.2,.6,L[i])*sst(.012,.06,SD[i])*.7}
   A1.getContext('2d').putImageData(ia,0,0);D1.getContext('2d').putImageData(idd,0,0);
   return{spec:A1,detail:D1}}
 function glossDraw(x,W,H,g,k){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   x.globalCompositeOperation='soft-light';x.globalAlpha=Math.min(1,k*.85);x.drawImage(g.detail,0,0,W,H);
   x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,k*1.1);x.drawImage(g.spec,0,0,W,H);
-  if(k>.75){x.globalAlpha=(k-.75)*1.2;x.drawImage(g.spec,0,0,W,H)}
   x.restore()}
 
 /* ================= (5) steam ================= */
@@ -250,7 +285,7 @@ function steamBuild(W,H){
   var N=noise(seed),R=rng(seed^0x9e3779b9),bx0=b.x0*sw,by0=b.y0*sh,bw=Math.max(8,(b.x1-b.x0)*sw),bh=Math.max(8,(b.y1-b.y0)*sh);
   var np=3+Math.floor(R()*2),pl=[],i;
   for(i=0;i<np;i++){var hp=Math.max(bh*.95,bw*.75)*(.75+.45*R());
-    pl.push({xb:bx0+bw*(.18+.64*(i+.5)/np+(R()-.5)*.1),yb:by0+bh*(.18+.22*R()),H:hp,w0:bw*(.035+.025*R()),ph:R(),ps:R()*50+i*13.7,am:.06+.08*R(),str:.75+.4*R()})}
+    pl.push({xb:bx0+bw*(.18+.64*(i+.5)/np+(R()-.5)*.1),yb:by0+bh*(.18+.22*R()),H:hp,w0:bw*(.03+.02*R()),ph:R(),ps:R()*50+i*13.7,am:.06+.08*R(),str:.75+.4*R()})}
   var ymin=sh,ymax=0;pl.forEach(function(p){ymin=Math.min(ymin,p.yb-p.H);ymax=Math.max(ymax,p.yb+bh*.08)});
   var X0=Math.max(0,Math.floor(bx0-bw*.35)),X1=Math.min(sw,Math.ceil(bx0+bw*1.35)),Y0=Math.max(0,Math.floor(ymin)),Y1=Math.min(sh,Math.ceil(ymax));
   var c=mk(sw,sh),id=new ImageData(sw,sh),a=id.data,s1=seed%97,s2=(seed>>>8)%89;
@@ -258,29 +293,33 @@ function steamBuild(W,H){
   for(var y=Y0;y<Y1;y++)for(var x=X0;x<X1;x++){
     var wx=x/bw,wy=y/bw,warp=N.fbm(wx*2.1+s1,wy*1.3+s2,3)-.5,acc=0;
     for(i=0;i<np;i++){var p=pl[i],t=(p.yb-y)/p.H;if(t<-.08||t>1.02)continue;
-      var env=sst(-.08,.14,t)*(1-sst(.35,1,t));if(env<=0)continue;
-      var sway=bw*(.02+p.am*t)*Math.sin(6.2832*(t*.85+p.ph))+bw*.32*t*(N.n2(t*2.4+p.ps,p.ps)-.5);
-      var w=p.w0*(1+3.4*t),u=(x-p.xb-sway)/w+warp*(.5+2.6*t);
-      var g=Math.exp(-u*u*.8);if(g<.01)continue;
-      var f=N.fbm(u*.5+p.ps,(p.yb-y)/bw*2.6+warp*1.2-p.ps*.37,4),rd=1-Math.abs(2*f-1),r3=rd*rd*rd;
-      var brk=sst(.32,.72,N.fbm(wx*3.2+p.ps,wy*2.2-p.ps,3));
-      var dn=g*env*(.22+1.15*r3)*(1-.25*t)*(1-t*(1-brk))*p.str;
+      var env=sst(-.04,.2,t)*(1-sst(.4,1,t));if(env<=0)continue;
+      var sway=bw*(.02+p.am*t)*Math.sin(6.2832*(t*.85+p.ph))+bw*.3*t*(N.n2(t*2.4+p.ps,p.ps)-.5);
+      var w=p.w0*(1+2.6*t),u=(x-p.xb-sway)/w+warp*(.8+3.2*t);
+      var g=Math.exp(-u*u*.45);if(g<.01)continue;
+      /* thin curling strands: ridged noise, stretched along the rise, sharpened */
+      var f=N.fbm(u*1.05+p.ps,(p.yb-y)/bw*2.2+warp*1.6-p.ps*.37,4),rd=1-Math.abs(2*f-1),r4=rd*rd;r4*=r4;
+      var brk=sst(.3,.7,N.fbm(wx*3.2+p.ps,wy*2.2-p.ps,3));
+      var dn=g*env*(.05+1.35*sst(.25,.85,r4))*(1-.3*t)*(1-t*(1-brk))*p.str;
       acc=1-(1-acc)*(1-Math.min(1,dn))}
     if(acc>.002){var o=(y*sw+x)*4;a[o]=250;a[o+1]=249;a[o+2]=246;a[o+3]=Math.min(255,acc*235)}}
   c.getContext('2d').putImageData(id,0,0);
   /* soften (two cheap downscale passes keep the wisps smooth when scaled up) */
   var h2=mk(Math.max(4,Math.round(sw/2)),Math.max(4,Math.round(sh/2))),hx=h2.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(c,0,0,h2.width,h2.height);
-  var fc=mk(sw,sh),fx=fc.getContext('2d');fx.imageSmoothingQuality='high';fx.globalAlpha=.55;fx.drawImage(h2,0,0,sw,sh);fx.globalAlpha=.7;fx.drawImage(c,0,0);
+  var fc=mk(sw,sh),fx=fc.getContext('2d');fx.imageSmoothingQuality='high';fx.globalAlpha=.35;fx.drawImage(h2,0,0,sw,sh);fx.globalAlpha=.9;fx.drawImage(c,0,0);
   steamCache={key:key,c:fc};return fc}
 function steamDraw(x,W,H,k){var c=steamBuild(W,H);x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-  x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,k*1.05);x.drawImage(c,0,0,W,H);
-  if(k>.6){x.globalAlpha=(k-.6)*1.3;x.drawImage(c,0,0,W,H)}x.restore()}
+  x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,k*.85);x.drawImage(c,0,0,W,H);
+  if(k>.7){x.globalAlpha=(k-.7)*1.1;x.drawImage(c,0,0,W,H)}x.restore()}
 
 /* ================= post hook: gloss, then steam ================= */
 A.post.push(function(oc,x,S_){
   newPhoto();
   var W=oc.width,H=oc.height,g=FX.gloss/100,st=FX.steam/100;
-  if(g>0){var key=sig(oc);if(!glossCache||glossCache.key!==key)glossCache={key:key,g:glossBuild(oc)};
+  if(g>0){var key=sig(oc),dims=W+'x'+H;
+    /* debounce: while other sliders are being dragged, reuse the last gloss layers and rebuild once things settle */
+    if(!glossCache||glossCache.dims!==dims||glossNow){glossNow=false;clearTimeout(glossT);glossCache={key:key,dims:dims,g:glossBuild(oc),t:performance.now()}}
+    else if(glossCache.key!==key){clearTimeout(glossT);glossT=setTimeout(function(){glossNow=true;A.render()},260)}
     glossDraw(x,W,H,glossCache.g,g);
     /* transparent PNG export uses the cut-out (fgC): give it the same gloss, clipped to its alpha */
     var fg=A.fgC;if(S.png&&S.bg!=='none'&&S.conf&&fg&&fg.width===W&&fg.height===H){var t=mk(W,H),tx=t.getContext('2d');tx.drawImage(fg,0,0);glossDraw(tx,W,H,glossCache.g,g);

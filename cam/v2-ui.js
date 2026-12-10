@@ -47,7 +47,7 @@ btns.forEach(b=>b.addEventListener('click',()=>{const x=T[+b.dataset.i];
   if(!d.open)d.open=true;
   requestAnimationFrame(()=>setTimeout(()=>goTo(d.querySelector('summary'),stageH()),60));
 }));
-function sync(){const has=!$('s2').hidden;let on=0;
+function sync(){const has=!$('s2').hidden;let on=has?-1:0;
   T.forEach((x,i)=>{if(x.acc){btns[i].disabled=!has||secOf(x.acc).hidden;if(has&&$(x.acc).open)on=i}});
   btns.forEach((b,i)=>b.classList.toggle('on',i===on))}
 document.querySelectorAll('details.acc').forEach(d=>d.addEventListener('toggle',sync));
