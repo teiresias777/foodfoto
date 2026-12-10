@@ -1,4 +1,4 @@
-/* Foodfoto Cam · fullscreen camera + motion & haptics · v1.01 · build 20261210.0200 · by Lambros Kazan
+/* Foodfoto Cam · fullscreen camera + motion & haptics · v1.02 · build 20261210.0215 · by Lambros Kazan
    Load at the end of <body>, after the main inline script, v2-skin.css, v2-ui.js and i18n.js (with v2-cam.css).
    The main script is wrapped in a { } block, so its const/let (S, vid…) are not reachable from here:
    this file works from the DOM only (#vid, #shutter, #prev, #zoomSw…) plus window.fitVf (a hoisted function).
@@ -104,7 +104,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
    The placeholders kept the layout, so the app's own smooth scroll to the result is already aimed right. */
 const prev=g('prev');
 if(prev)new MutationObserver(()=>{if(on)exit(false,true);
-  const o=document.querySelector('#s2 .out');if(o&&!RM.matches){o.classList.remove('ffnew');void o.offsetWidth;o.classList.add('ffnew');setTimeout(()=>o.classList.remove('ffnew'),400)}
+  /* no fade on the preview: #prev is also resized by export changes, a fade there looks like a flash */
 }).observe(prev,{attributes:true,attributeFilter:['width','height']});
 
 /* ---------- capture flash + haptics ---------- */
