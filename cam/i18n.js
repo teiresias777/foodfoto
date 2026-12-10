@@ -115,7 +115,7 @@ var DICT={
  'Λίγο μαλακή. Πάτα στην οθόνη για εστίαση.':'A bit soft. Tap the screen to focus.',
  'Καθαρή.':'Sharp.',
  'Το στυλ μου':'My style','Εφαρμογή':'Apply','Αποθήκευση':'Save',
- 'Πάτα ένα φόντο και αλλάζει αμέσως. Μετά διαλέγεις πάνω «Χωρίς AI» ή «Με AI» για πιο καθαρές άκρες. Το φαγητό μένει ακριβώς όπως είναι.':'Tap a background and it changes right away. Then choose “No AI” or “With AI” above for cleaner edges. The food stays exactly as it is.',
+ 'Πάτα ένα φόντο και αλλάζει αμέσως. Μετά διαλέγεις εδώ «Χωρίς AI» ή «Με AI» για πιο καθαρές άκρες. Το φαγητό μένει ακριβώς όπως είναι.':'Tap a background and it changes right away. Then choose “No AI” or “With AI” here for cleaner edges. The food stays exactly as it is.',
  'Διάλεξε φόντο σε':'Pick a background in','αντίθεση':'contrast','με το πιάτο, για να ξεχωρίζει το φαγητό.':'with the dish, so the food stands out.',
  'Υφές φόντου:':'Background textures:','(CC0, ελεύθερες για κάθε χρήση).':'(CC0, free for any use).',
  'Ρύθμιση άκρης πιάτου':'Fine-tune plate edge',
