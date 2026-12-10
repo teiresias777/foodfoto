@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.20 · build 20261210.1215</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.21 · build 20261210.1220</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -122,8 +122,8 @@ label.file.snap:active{transform:scale(.97)}
     <svg class="ov" id="ov" viewBox="0 0 400 300" preserveAspectRatio="none">
       <g stroke="rgba(255,255,255,.45)" stroke-width="1"><line x1="133" y1="0" x2="133" y2="300"/><line x1="267" y1="0" x2="267" y2="300"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="200" x2="400" y2="200"/></g>
       <g id="ring" fill="none" stroke="#fff" stroke-dasharray="6 6">
-        <ellipse class="rg" data-r="100" cx="200" cy="150" rx="100" ry="100" stroke-width="2"/>
-        <ellipse class="rg" data-r="62" cx="200" cy="150" rx="62" ry="62" stroke-width="1.5" opacity=".75"/>
+        <ellipse class="rg" data-r="115" cx="200" cy="150" rx="115" ry="115" stroke-width="2"/>
+        <ellipse class="rg" data-r="70" cx="200" cy="150" rx="70" ry="70" stroke-width="1.5" opacity=".75"/>
         <g fill="#fff" stroke="none" font-size="10" font-family="Jost, system-ui, sans-serif" opacity=".85" id="ringL"><text class="rl" x="200" y="0" text-anchor="middle"></text><text class="rl" x="200" y="0" text-anchor="middle"></text></g>
       </g>
       <rect id="gJar" x="148" y="62" width="104" height="186" rx="18" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" display="none"/>
@@ -455,7 +455,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.20 · build 20261210.1215 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.21 · build 20261210.1220 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -498,7 +498,7 @@ $('sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="r_${s.k}">${s.n}</
 /* v2.08: two guide rings, large and small plate (both fit a square crop) */
 function ringShape(q){document.querySelectorAll('#ring .rg').forEach(e=>e.setAttribute('ry',(+e.dataset.r*q).toFixed(1)));
   const en=document.documentElement.lang==='en',N=en?['large plate','small plate']:['μεγάλο πιάτο','μικρό πιάτο'];
-  document.querySelectorAll('#ring .rl').forEach((t,i)=>{const r=[100,62][i]*q;t.setAttribute('y',(150+r-3).toFixed(1));t.textContent=N[i]})}
+  document.querySelectorAll('#ring .rl').forEach((t,i)=>{const r=[115,70][i]*q;t.setAttribute('y',(150+r-3).toFixed(1));t.textContent=N[i]})}
 function showTip(){const d=S.dish;$('tip').innerHTML=`<b>${d.t}</b><ul>${d.l.map(x=>`<li>${x}</li>`).join('')}</ul>`;const pr=d.prod;$('emptyT').textContent=pr?'Βάλε το προϊόν δίπλα σε παράθυρο':'Βάλε το πιάτο δίπλα σε παράθυρο';$('ring').setAttribute('display',pr||d.guide?'none':'');ringShape(d.ang>=80?1:d.ang>=30?.64:.32);
   $('gJar').setAttribute('display',pr==='jar'?'':'none');$('gGlass').setAttribute('display',d.guide==='glass'?'':'none');$('gCup').setAttribute('display',d.guide==='cup'?'':'none');$('gBottle').setAttribute('display',pr==='bottle'?'':'none');$('gBox').setAttribute('display',pr==='box'?'':'none');
   if(pr){S.el.r=pr==='bottle'?300:pr==='jar'?150:120;S.el.s=pr==='bottle'?30:pr==='jar'?40:50}}
