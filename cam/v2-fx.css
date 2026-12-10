@@ -21,3 +21,7 @@ html.fx-heal .stage .out{box-shadow:0 0 0 2px rgba(201,168,106,.7),0 14px 34px -
 html.fx-heal #fxTag{opacity:1}
 html.fx-heal.ffexp #fxTag,html.ffexp #fxRing{opacity:0}
 @media (prefers-reduced-motion:reduce){#fxRing,#fxTag{transition:none}#fxRing.busy{animation:none}}
+/* v1.02: move / resize steam on the photo */
+html.fx-move #outC{touch-action:none!important;cursor:move;-webkit-user-select:none;user-select:none}
+html.fx-move .stage .out{box-shadow:0 0 0 2px rgba(201,168,106,.7),0 14px 34px -16px rgba(0,0,0,.95)}
+#fxMove[aria-pressed="true"]{background:var(--gold,#c9a86a);color:#14110d;border-color:var(--gold,#c9a86a)}

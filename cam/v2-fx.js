@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Retouch: spot heal, steam, gloss · v1.01 · build 20261210.0300 · by Lambros Kazan
+/* Foodfoto Cam · Retouch: spot heal, steam, gloss · v1.02 · build 20261210.1025 · by Lambros Kazan
    Load at the very end of <body>, after the app's inline script and the other v2 files:
      <link rel="stylesheet" href="v2-fx.css?v=101"><script src="v2-fx.js?v=101"></script>
    Adds the «Ρετούς» section (details#aFx) right after #aFix inside #s2:
@@ -25,7 +25,7 @@ var I18N={
  'Αναίρεση':'Undo',
  'Επαναφορά όλων':'Reset all',
  'Μέγεθος πινέλου':'Brush size',
- 'Ατμός':'Steam',
+ 'Ατμός':'Steam','Μέγεθος ατμού':'Steam size','Μετακίνηση ατμού':'Move steam','Σύρε τον ατμό πάνω στη φωτογραφία. Με δύο δάχτυλα τον μικραίνεις ή τον μεγαλώνεις.':'Drag the steam on the photo. Pinch with two fingers to make it smaller or bigger.','Ο ατμός ταιριάζει σε λήψεις με γωνία. Στις λήψεις από πάνω δεν φαίνεται φυσικός, γι\'αυτό δεν προτείνεται.':'Steam suits angled shots. In top-down shots it does not look natural, so it is not offered.',
  'Γυάλισμα':'Gloss',
  'Πάτα πάνω σε ψίχουλα ή λεκέδες στη φωτογραφία. Ο κύκλος δείχνει το μέγεθος του πινέλου.':'Tap crumbs or stains on the photo. The circle shows the brush size.',
  'Πάτα πάνω στους λεκέδες':'Tap the stains',
@@ -45,7 +45,11 @@ sec.innerHTML='<summary><span class="sic">'+ICON+'</span>Ρετούς</summary>'
  '<button type="button" id="fxUndo" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Αναίρεση</button></div>'+
  '<p class="honest fxhint" id="fxHint" hidden>Πάτα πάνω σε ψίχουλα ή λεκέδες στη φωτογραφία. Ο κύκλος δείχνει το μέγεθος του πινέλου.</p>'+
  '<div class="sl" id="fxBRow" hidden><label for="r_fxb">Μέγεθος πινέλου</label><input type="range" id="r_fxb" min="8" max="90" value="26"><output id="o_fxb">26</output></div>'+
- '<div class="sl"><label for="r_fxs">Ατμός</label><input type="range" id="r_fxs" min="0" max="100" value="0"><output id="o_fxs">0</output></div>'+
+ '<div id="fxSteamBox"><div class="sl"><label for="r_fxs">Ατμός</label><input type="range" id="r_fxs" min="0" max="100" value="0"><output id="o_fxs">0</output></div>'+
+ '<div id="fxSteamMore" hidden><div class="sl"><label for="r_fxz">Μέγεθος ατμού</label><input type="range" id="r_fxz" min="40" max="220" value="100"><output id="o_fxz">100</output></div>'+
+ '<div class="fxrow fxrow1"><button type="button" id="fxMove" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Μετακίνηση ατμού</button></div>'+
+ '<p class="honest fxhint" id="fxMHint" hidden>Σύρε τον ατμό πάνω στη φωτογραφία. Με δύο δάχτυλα τον μικραίνεις ή τον μεγαλώνεις.</p></div></div>'+
+ '<p class="honest" id="fxTopNote" hidden>Ο ατμός ταιριάζει σε λήψεις με γωνία. Στις λήψεις από πάνω δεν φαίνεται φυσικός, γι\'αυτό δεν προτείνεται.</p>'+
  '<div class="sl"><label for="r_fxg">Γυάλισμα</label><input type="range" id="r_fxg" min="0" max="100" value="0"><output id="o_fxg">0</output></div>'+
  '<p class="honest" style="margin-top:2px">Ο ατμός βγαίνει πάνω από το φαγητό. Το γυάλισμα κάνει πιο ζουμερές τις σάλτσες και το λάδι.</p>'+
  '<div class="fxrow fxrow1"><button type="button" id="fxReset" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Επαναφορά όλων</button></div>'+
@@ -58,34 +62,58 @@ var ring=document.createElement('div');ring.id='fxRing';ring.setAttribute('aria-
 var tag=document.createElement('span');tag.id='fxTag';tag.textContent='Πάτα πάνω στους λεκέδες';
 out.append(ring,tag);
 
-var FX={steam:0,gloss:0,brush:26,heal:false};
+var FX={steam:0,gloss:0,brush:26,heal:false,move:false,sx:0,sy:0,sz:1};
 var bHeal=$('fxHeal'),bUndo=$('fxUndo'),bReset=$('fxReset');
 function setOut(id,v){var r=$('r_'+id);r.value=v;$('o_'+id).textContent=v}
 function uiSync(){bUndo.disabled=!undo.length;bReset.disabled=!(undo.length||baseCopy||FX.steam||FX.gloss)}
-function setHeal(on){FX.heal=!!on&&!!S.orig;bHeal.setAttribute('aria-pressed',FX.heal);$('fxHint').hidden=!FX.heal;$('fxBRow').hidden=!FX.heal;
+function setHeal(on){FX.heal=!!on&&!!S.orig;if(FX.heal&&FX.move)setMove(false);bHeal.setAttribute('aria-pressed',FX.heal);$('fxHint').hidden=!FX.heal;$('fxBRow').hidden=!FX.heal;
   document.documentElement.classList.toggle('fx-heal',FX.heal);if(!FX.heal)ring.classList.remove('on')}
 bHeal.addEventListener('click',function(){setHeal(!FX.heal)});
 var rq=0;function rerender(){cancelAnimationFrame(rq);rq=requestAnimationFrame(function(){A.render()})}
 $('r_fxb').addEventListener('input',function(e){FX.brush=+e.target.value;$('o_fxb').textContent=FX.brush;showRingCentre()});
-$('r_fxs').addEventListener('input',function(e){FX.steam=+e.target.value;$('o_fxs').textContent=FX.steam;uiSync();rerender()});
+$('r_fxs').addEventListener('input',function(e){FX.steam=+e.target.value;$('o_fxs').textContent=FX.steam;$('fxSteamMore').hidden=!FX.steam;if(!FX.steam)setMove(false);uiSync();rerender()});
+$('r_fxz').addEventListener('input',function(e){FX.sz=+e.target.value/100;$('o_fxz').textContent=e.target.value;rerender()});
+var bMove=$('fxMove');
+function setMove(on){FX.move=!!on&&!!S.orig&&FX.steam>0;bMove.setAttribute('aria-pressed',FX.move);$('fxMHint').hidden=!FX.move;document.documentElement.classList.toggle('fx-move',FX.move);if(FX.move)setHeal(false)}
+bMove.addEventListener('click',function(){setMove(!FX.move)});
+/* steam is suggested only for angled shots: hidden for top-down (90°) */
+function viewSync(){var top=S.view==='top';$('fxSteamBox').hidden=top;$('fxTopNote').hidden=!top;if(top&&FX.steam){FX.steam=0;setOut('fxs',0);$('fxSteamMore').hidden=true;setMove(false);rerender()}}
+setInterval(viewSync,600);
 $('r_fxg').addEventListener('input',function(e){FX.gloss=+e.target.value;$('o_fxg').textContent=FX.gloss;uiSync();rerender()});
 bUndo.addEventListener('click',function(){var u=undo.pop();if(u&&S.orig===photo){putRegion(u);A.render()}uiSync()});
 bReset.addEventListener('click',function(){if(baseCopy&&S.orig===photo)S.orig.data.set(baseCopy);baseCopy=null;undo=[];
-  FX.steam=0;FX.gloss=0;setOut('fxs',0);setOut('fxg',0);uiSync();A.render()});
+  FX.steam=0;FX.gloss=0;FX.sx=0;FX.sy=0;FX.sz=1;setOut('fxs',0);setOut('fxg',0);setOut('fxz',100);$('fxSteamMore').hidden=true;setMove(false);uiSync();A.render()});
 /* only one section open (older browsers ignore name="acc"); heal mode only while Retouch is open */
 sec.addEventListener('toggle',function(){
   if(sec.open){document.querySelectorAll('details.acc').forEach(function(o){if(o!==sec)o.open=false});
     var sc=sec.closest('.ffs-scroll');if(sc)requestAnimationFrame(function(){var su=sec.querySelector('summary'),dy=su.getBoundingClientRect().top-sc.getBoundingClientRect().top-6;if(Math.abs(dy)>2)sc.scrollTo({top:Math.max(0,sc.scrollTop+dy),behavior:'smooth'})})}
-  else setHeal(false);
+  else{setHeal(false);setMove(false)}
   if(typeof window.modeVis==='function')try{window.modeVis()}catch(_){}});
 
 /* ---------- photo identity: reset when a new photo loads ---------- */
 var photo=null,seed=1,undo=[],baseCopy=null;
 function newPhoto(){if(S.orig===photo)return false;photo=S.orig;undo=[];baseCopy=null;steamCache=null;glossCache=null;boxCache=null;maskCache=null;
-  FX.steam=0;FX.gloss=0;setOut('fxs',0);setOut('fxg',0);setHeal(false);seed=photo?hashImg(photo):1;uiSync();return true}
+  FX.steam=0;FX.gloss=0;FX.sx=0;FX.sy=0;FX.sz=1;setOut('fxs',0);setOut('fxg',0);setOut('fxz',100);$('fxSteamMore').hidden=true;setMove(false);setHeal(false);seed=photo?hashImg(photo):1;uiSync();return true}
 function hashImg(im){var d=im.data,h=2166136261>>>0,st=Math.max(4,(Math.floor(d.length/4/997))*4);
   for(var i=0;i<d.length;i+=st){h^=d[i]|(d[i+1]<<8)|(d[i+2]<<16);h=Math.imul(h,16777619)>>>0}h^=im.width*31+im.height;return h>>>0||1}
 var pv=$('prev');if(pv)new MutationObserver(function(){setTimeout(newPhoto,0)}).observe(pv,{attributes:true,attributeFilter:['width','height']});
+
+/* ================= steam move / pinch ================= */
+var mv=null,mpts={};
+function onMove(e){return FX.move&&S.orig&&e.target===outC}
+window.addEventListener('pointerdown',function(e){if(!onMove(e))return;e.stopImmediatePropagation();e.preventDefault();try{outC.setPointerCapture(e.pointerId)}catch(_){}
+  mpts[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(mpts);
+  if(ids.length===2){var a=mpts[ids[0]],b=mpts[ids[1]];mv={pinch:true,d:Math.hypot(a.x-b.x,a.y-b.y)||1,sz:FX.sz}}
+  else mv={x:e.clientX,y:e.clientY,sx:FX.sx,sy:FX.sy}},true);
+window.addEventListener('pointermove',function(e){if(!mv||!mpts[e.pointerId])return;e.stopImmediatePropagation();e.preventDefault();mpts[e.pointerId]={x:e.clientX,y:e.clientY};
+  var b=disp();if(mv.pinch){var ids=Object.keys(mpts);if(ids.length<2)return;var p=mpts[ids[0]],q=mpts[ids[1]];FX.sz=Math.max(.4,Math.min(2.2,mv.sz*Math.hypot(p.x-q.x,p.y-q.y)/mv.d));setOut('fxz',Math.round(FX.sz*100))}
+  else{FX.sx=Math.max(-.6,Math.min(.6,mv.sx+(e.clientX-mv.x)/b.width));FX.sy=Math.max(-.6,Math.min(.6,mv.sy+(e.clientY-mv.y)/b.height))}rerender()},true);
+function mEnd(e){if(!mpts[e.pointerId])return;e.stopImmediatePropagation();delete mpts[e.pointerId];var ids=Object.keys(mpts);
+  if(!ids.length)mv=null;else{var p=mpts[ids[0]];mv={x:p.x,y:p.y,sx:FX.sx,sy:FX.sy}}}
+window.addEventListener('pointerup',mEnd,true);window.addEventListener('pointercancel',mEnd,true);
+window.addEventListener('click',function(e){if(onMove(e)){e.stopImmediatePropagation();e.preventDefault()}},true);
+['touchstart','touchmove'].forEach(function(t){outC.addEventListener(t,function(e){if(FX.move&&e.cancelable)e.preventDefault()},{passive:false})});
+outC.addEventListener('wheel',function(e){if(!FX.move)return;e.preventDefault();FX.sz=Math.max(.4,Math.min(2.2,FX.sz*Math.exp(-e.deltaY*.0015)));setOut('fxz',Math.round(FX.sz*100));rerender()},{passive:false});
 
 /* ================= (4) spot heal ================= */
 function disp(){/* displayed image box of #outC (handles object-fit:contain too) */
@@ -309,6 +337,7 @@ function steamBuild(W,H){
   var fc=mk(sw,sh),fx=fc.getContext('2d');fx.imageSmoothingQuality='high';fx.globalAlpha=.35;fx.drawImage(h2,0,0,sw,sh);fx.globalAlpha=.9;fx.drawImage(c,0,0);
   steamCache={key:key,c:fc};return fc}
 function steamDraw(x,W,H,k){var c=steamBuild(W,H);x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  var b=foodBox(),px=(b.x0+b.x1)/2*W,py=(b.y0+(b.y1-b.y0)*.25)*H;x.translate(px+FX.sx*W,py+FX.sy*H);x.scale(FX.sz,FX.sz);x.translate(-px,-py);
   x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,k*.85);x.drawImage(c,0,0,W,H);
   if(k>.7){x.globalAlpha=(k-.7)*1.1;x.drawImage(c,0,0,W,H)}x.restore()}
 
