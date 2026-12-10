@@ -98,7 +98,7 @@ var DICT={
  'Ενιαίο ύφος σε όλα':'One look for all','Κατάλογος PDF':'PDF catalogue','Χρειάζονται τουλάχιστον 2 πιάτα στο μενού.':'You need at least 2 dishes in the menu.',
  'Ευθυγραμμίζω τα πιάτα…':'Matching the dishes…','Τα πιάτα έχουν ήδη ενιαίο ύφος.':'The dishes already share one look.',
  'Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.':'The catalogue is loading, try again in a moment.','Instagram 4:5':'Instagram 4:5','Έτοιμο 1080×1350':'Ready at 1080×1350',
- 'μεγάλο πιάτο':'large plate','μεσαίο':'medium','μικρό':'small',
+ 'μεγάλο πιάτο':'large plate','μικρό πιάτο':'small plate','μεσαίο':'medium','μικρό':'small',
  'Φως & χρώμα':'Light & color','Φόντο':'Background',
  'Διορθώνει φως και χρώμα. Πάτα «Αυτόματη διόρθωση» ή ρύθμισε με το χέρι.':'Fixes light and color. Tap “Auto fix” or adjust by hand.',
  'Αρχική':'Original','Αυτόματη διόρθωση':'Auto fix','Σύγκριση':'Compare',
