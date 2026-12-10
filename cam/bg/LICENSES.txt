@@ -1,0 +1,4 @@
+Foodfoto Cam · background textures · v1.01 · build 20261210.1235 · by Lambros Kazan
+- marble_white, marble_grey, marble_black, marble_nero: ambientCG (Marble021, Marble012, Marble016, Marble006), CC0 1.0 — https://ambientcg.com
+- wood / fabric / stone scans (wood_table_001, *_veneer, kitchen_wood, rough_linen, ...): Poly Haven, CC0 — https://polyhaven.com
+- studio_*: made for Foodfoto Cam (procedural), free to use

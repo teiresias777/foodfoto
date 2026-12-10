@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.21 · build 20261210.1220</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.22 · build 20261210.1250</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -455,7 +455,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.21 · build 20261210.1220 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.22 · build 20261210.1250 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -672,13 +672,27 @@ let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(
 function modeVis(){if(typeof outC!=='undefined')outC.style.touchAction=S.sel==='ell'&&S.bg&&S.bg!=='none'?'none':'';const m=document.getElementById('bgMode'),on=!!(S.bg&&S.bg!=='none');if(m)m.hidden=!(on&&$('aBg').open);const sb=document.getElementById('shdBox');if(sb)sb.hidden=!on;const sn=document.getElementById('shdNone');if(sn)sn.hidden=on}
 /* realistic shadow (v1.57): a soft shadow away from the light plus a tight contact shadow under the plate */
 S.shd=45;S.sdir='l';
-function shadowDraw(W,H){const k=S.shd/100;if(k<=0)return;const u=Math.max(W,H),dx=S.sdir==='l'?1:S.sdir==='r'?-1:0,ko=Math.min(k,1.3);ox.save();
-  /* soft shadow away from the light; above 100 it gets darker, not longer */
-  ox.shadowColor=`rgba(0,0,0,${Math.min(.92,.5*k).toFixed(3)})`;ox.shadowBlur=u*(.025+.04*ko);ox.shadowOffsetX=dx*u*.03*ko;ox.shadowOffsetY=u*(dx?.012:.025)*ko;ox.drawImage(fgC,0,0);
-  if(k>1){ox.shadowColor=`rgba(0,0,0,${Math.min(.6,.35*(k-1)).toFixed(3)})`;ox.shadowBlur=u*.03;ox.drawImage(fgC,0,0)}
-  /* tight contact shadow right under the plate */
-  ox.shadowOffsetX=dx*u*.002;ox.shadowOffsetY=u*.003;ox.shadowColor=`rgba(0,0,0,${Math.min(.95,.65*k).toFixed(3)})`;ox.shadowBlur=u*.006;ox.drawImage(fgC,0,0);
-  if(k>1.2){ox.shadowBlur=u*.012;ox.drawImage(fgC,0,0)}ox.restore()}
+/* v2.22: shadows are sized from the plate (not the frame), tinted with the table's own colour (multiply, never flat grey),
+   softened by the light softness measured in the photo, plus ambient occlusion that is darkest at the contact line under the rim.
+   Only the shadow is painted: the cut-out is drawn far off-canvas and its shadow is offset back in. */
+const shC=document.createElement('canvas'),shS=document.createElement('canvas');let shK='';
+function shadowDraw(W,H,st,C,L){const k=S.shd/100;if(k<=0)return;st=st||{soft:.6};C=C||camModel(W,H);
+  const pw=C.pw,dx=S.sdir==='l'?1:S.sdir==='r'?-1:0,ko=Math.min(k,1.3),soft=st.soft==null?.6:st.soft,fs=Math.sqrt(Math.max(.15,C.s));
+  const m=L&&L.mean?L.mean:[128,118,108],mx=Math.max(m[0],m[1],m[2],1),tint=m.map(v=>Math.round(255*.26*v/mx)),col=a=>`rgba(${tint.join(',')},${Math.min(.97,a).toFixed(3)})`;
+  /* v2.22: drawn once at half size into a cached layer (blurs are the costly part), then multiplied over the table */
+  const key=[maskF._v|0,W,H,S.shd,S.sdir,Math.round(soft*20),Math.round(C.deg),Math.round(pw),tint.join(',')].join('|');
+  if(shK!==key){shK=key;const z=.5,w=Math.max(2,Math.round(W*z)),h=Math.max(2,Math.round(H*z)),O=w*3+pw;
+    shS.width=w;shS.height=h;shS.getContext('2d').drawImage(maskF,0,0,w,h);shC.width=w;shC.height=h;const x=shC.getContext('2d');
+    const sh=(a,blur,ax,ay)=>{x.shadowColor=col(a);x.shadowBlur=Math.max(.5,blur*z);x.shadowOffsetX=O+ax*z;x.shadowOffsetY=ay*z;x.drawImage(shS,-O,0)};
+    /* soft cast shadow away from the light; above 100 it gets darker, not longer */
+    sh((.55+.3*(1-soft))*k,pw*(.05+.09*soft)*ko,dx*pw*.055*ko,pw*(dx?.012:.04)*ko*fs);
+    if(k>1)sh(.3*(k-1),pw*.04,dx*pw*.02,pw*.012*fs);
+    /* ambient occlusion: a soft dark rim all round, heavier below the plate (2-6% of the plate width) */
+    sh(.62*ko,pw*.04,dx*pw*.004,pw*.014*fs);
+    /* contact line: very tight and darkest right where the rim meets the table */
+    sh(.9*ko,pw*.01,dx*pw*.0015,pw*.0045*fs);
+    if(k>1.2)sh(.35,pw*.02,0,pw*.006*fs)}
+  ox.save();ox.globalCompositeOperation='multiply';ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(shC,0,0,W,H);ox.restore()}
 const SDIR=[['l','Φως από αριστερά'],['t','Από πάνω'],['r','Από δεξιά']];
 function shdUi(){const d=document.getElementById('shdDir');if(d)d.innerHTML=SDIR.map(([k,n])=>`<button class="chip" data-d="${k}" aria-pressed="${k===S.sdir}">${n}</button>`).join('')}
 function lut(mul,c){const L=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let x=Math.min(1,i*mul/255);x=x+c*.6*(x-.5)*(1-Math.abs(2*x-1))*1.6;L[i]=Math.round(x*255)}return L}
@@ -744,12 +758,13 @@ $('dlB').addEventListener('click',()=>{try{const a=document.createElement('a');a
 $('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('fin').src)).blob();const f=new File([bl],fname(),{type:bl.type||'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:fname()});else throw 0}catch(e){$('dlNote').textContent='Η κοινοποίηση δεν υποστηρίζεται εδώ. Πάτα παρατεταμένα την εικόνα.'}});
 /* background replacement (v1.04) */
-const IMGS=[['wood','wood_table_001','Σκούρο ξύλο'],['wood','black_walnut_veneer_02','Φυσική καρυδιά'],['wood','wood_table_worn','Καρυδιά'],['wood','smoked_walnut_veneer','Ανοιχτή καρυδιά'],['wood','mocha_oak_veneer','Δρυς μόκα'],['wood','oak_veneer_01','Δρυς'],['wood','white_oak_veneer','Ανοιχτή δρυς'],['wood','white_maple_veneer','Σφένδαμος'],['wood','black_oak_veneer','Γκρι δρυς'],['wood','flamed_black_veneer','Ανθρακί ξύλο'],
- ['stone','dark_rock','Μαύρη πέτρα'],['stone','dark_marble','Σκούρο μάρμαρο'],
+const IMGS=[['wood','wood_table_001','Σκούρο ξύλο'],['wood','black_walnut_veneer_02','Φυσική καρυδιά'],['wood','wood_table_worn','Καρυδιά'],['wood','smoked_walnut_veneer','Ανοιχτή καρυδιά'],['wood','mocha_oak_veneer','Δρυς μόκα'],['wood','oak_veneer_01','Δρυς'],['wood','white_oak_veneer','Ανοιχτή δρυς'],['wood','white_maple_veneer','Σφένδαμος'],['wood','black_oak_veneer','Γκρι δρυς'],['wood','flamed_black_veneer','Ανθρακί ξύλο'],['wood','kitchen_wood','Δρυς τραπεζιού'],
+ ['stone','marble_white','Λευκό μάρμαρο'],['stone','marble_grey','Γκρι μάρμαρο'],['stone','marble_nero','Nero μάρμαρο'],['stone','marble_black','Μαύρο μάρμαρο'],['stone','dark_rock','Μαύρη πέτρα'],
+ ['studio','studio_white','Λευκό στούντιο'],['studio','studio_warm','Μπεζ στούντιο'],['studio','studio_grey','Γκρι στούντιο'],['studio','studio_charcoal','Ανθρακί στούντιο'],
  ['fabric','gingham_check','Καρό τραπεζομάντιλο'],['fabric','hessian_230','Λινάτσα'],['fabric','rough_linen','Μπλε λινό'],['fabric','cotton_jersey','Ροζ βαμβάκι'],['fabric','waffle_pique_cotton','Κίτρινο πικέ'],['fabric','poly_wool_herringbone','Ψαροκόκαλο'],['fabric','floral_jacquard','Γκρι ζακάρ'],['fabric','quatrefoil_jacquard_fabric','Κόκκινο ζακάρ']];
 const IMGBG=Object.fromEntries(IMGS.map(([g,k,n])=>[k,n]));
 const SOLID={white:['Λευκό','#f4f2ee'],cream:['Κρεμ','#ece3d3'],sand:['Άμμος','#d8c7ab'],grey:['Γκρι πέτρας','#a39d94'],sage:['Φασκόμηλο','#a7b09a'],dusty:['Γκρι μπλε','#8e9aa6'],rose:['Απαλή τερακότα','#b98068'],navy:['Μπλε νύχτας','#26303d'],charcoal:['Ανθρακί','#2e2c29'],black:['Μαύρο','#151414']};
-const GROUPS=[['basic','Βασικά'],['wood','Ξύλο'],['stone','Πέτρα'],['fabric','Ύφασμα'],['color','Χρώματα']];
+const GROUPS=[['basic','Βασικά'],['studio','Στούντιο'],['wood','Ξύλο'],['stone','Πέτρα / μάρμαρο'],['fabric','Ύφασμα'],['color','Χρώματα']];
 const BGS=[{k:'none',n:'Χωρίς αλλαγή',g:'basic'},{k:'custom',n:'Δικό μου φόντο',g:'basic'},...IMGS.map(([g,k,n])=>({k,n,g,img:1})),...Object.entries(SOLID).map(([k,[n,c]])=>({k,n,g:'color',col:c}))];
 S.grp='basic';
 /* colour slider (v1.58): any hue, soft catalogue-style saturation, plus lightness */
@@ -765,19 +780,27 @@ const MODEL='https://storage.googleapis.com/mediapipe-models/interactive_segment
 let segP=null;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* v2.22: real-world texture size. Width in cm of each background image (e.g. TEXCM.marble_white=150); default 100 cm.
+   A plate is taken as ~27 cm across, so the plate's width in the photo sets how big the table looks. */
+const TEXCM={};const PLATE_CM=27;
+/* v2.22: real width (cm) of each texture as drawn — Poly Haven / ambientCG scan sizes */
+Object.assign(TEXCM,{wood_table_001:150,black_walnut_veneer_02:100,wood_table_worn:55,smoked_walnut_veneer:100,mocha_oak_veneer:100,oak_veneer_01:183,white_oak_veneer:50,white_maple_veneer:100,black_oak_veneer:100,flamed_black_veneer:100,kitchen_wood:60,
+  dark_rock:242,marble_white:120,marble_grey:120,marble_nero:120,marble_black:120,studio_white:150,studio_warm:150,studio_grey:150,studio_charcoal:150,
+  gingham_check:28,hessian_230:27,rough_linen:27,cotton_jersey:26,waffle_pique_cotton:28,poly_wool_herringbone:27,floral_jacquard:25,quatrefoil_jacquard_fabric:28});
 const texCache={};
+/* v2.22: cached plate box (maskBox walks the whole mask; called many times per render) */
+let mbK=null,mbV=null;function mbox(){if(!S.conf)return null;if(mbK!==S.conf){mbK=S.conf;mbV=maskBox()}return mbV}
 function texture(k,W,H){
-  const key=k+W+'x'+H+'|'+(S.autoK??'')+'|'+(S.texScale||'')+(k==='custom'?S.cid:'')+(k==='pick'?SOLID.pick[1]:'')+(IMGBG[k]||SOLID[k]?S.view+(S.view==='side'?S.hz:''):'');if(Object.keys(texCache).length>16)for(const q in texCache)delete texCache[q];if(texCache[key])return texCache[key];
-  const c=mk(W,H),x=c.getContext('2d'),r=rnd(7),u=Math.max(W,H)/1000;
-  const vign=(a)=>{const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,'+a+')');x.fillStyle=g;x.fillRect(0,0,W,H)};
-  const noise=(n,col,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${col},${(r()*a).toFixed(3)})`;const s=(1+r()*2.5)*u;x.fillRect(r()*W,r()*H,s,s)}};
+  const bx=IMGBG[k]?mbox():null,cam=IMGBG[k]?'|'+Math.round(viewAngle(W,H))+(bx?'|'+[bx.x0,bx.y0,bx.x1,bx.y1].map(v=>Math.round(v*100)).join(','):''):'';
+  const key=k+W+'x'+H+cam+(k==='custom'?S.cid:'')+(k==='pick'?SOLID.pick[1]:'');if(Object.keys(texCache).length>6)for(const q in texCache)delete texCache[q];if(texCache[key])return texCache[key];
+  const c=mk(W,H),x=c.getContext('2d'),r=rnd(7);
   if(k==='custom'){const im=S.customImg,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);return texCache[key]=c}
-  if(IMGBG[k]&&(S.view!=='top'||WOOD(k))){persp(x,S.tex[k],W,H,S.view);return texCache[key]=c}
-  if(IMGBG[k]){const im=S.tex[k],sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;x.imageSmoothingQuality='high';x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(255,255,255,.04)');x.fillStyle=g;x.fillRect(0,0,W,H);return texCache[key]=c}
+  /* v2.22: every scanned surface, in every view, is one flat table plane seen through the camera at real scale (no baked gradients: light is matched later) */
+  if(IMGBG[k]){persp(x,S.tex[k],W,H,k);return texCache[key]=c}
+  /* v2.22: plain colours are a matte painted board: flat colour with a faint low-frequency mottle, light is added later */
   const sc2=(SOLID[k]||SOLID.white)[1];x.fillStyle=sc2;x.fillRect(0,0,W,H);
-  if(S.view==='side'){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(255,255,255,.04)');x.fillStyle=g;x.fillRect(0,0,W,H)}
-  else{const g=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.65);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,.14)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  const u=Math.max(W,H);for(let i=0;i<14;i++){const cx=r()*W,cy=r()*H,rr=u*(.15+r()*.35),lt=r()<.5,g=x.createRadialGradient(cx,cy,0,cx,cy,rr);
+    g.addColorStop(0,lt?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
   return texCache[key]=c;
 }
 function swatches(){
@@ -894,68 +917,155 @@ function buildMask(){
   const W=work.width,H=work.height,fx=maskF.getContext('2d',{willReadFrequently:true});maskF.width=W;maskF.height=H;
   fx.imageSmoothingQuality='high';fx.drawImage(maskC,0,0,W,H);
   if(S.fea>0){const fi=fx.getImageData(0,0,W,H);boxA(fi.data,W,H,S.fea);boxA(fi.data,W,H,S.fea);fx.putImageData(fi,0,0)}
+  maskF._v=(maskF._v|0)+1; /* v2.22: lets composite cache the edge masks */
 }
 const fgC=mk(1,1),tinyC=mk(1,1);
-function composite(){$('hzRow').hidden=true;
-  const W=outC.width,H=outC.height,fx=fgC.getContext('2d');fgC.width=W;fgC.height=H;
-  fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.drawImage(maskF,0,0,W,H);fx.globalCompositeOperation='source-over';
+function composite(){$('hzRow').hidden=true;const t0=performance.now();
+  const W=outC.width,H=outC.height,fx=fgC.getContext('2d');
   ox.save();
-  if(S.bg==='blur'){tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
+  if(S.bg==='blur'){fgC.width=W;fgC.height=H;fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.drawImage(maskF,0,0,W,H);fx.globalCompositeOperation='source-over';
+    tinyC.width=Math.max(8,Math.round(W/30));tinyC.height=Math.max(6,Math.round(H/30));const tx=tinyC.getContext('2d');tx.drawImage(outC,0,0,tinyC.width,tinyC.height);
     ox.imageSmoothingQuality='high';ox.drawImage(tinyC,0,0,W,H);ox.drawImage(fgC,0,0)}
-  else{const st=sceneStats(W,H);ox.drawImage(texture(S.bg,W,H),0,0);realBg(W,H,st);shadowDraw(W,H);ox.drawImage(fgC,0,0);lightWrap(W,H)}
-  ox.restore();
+  else{ /* v2.22: clean cut-out → measure the photo → cached table layer → exposure/WB gain → shadows → plate → colour spill */
+    fgDecon(W,H);const st=sceneStats(W,H),C=camModel(W,H),L=bgLayer(W,H,st,C);
+    ox.drawImage(L.c,0,0);bgGain(W,H,st,L);shadowDraw(W,H,st,C,L);wrapGrab(W,H,C);ox.drawImage(fgC,0,0);lightWrap(W,H)}
+  ox.restore();S._ctMs=Math.round(performance.now()-t0);
 }
 function preferAI(){}
+/* v2.22 edge decontamination: the soft rim of the cut-out still holds the OLD table colour. Its colour is rebuilt from the
+   solid interior (alpha > ~0.9) pushed outwards (push-pull fill), and kept from the photo only where the mask is mostly opaque. */
+const mcC=mk(1,1),mwC=mk(1,1),mfC=mk(1,1),dcC=mk(1,1),PP=[0,1,2,3,4].map(()=>mk(1,1));let mkV='';
+function edgeMasks(W,H){const v=(maskF._v|0)+'|'+W+'x'+H+'|'+maskF.width;if(mkV===v)return;mkV=v;
+  const a=maskF.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,ci=new ImageData(W,H),wi=new ImageData(W,H),cd=ci.data,wd=wi.data;
+  for(let i=3;i<a.length;i+=4){const q=a[i];if(!q)continue;cd[i]=q>=235?255:q>=215?(q-215)*12.75:0;const s=Math.max(0,Math.min(1,(q-90)/140));wd[i]=s*s*(3-2*s)*255}
+  mcC.width=mwC.width=mfC.width=W;mcC.height=mwC.height=mfC.height=H;mcC.getContext('2d').putImageData(ci,0,0);mwC.getContext('2d').putImageData(wi,0,0);mfC.getContext('2d').drawImage(maskF,0,0)}
+function fgDecon(W,H){fgC.width=W;fgC.height=H;const fx=fgC.getContext('2d');
+  if(!maskF.width||maskF.width!==W||maskF.height!==H){fx.drawImage(outC,0,0);fx.globalCompositeOperation='destination-in';fx.drawImage(maskF,0,0,W,H);fx.globalCompositeOperation='source-over';return}
+  edgeMasks(W,H);
+  /* interior colours only */
+  dcC.width=W;dcC.height=H;const d=dcC.getContext('2d');d.drawImage(outC,0,0);d.globalCompositeOperation='destination-in';d.drawImage(mcC,0,0);d.globalCompositeOperation='source-over';
+  /* push: halve 5 times (premultiplied averages); pull: fill each level's holes from the coarser one */
+  let pv=dcC;PP.forEach(c=>{c.width=Math.max(2,Math.ceil(pv.width/2));c.height=Math.max(2,Math.ceil(pv.height/2));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(pv,0,0,c.width,c.height);pv=c});
+  for(let i=PP.length-2;i>=0;i--){const x=PP[i].getContext('2d');x.globalCompositeOperation='destination-over';x.drawImage(PP[i+1],0,0,PP[i].width,PP[i].height);x.globalCompositeOperation='source-over'}
+  fx.imageSmoothingEnabled=true;fx.drawImage(PP[0],0,0,W,H);fx.drawImage(dcC,0,0);
+  /* the photo's own colour where the mask is (mostly) opaque, the rebuilt colour in the soft rim */
+  d.globalCompositeOperation='copy';d.drawImage(outC,0,0);d.globalCompositeOperation='destination-in';d.drawImage(mwC,0,0);d.globalCompositeOperation='source-over';
+  fx.drawImage(dcC,0,0);fx.globalCompositeOperation='destination-in';fx.drawImage(mfC,0,0);fx.globalCompositeOperation='source-over'}
 /* realism (v1.66): the new table takes the photo's light, colour, depth, grain and scale */
 const smC=mk(1,1),smM=mk(1,1),blC=mk(1,1),tmpC=mk(1,1),grC=mk(1,1);
+/* v2.22: noise of the original photo (robust: lower quartile of a high-pass), cached per photo */
+function photoNoise(){const o=S.orig;if(!o)return 1.5;if(o._nz!=null)return o._nz;const w=o.width,h=o.height,p=o.data,r=rnd(11),v=[];
+  for(let n=0;n<24000;n++){const x=1+(r()*(w-2)|0),y=1+(r()*(h-2)|0),i=(y*w+x)*4+1;v.push(Math.abs(p[i]-(p[i-4]+p[i+4]+p[i-w*4]+p[i+w*4])/4))}
+  v.sort((a,b)=>a-b);return o._nz=Math.max(.5,Math.min(8,v[v.length>>2]/.356))}
+/* v2.22: what the photo tells about its light: exposure, contrast and colour of the old surroundings (non-food pixels),
+   white balance from near-neutral highlights, light direction from the brightness slope of the old table plus the
+   bright side of the food, vignetting, and how soft the light is. */
 function sceneStats(W,H){const w=96,h=Math.max(8,Math.round(96*H/W));smC.width=smM.width=w;smC.height=smM.height=h;
   const a=smC.getContext('2d',{willReadFrequently:true}),b=smM.getContext('2d',{willReadFrequently:true});a.drawImage(outC,0,0,w,h);b.clearRect(0,0,w,h);b.drawImage(maskF,0,0,w,h);
-  const p=a.getImageData(0,0,w,h).data,m=b.getImageData(0,0,w,h).data;let r=0,g=0,bb=0,n=0,d=0,dn=0,R=0,G=0,B=0,N=0;
-  for(let i=0;i<w*h;i++){const q=i*4;R+=p[q];G+=p[q+1];B+=p[q+2];N++;if(m[q+3]<40){r+=p[q];g+=p[q+1];bb+=p[q+2];n++;
-    if(i%w<w-1&&m[q+7]<40){d+=Math.abs((p[q]+p[q+1]+p[q+2])-(p[q+4]+p[q+5]+p[q+6]))/3;dn++}}}
-  if(n<w*h*.08){r=R;g=G;bb=B;n=N}r/=n;g/=n;bb/=n;const L=(.299*r+.587*g+.114*bb)/255,mx=Math.max(r,g,bb,1);
-  /* texture scale from plate size (7): a plate is about 27 cm, the wood textures about 1 m across */
-  const bx=maskBox();S.texScale=bx?Math.max(.25,Math.min(.98,.27/Math.max(.15,bx.x1-bx.x0))):null;
-  return {L,tint:[r/mx,g/mx,bb/mx],noise:dn?d/dn:0}}
-function realBg(W,H,st){
-  /* 1 light & colour: warm/cool cast and brightness of the original scene */
-  ox.save();const t=st.tint,c=`rgb(${Math.round(255*(.55+.45*t[0]))},${Math.round(255*(.55+.45*t[1]))},${Math.round(255*(.55+.45*t[2]))})`;
-  ox.globalCompositeOperation='multiply';ox.globalAlpha=.55;ox.fillStyle=c;ox.fillRect(0,0,W,H);
-  ox.globalCompositeOperation='source-over';const dl=st.L-.45;if(dl<0){ox.globalAlpha=Math.min(.35,-dl*.8);ox.fillStyle='#000'}else{ox.globalAlpha=Math.min(.18,dl*.4);ox.fillStyle='#fff'}ox.fillRect(0,0,W,H);
-  /* 3 light direction: brighter where the light comes from */
-  ox.globalAlpha=1;const d=S.sdir,g=d==='t'?ox.createLinearGradient(0,0,0,H):ox.createLinearGradient(d==='r'?W:0,0,d==='r'?0:W,0);
-  g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');ox.fillStyle=g;ox.fillRect(0,0,W,H);ox.restore();
-  /* 2 depth of field (v1.69): smooth lens blur that grows with distance from the plate's plane, in three steps blended softly */
-  const k=S.autoK!=null?S.autoK:S.view==='side'?2.2:S.view==='top'?.5:1.2;if(k>.7)dof(W,H,k);
-  /* 5 grain: as much noise as the photo has */
-  const amt=Math.max(.04,Math.min(.3,(st.noise-2)/18));if(!grC.width||grC.width<2){grC.width=grC.height=192;const gx=grC.getContext('2d'),id=gx.createImageData(192,192);
-    for(let i=0;i<id.data.length;i+=4){const v=128+(Math.random()-.5)*110;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}gx.putImageData(id,0,0)}
-  ox.save();ox.globalCompositeOperation='overlay';ox.globalAlpha=amt;ox.fillStyle=ox.createPattern(grC,'repeat');ox.fillRect(0,0,W,H);ox.restore()}
-const dofC=mk(1,1),dlC=mk(1,1),dhC=mk(1,1);
+  const p=a.getImageData(0,0,w,h).data,m=b.getImageData(0,0,w,h).data;
+  let n=0,sS=0,r=0,g=0,bb=0,sL=0,sL2=0,Sx=0,Sy=0,Sxx=0,Syy=0,Sxy=0,SxL=0,SyL=0,nr=0,ng=0,nb=0,nw=0,fn=0,fx=0,fy=0,fL=0,fL2=0,R=0,G=0,B=0;const fl=[];
+  const near=(x,y)=>{for(let j=-2;j<=2;j+=2)for(let i=-2;i<=2;i+=2){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<w&&yy<h&&m[(yy*w+xx)*4+3]>=40)return true}return false};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=(y*w+x)*4,pr=p[q],pg=p[q+1],pb=p[q+2],L=(.299*pr+.587*pg+.114*pb)/255,mxx=Math.max(pr,pg,pb),mnn=Math.min(pr,pg,pb);R+=pr;G+=pg;B+=pb;
+    if(mxx>140&&mxx<252&&(mxx-mnn)<.22*mxx){nr+=pr*L;ng+=pg*L;nb+=pb*L;nw+=L}
+    const al=m[q+3];if(al>200){fn++;fx+=x;fy+=y;fL+=L;fL2+=L*L;fl.push(L,x,y)}
+    else if(al<40&&!near(x,y)){const X=x/w-.5,Y=y/h-.5;n++;sS+=mxx?(mxx-mnn)/mxx:0;r+=pr;g+=pg;bb+=pb;sL+=L;sL2+=L*L;Sx+=X;Sy+=Y;Sxx+=X*X;Syy+=Y*Y;Sxy+=X*Y;SxL+=X*L;SyL+=Y*L}}
+  const N=w*h,ok=n>=N*.06;let Lo,mean,std,gx=0,gy=0,vig=0;
+  if(ok){Lo=sL/n;mean=[r/n,g/n,bb/n];std=Math.sqrt(Math.max(0,sL2/n-Lo*Lo));
+    /* least squares plane L = a + gx·X + gy·Y over the old table */
+    const A=[[n,Sx,Sy],[Sx,Sxx,Sxy],[Sy,Sxy,Syy]],v=[sL,SxL,SyL],det=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]),D=det(A);
+    if(Math.abs(D)>1e-9){const col=(k)=>A.map((row,i)=>row.map((e,j)=>j===k?v[i]:e)),a0=det(col(0))/D;gx=det(col(1))/D/Math.max(.05,a0);gy=det(col(2))/D/Math.max(.05,a0);
+      /* vignetting: how much darker than the plane the outer ring is */
+      let vr=0,vn=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=x/w-.5,Y=y/h-.5;if(X*X+Y*Y<.16)continue;const q=(y*w+x)*4;if(m[q+3]>=40)continue;
+        vr+=(.299*p[q]+.587*p[q+1]+.114*p[q+2])/255-(a0*(1+gx*X+gy*Y));vn++}
+      if(vn>20)vig=Math.max(0,Math.min(.25,-vr/vn/Math.max(.05,a0)))}}
+  else{Lo=(.299*R+.587*G+.114*B)/N/255;mean=[R/N,G/N,B/N];std=.12}
+  /* bright side of the food: where its top 10% highlights sit relative to its centre */
+  let hx=0,hy=0,fstd=.2;if(fn>30){fx/=fn;fy/=fn;const fm=fL/fn;fstd=Math.sqrt(Math.max(0,fL2/fn-fm*fm))/Math.max(.05,fm);const Ls=[];for(let i=0;i<fl.length;i+=3)Ls.push(fl[i]);Ls.sort((x,y)=>x-y);const th=Ls[Math.floor(Ls.length*.9)];
+    let c=0;for(let i=0;i<fl.length;i+=3)if(fl[i]>=th){hx+=fl[i+1];hy+=fl[i+2];c++}const bx=mbox();if(c){hx=(hx/c-fx)/Math.max(4,bx?(bx.x1-bx.x0)*w:w/2);hy=(hy/c-fy)/Math.max(4,bx?(bx.y1-bx.y0)*h:h/2)}}
+  /* light direction for the new table: half the old table's slope, plus a small push toward the food's lit side */
+  let vx=.45*gx,vy=.45*gy;const hl=Math.hypot(hx,hy);if(hl>.05){const wv=(vx*hx+vy*hy)<0?.05:.09;vx+=hx/hl*wv;vy+=hy/hl*wv}
+  const vm=Math.hypot(vx,vy);if(vm>.22){vx*=.22/vm;vy*=.22/vm}
+  const cast=nw>2?[nr/nw,ng/nw,nb/nw]:[R/N,G/N,B/N],cm=(cast[0]+cast[1]+cast[2])/3||1,cn=cast.map(v=>Math.max(.8,Math.min(1.2,v/cm)));
+  const soft=Math.max(.25,Math.min(1,1.25-fstd*1.4));
+  /* texture scale from plate size (7): kept for other modules; the real scale now comes from camModel/TEXCM */
+  const bx=mbox();S.texScale=bx?Math.max(.25,Math.min(.98,.27/Math.max(.15,bx.x1-bx.x0))):null;
+  S.light={x:vx,y:vy,soft}; /* slope toward the light (x>0: light from the right, y<0: from the top) and softness 0..1 */
+  return {L:Lo,mean,std,sat:ok?sS/n:.3,gv:[vx,vy],vig,cast:ok||nw>2?cn:[1,1,1],soft,noise:photoNoise(),ok}}
+/* v2.22: the table layer (texture → light shape → lens blur → grain) depends only on geometry and the photo's light: cached */
+let bgL={key:null};const bgCv=mk(1,1),bgT=mk(1,1);
+function bgLayer(W,H,st,C){const tc=texture(S.bg,W,H),q=v=>Math.round(v*50)/50,key=[tc._id||(tc._id=Math.random()),W,H,Math.round(C.deg),Math.round(C.pcy),Math.round(C.pw),q(st.gv[0]),q(st.gv[1]),q(st.vig),Math.round(st.noise*2),q(st.std),q(st.sat)].join('|');
+  if(bgL.key===key)return bgL;bgCv.width=W;bgCv.height=H;const x=bgCv.getContext('2d');x.drawImage(tc,0,0);
+  realBg(x,W,H,st,C);dof(x,W,H,C);
+  /* grain: as much as the photo has (sensor noise is the same near and far, so after the blur) */
+  if(!grC.width||grC.width<2){grC.width=grC.height=256;const gx=grC.getContext('2d'),id=gx.createImageData(256,256),r=rnd(5);
+    for(let i=0;i<id.data.length;i+=4){const v=128+(r()+r()+r()-1.5)*90;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}gx.putImageData(id,0,0)}
+  x.save();x.globalCompositeOperation='overlay';x.globalAlpha=Math.max(.025,Math.min(.22,st.noise/26));x.fillStyle=x.createPattern(grC,'repeat');x.fillRect(0,0,W,H);x.restore();
+  /* the layer's own level and colour, for exposure matching and shadow tint */
+  bgT.width=32;bgT.height=Math.max(4,Math.round(32*H/W));const tx=bgT.getContext('2d',{willReadFrequently:true});tx.drawImage(bgCv,0,0,bgT.width,bgT.height);const d=tx.getImageData(0,0,bgT.width,bgT.height).data;
+  let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;
+  bgL={key,c:bgCv,mean:[r/n,g/n,b/n],Ln:Math.max(.03,(.299*r+.587*g+.114*b)/n/255)};return bgL}
+/* v2.22: light shape on the new table, all on the GPU: contrast toward the old table's, directional falloff from the
+   measured light, a gentle vignette around the plate, a touch darker far away on angled shots. Kept subtle. */
+function realBg(x,W,H,st,C){
+  if(hasFilter()&&st.ok){bgT.width=24;bgT.height=Math.max(4,Math.round(24*H/W));const tx=bgT.getContext('2d',{willReadFrequently:true});tx.drawImage(x.canvas,0,0,bgT.width,bgT.height);
+    const d=tx.getImageData(0,0,bgT.width,bgT.height).data;let s=0,s2=0,ss=0;const n=d.length/4;for(let i=0;i<d.length;i+=4){const L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255,M=Math.max(d[i],d[i+1],d[i+2]);s+=L;s2+=L*L;ss+=M?(M-Math.min(d[i],d[i+1],d[i+2]))/M:0}
+    const mn=s/n,sd=Math.sqrt(Math.max(0,s2/n-mn*mn))/Math.max(.05,mn),so=st.std/Math.max(.05,st.L),kc=Math.max(.9,Math.min(1.12,Math.pow(so/Math.max(.02,sd),.25)));
+    /* and colour saturation part of the way toward the old surroundings (a vivid scan in a muted photo looks pasted) */
+    const ks=Math.max(.7,Math.min(1.08,Math.sqrt((st.sat+.02)/(ss/n+.02))));
+    if(Math.abs(kc-1)>.015||Math.abs(ks-1)>.02){tmpC.width=W;tmpC.height=H;const t=tmpC.getContext('2d');t.drawImage(x.canvas,0,0);x.save();x.filter=`contrast(${kc.toFixed(3)}) saturate(${ks.toFixed(3)})`;x.globalCompositeOperation='copy';x.drawImage(tmpC,0,0);x.restore()}}
+  x.save();x.globalCompositeOperation='multiply';
+  const [vx,vy]=st.gv,gxp=vx/W,gyp=vy/H,gm=Math.hypot(gxp,gyp);
+  if(gm>1e-6){const dx=gxp/gm,dy=gyp/gm,Lp=Math.abs(dx)*W/2+Math.abs(dy)*H/2,lo=(1-gm*Lp)/(1+gm*Lp),g=x.createLinearGradient(W/2-dx*Lp,H/2-dy*Lp,W/2+dx*Lp,H/2+dy*Lp);
+    const c=Math.round(255*Math.max(.6,lo));g.addColorStop(0,`rgb(${c},${c},${c})`);g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  const vg=Math.max(.07,Math.min(.25,st.vig*.8)),R=Math.hypot(Math.max(C.pcx,W-C.pcx),Math.max(C.pcy,H-C.pcy)),rg=x.createRadialGradient(C.pcx,C.pcy,0,C.pcx,C.pcy,R);
+  const vc=k=>{const c=Math.round(255*(1-vg*k));return `rgb(${c},${c},${c})`};rg.addColorStop(0,'#fff');rg.addColorStop(.4,'#fff');rg.addColorStop(.7,vc(.35));rg.addColorStop(1,vc(1));x.fillStyle=rg;x.fillRect(0,0,W,H);
+  if(C.deg<68){const f=Math.round(255*(1-.07*C.c)),g=x.createLinearGradient(0,0,0,Math.max(1,C.top));g.addColorStop(0,`rgb(${f},${f},${f})`);g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,W,Math.max(1,C.top))}
+  x.restore()}
+/* v2.22: per-render exposure and white balance: the global edits (exposure, warmth) apply in full like on the food, and the
+   level/colour of the new table move part of the way toward the old surroundings (cheap: two full-frame draws) */
+function bgGain(W,H,st,L){const A=S.adj||{},e=2**(A.exp||0),t=A.temp||0,p=.42,tf=[1+.09*t,1+.02*t,1-.09*t];
+  const ex=Math.pow(e,1-p)*Math.max(.72,Math.min(1.35,Math.pow(st.L/L.Ln,p)));
+  const G=[0,1,2].map(i=>Math.max(.55,Math.min(1.6,ex*Math.sqrt(st.cast[i]*tf[i]))));
+  const gm=Math.max(...G);ox.save();
+  if(gm>1.005){ox.globalCompositeOperation='lighter';ox.globalAlpha=Math.min(1,gm-1);ox.drawImage(L.c,0,0)}
+  const c=G.map(v=>Math.round(255*v/Math.max(1,gm)));if(c.some(v=>v<254)){ox.globalAlpha=1;ox.globalCompositeOperation='multiply';ox.fillStyle=`rgb(${c})`;ox.fillRect(0,0,W,H)}
+  ox.restore()}
+const dofC=mk(1,1),dlC=mk(1,1),dhC=mk(1,1),bpC=mk(1,1);
 let canFilter=null;function hasFilter(){if(canFilter===null){try{const c=mk(4,4).getContext('2d');c.filter='blur(2px)';canFilter=c.filter==='blur(2px)'}catch(e){canFilter=false}}return canFilter}
 function blurred(src,W,H,r){ /* gaussian-like blur: canvas filter where available, else a soft down/up-scale pyramid */
   dofC.width=W;dofC.height=H;const x=dofC.getContext('2d');x.clearRect(0,0,W,H);
-  if(hasFilter()){x.filter=`blur(${r.toFixed(1)}px)`;x.drawImage(src,0,0);x.filter='none';x.globalCompositeOperation='destination-over';x.drawImage(src,0,0);x.globalCompositeOperation='source-over';return dofC}
+  /* v2.22: edges are extended first (stretched border strips) so the blur never pulls in transparency at the frame edge */
+  if(hasFilter()){const p=Math.ceil(r*2.5)+2;bpC.width=W+2*p;bpC.height=H+2*p;const b=bpC.getContext('2d');b.drawImage(src,p,p);
+    b.drawImage(src,0,0,W,1,p,0,W,p);b.drawImage(src,0,H-1,W,1,p,H+p,W,p);b.drawImage(bpC,p,0,1,H+2*p,0,0,p,H+2*p);b.drawImage(bpC,W+p-1,0,1,H+2*p,W+p,0,p,H+2*p);
+    x.filter=`blur(${r.toFixed(1)}px)`;x.drawImage(bpC,-p,-p);x.filter='none';return dofC}
   let w=W,h=H,cur=src;const steps=Math.max(1,Math.round(Math.log2(Math.max(2,r))));
   for(let i=0;i<steps;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);const t=i%2?dhC:dlC;t.width=w;t.height=h;const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(cur,0,0,w,h);cur=t}
   x.imageSmoothingQuality='high';x.drawImage(cur,0,0,W,H);return dofC}
-const lvC=mk(1,1);
-function dof(W,H,k){const bx=maskBox(),fy=bx?Math.max(.25,Math.min(.85,(bx.y0+bx.y1)/2)):.6,u=Math.max(W,H)/1000,
-    maxR=(k>1.8?16:k>1?11:7)*u,src=mk(W,H);src.getContext('2d').drawImage(outC,0,0);
-  [[.33,.0],[.66,.0],[1,.0]].forEach(([f],n)=>{const b=blurred(src,W,H,maxR*f);lvC.width=W;lvC.height=H;const lx=lvC.getContext('2d');lx.drawImage(b,0,0);
-    /* each step reaches further down towards the plate; the sharp band sits on the plate */
-    const top=fy*H,end=top*(1-[.15,.45,.7][n]),g=lx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(Math.max(.01,end/H),'rgba(0,0,0,1)');g.addColorStop(Math.min(.99,(end+(top-end)*.9)/H),'rgba(0,0,0,0)');
-    if(n===0){const fb=Math.min(.99,(top+(H-top)*.55)/H);g.addColorStop(fb,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)')}else g.addColorStop(1,'rgba(0,0,0,0)');
-    lx.globalCompositeOperation='destination-in';lx.fillStyle=g;lx.fillRect(0,0,W,H);ox.drawImage(lvC,0,0)})}
+const lvC=mk(1,1),dsC=mk(1,1);
+/* v2.22 depth of field: only for angled shots (top-down stays fully sharp). The blur follows the table's depth through the
+   camera model: a sharp band on the plate's plane, growing toward the far top and (less) toward the near bottom, about
+   like f/2.8–f/4. Blur levels are blended smoothly by row. */
+function dof(x,W,H,C){if(S.view==='top'||C.deg>=68)return;
+  const u=Math.max(W,H),A=.06*u,den0=(C.pcy-H/2)*C.c+C.f*C.s,mg=.02*H,yt=C.top-mg,yb=C.bot+mg,cap=.016*u;
+  const rad=y=>Math.min(cap,A*C.c*(y<yt?(yt-y):y>yb?.65*(y-yb):0)/den0),Rm=Math.max(rad(0),rad(H));if(Rm<.8)return;
+  dsC.width=W;dsC.height=H;dsC.getContext('2d').drawImage(x.canvas,0,0);
+  const Rs=Rm>6?[Rm/4,Rm/2,Rm]:Rm>2.5?[Rm/2,Rm]:[Rm];let prev=0;
+  Rs.forEach(R=>{const b=blurred(dsC,W,H,R);lvC.width=W;lvC.height=H;const lx=lvC.getContext('2d');lx.drawImage(b,0,0);
+    const g=lx.createLinearGradient(0,0,0,H);for(let i=0;i<=40;i++){const y=i/40*H,al=Math.max(0,Math.min(1,(rad(y)-prev)/Math.max(.01,R-prev)));g.addColorStop(i/40,`rgba(0,0,0,${al.toFixed(3)})`)}
+    lx.globalCompositeOperation='destination-in';lx.fillStyle=g;lx.fillRect(0,0,W,H);x.drawImage(lvC,0,0);prev=R})}
 /* 4 edges: a touch of the new table's light wraps onto the plate rim, hiding any halo of the old table */
 const lwC=mk(1,1),mbC=mk(1,1);
-function lightWrap(W,H){const s=Math.max(6,Math.round(W/90));blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));
-  blC.getContext('2d').drawImage(texture(S.bg,W,H),0,0,blC.width,blC.height);
-  mbC.width=blC.width;mbC.height=blC.height;const mx=mbC.getContext('2d');mx.clearRect(0,0,mbC.width,mbC.height);mx.drawImage(maskF,0,0,mbC.width,mbC.height);
+/* v2.22: the spill colour is taken from the finished table (with its light and shadows), its width from the plate size */
+function wrapGrab(W,H,C){const s=Math.max(4,Math.round(C.pw*.014));blC.width=Math.max(4,Math.round(W/s));blC.height=Math.max(4,Math.round(H/s));
+  const b=blC.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(outC,0,0,blC.width,blC.height)}
+let wbK='';const wbC=mk(1,1);
+function lightWrap(W,H){
+  /* v2.22: the rim band (inside the mask, fading inward) is cached per mask */
+  const k=(maskF._v|0)+'|'+W+'x'+H+'|'+blC.width;const mf=mfC.width===W&&mfC.height===H?mfC:maskF;if(wbK!==k){wbK=k;mbC.width=blC.width;mbC.height=blC.height;const mx=mbC.getContext('2d');mx.clearRect(0,0,mbC.width,mbC.height);mx.drawImage(mf,0,0,mbC.width,mbC.height);
+    wbC.width=W;wbC.height=H;const b=wbC.getContext('2d');b.drawImage(mf,0,0,W,H);b.globalCompositeOperation='destination-out';b.imageSmoothingQuality='high';b.drawImage(mbC,0,0,W,H);b.globalCompositeOperation='source-over'}
   lwC.width=W;lwC.height=H;const lx=lwC.getContext('2d');lx.imageSmoothingQuality='high';lx.drawImage(blC,0,0,W,H);
-  lx.globalCompositeOperation='destination-out';lx.drawImage(mbC,0,0,W,H);lx.globalCompositeOperation='destination-in';lx.drawImage(maskF,0,0,W,H);
-  ox.save();ox.globalAlpha=.45;ox.drawImage(lwC,0,0);ox.restore()}
+  lx.globalCompositeOperation='destination-in';lx.drawImage(wbC,0,0);
+  ox.save();ox.globalAlpha=.3;ox.drawImage(lwC,0,0);ox.restore()}
 function pickBg(k){S.bg=k;preferAI();document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
   const on=S.bg!=='none';$('edgeRow').hidden=!on;document.querySelector('.out').classList.toggle('pick',on);
   if(!on){bgst('');render()}else if(!S.conf)segment();else render()}
@@ -1003,19 +1113,31 @@ function setViewFromAngle(){const a=S.shotAng!=null?S.shotAng:S.dish.ang;S.autoK
 function viewUi(){$('views').innerHTML=VIEWS.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${k===S.view}">${n}</button>`).join('');$('viewHint').textContent=S.viewSrc||''}
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.autoK=null;S.viewSrc='Η γωνία των φόντων ορίστηκε από εσένα.';viewUi();render()});
 let hzT=0;$('r_hz').addEventListener('input',e=>{S.hz=e.target.value/100;$('o_hz').textContent=e.target.value+'%';clearTimeout(hzT);hzT=setTimeout(render,40)});
-function persp(x,im,W,H,view){
-  /* v1.65: one continuous table plane in every view: no studio sweep, no fold, and the texture never wraps (no seam) */
-  const N=Math.min(im.naturalWidth,im.naturalHeight),k=S.autoK!=null?S.autoK:view==='side'?2.2:view==='top'?.5:1.2;
-  let base=N*(S.texScale||.62);const Vt=()=>base*H/W*(1+k)*.55;
-  let tot=0;for(let y=0;y<H;y++){const v=(y+.5)/H;tot+=Vt()*(1+k)/((1+k*v)**2)/H}
-  const f=Math.min(1,(N-4)/tot,N*.98/(base*(1+k)));base*=f;
-  x.imageSmoothingQuality='high';let ty=N-2;
-  for(let y=H-1;y>=0;y--){const v=(y+.5)/H,rho=Vt()*(1+k)/((1+k*v)**2)/H,span=base*(1+k)/(1+k*v);
-    ty=Math.max(0,ty-rho);x.drawImage(im,(N-span)/2,ty,span,Math.max(1,rho),0,y,W,1)}
-  const g=x.createLinearGradient(0,0,0,H);
-  if(false){g.addColorStop(0,'rgba(0,0,0,.42)');g.addColorStop(Math.max(0,c-.12),'rgba(0,0,0,.22)');g.addColorStop(c,'rgba(0,0,0,.16)');g.addColorStop(Math.min(1,c+.14),'rgba(0,0,0,.06)');g.addColorStop(1,'rgba(255,255,255,.04)')}
-  else{g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.5,'rgba(0,0,0,.06)');g.addColorStop(1,'rgba(255,255,255,.03)')}
-  x.fillStyle=g;x.fillRect(0,0,W,H);
+/* v2.22: camera model. One pinhole camera looking down at one flat table (no fold, no sweep). The tilt comes from the
+   shooting angle (S.autoK / view) nudged by the plate's own ellipse (a round plate looks sin(angle) as tall as wide). */
+function viewAngle(W,H){const b=S.autoK!=null?90-(S.autoK-.5)/1.9*75:S.view==='top'?90:S.view==='side'?15:45,
+    R=S.view==='top'?[68,90]:S.view==='side'?[6,25]:[25,68],bx=mbox();let a=b;
+  if(bx&&S.view!=='top'){const asp=(bx.y1-bx.y0)*H/Math.max(1,(bx.x1-bx.x0)*W);if(asp<.95)a=.5*b+.5*Math.asin(Math.max(.05,asp))*180/Math.PI}
+  return Math.max(R[0],Math.min(R[1],a))}
+function camModel(W,H){const bx=mbox(),f=1.25*Math.max(W,H);let th=viewAngle(W,H)*Math.PI/180;
+  th=Math.max(th,Math.atan(.62*H/f)); /* keep the horizon above the frame: the table never ends in the picture */
+  const s=Math.sin(th),c=Math.cos(th),pw=Math.max(.08*W,bx?(bx.x1-bx.x0)*W:.6*W),bh=bx?(bx.y1-bx.y0)*H:pw*s,
+    pcy=bx?bx.y1*H-.5*Math.min(bh,pw*s):.55*H,pcx=bx?(bx.x0+bx.x1)/2*W:W/2,h=PLATE_CM*((pcy-H/2)*c+f*s)/pw;
+  return{f,th,s,c,h,pw,pcx,pcy,bx,deg:th*180/Math.PI,top:bx?bx.y0*H:pcy-pw*s/2,bot:bx?bx.y1*H:pcy+pw*s/2}}
+let flK=null,flC=null;
+function flipX(k,im){if(flK===k&&flC)return flC;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;flC=mk(w,h);const x=flC.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(im,0,0);flK=k;return flC}
+function persp(x,im,W,H,k){
+  /* v2.22: each screen row is one line across the table at a known distance: drawn at real scale (TEXCM / 27 cm plate),
+     receding toward the horizon. The texture repeats by mirroring (no seam) from a random spot per surface (no visible tile). */
+  const C=camModel(W,H),Nw=im.naturalWidth||im.width,Nh=im.naturalHeight||im.height,ppc=Nw/(TEXCM[k]||100),fl=flipX(k,im);
+  let hs=7;for(const ch of k)hs=(hs*31+ch.charCodeAt(0))|0;const r=rnd(hs),u0=Nw*(.35+.3*r()),v0=Nh*(.55+.3*r());
+  const T=y=>C.h/((y-H/2)*C.c+C.f*C.s),Yw=y=>T(y)*(-(y-H/2)*C.s+C.f*C.c),Yc=Yw(C.pcy);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  for(let y=0;y<H;y++){const yc=y+.5,t=T(yc)*ppc,rh=Math.min(Nh,Math.max(1,Math.abs(Yw(yc+.5)-Yw(yc-.5))*ppc));
+    const v=v0-(Yw(yc)-Yc)*ppc-rh/2,j=Math.floor(v/Nh);let lv=v-j*Nh;if(j&1)lv=Nh-lv-rh;lv=Math.max(0,Math.min(Nh-rh,lv));
+    const ua=u0-C.pcx*t,ub=u0+(W-C.pcx)*t,sp=ub-ua;let i=Math.floor(ua/Nw);const iN=Math.min(i+60,Math.floor((ub-1e-6)/Nw));
+    for(;i<=iN;i++){const a=Math.max(ua,i*Nw),b=Math.min(ub,(i+1)*Nw),d0=Math.round((a-ua)/sp*W),d1=i===iN?W:Math.round((b-ua)/sp*W);if(d1<=d0)continue;
+      const la=a-i*Nw,lb=b-i*Nw;if(i&1)x.drawImage(fl,Nw-lb,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1);else x.drawImage(im,la,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1)}}
 }
 viewUi();
 /* brush refine (v1.15) */
@@ -1153,7 +1275,7 @@ selUi();
 function suggestBg(){if(!S.orig)return;const {width:w,height:h,data:d}=S.orig;let s=0,n=0;
   for(let y=Math.round(h*.35);y<h*.75;y+=4)for(let x=Math.round(w*.3);x<w*.7;x+=4){const i=(y*w+x)*4;s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}
   const L=s/n/255,light=L>.55,dark=L<.38;
-  const prod=!!S.dish.prod;const pick=prod?['white','grey','cream','black']:light?['dark_marble','dark_rock','wood_table_001','black']:dark?['white_oak_veneer','oak_veneer_01','cream','white']:['wood_table_001','dark_marble','white_oak_veneer','hessian_230'];
+  const prod=!!S.dish.prod;const pick=prod?['white','grey','cream','black']:light?['marble_nero','dark_rock','wood_table_001','studio_charcoal']:dark?['white_oak_veneer','oak_veneer_01','cream','white']:['wood_table_001','dark_marble','white_oak_veneer','hessian_230'];
   const what=prod?'Προϊόν → καθαρό, απλό φόντο:':light?'Ανοιχτό πιάτο → σκούρο φόντο:':dark?'Σκούρο πιάτο → ανοιχτό φόντο:':'Ταιριάζουν και ανοιχτά και σκούρα:';
   $('bgSug').innerHTML=`<div class="chips" style="margin-top:4px;align-items:center"><span style="flex:none;font-size:13px;color:var(--mut)">${what}</span>${pick.map(k=>`<button class="chip" data-k="${k}">${IMGBG[k]||SOLID[k][0]}</button>`).join('')}</div>`}
 $('bgSug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,it=IMGS.find(x=>x[1]===k);if(SOLID[k]){S.grp='color';swatches();pickBg(k);return}if(it){S.grp=it[0];swatches()}
@@ -1261,7 +1383,7 @@ window.FFApp={S,DISH,post:[],exportPost:[],get L(){return L},render:()=>render()
 <link rel="stylesheet" href="v2-skin.css?v=210">
 <script>window.FF_LANG_DEFAULT='en'</script>
 <script src="v2-ui.js?v=213"></script>
-<script src="i18n.js?v=119"></script>
+<script src="i18n.js?v=122"></script>
 <script src="catalog.js?v=102"></script>
 <link rel="stylesheet" href="v2-cam.css?v=101"><script src="v2-cam.js?v=102"></script>
 <link rel="stylesheet" href="v2-shoot.css?v=101"><script src="v2-shoot.js?v=101"></script>
