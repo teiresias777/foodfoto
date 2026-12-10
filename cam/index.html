@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.18 · build 20261210.1215</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.19 · build 20261210.1210</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -455,7 +455,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.18 · build 20261210.1215 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.19 · build 20261210.1210 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -815,12 +815,17 @@ async function segment(){
     const first=run(S.pt);if(!first)throw 0;const mw=first.w,mh=first.h,N=mw*mh,U=first.d;
     if(S.whole!==false){bgst('Ξεχωρίζω όλο το πιάτο…');await new Promise(r=>setTimeout(r,20));
       const mn=Math.min(mw,mh),dil=new Uint8Array(N);let dirty=true;
+      /* sides of the photo a mask runs into (over 12% of that side) */
+      const edgeTouch=D=>{let t=0,b=0,l=0,r=0;for(let x=0;x<mw;x++){if(D[x]>.5)t++;if(D[(mh-1)*mw+x]>.5)b++}for(let y=0;y<mh;y++){if(D[y*mw]>.5)l++;if(D[y*mw+mw-1]>.5)r++}return (t>mw*.12)+(b>mw*.12)+(l>mh*.12)+(r>mh*.12)},edgeOK=edgeTouch(U);
       const grow=()=>{if(!dirty)return;dirty=false;dil.fill(0);const R=Math.max(2,Math.round(mn*.012));for(let y=0;y<mh;y++)for(let x=0;x<mw;x++)if(U[y*mw+x]>.5){
           for(let yy=Math.max(0,y-R);yy<=Math.min(mh-1,y+R);yy+=R)for(let xx=Math.max(0,x-R);xx<=Math.min(mw-1,x+R);xx+=R)dil[yy*mw+xx]=1}};
       for(const rr of [.15,.27])for(let k=0;k<8;k++){const an=k/8*Math.PI*2+(rr>.2?.39:0),pt={x:S.pt.x+Math.cos(an)*rr*mn/mw,y:S.pt.y+Math.sin(an)*rr*mn/mh};
         if(pt.x<.03||pt.x>.97||pt.y<.03||pt.y>.97)continue;const ix=Math.round(pt.y*mh)*mw+Math.round(pt.x*mw);if(U[ix]>.6)continue;
         const r=run(pt);if(!r)continue;let a=0,ov=0;grow();for(let i=0;i<N;i++)if(r.d[i]>.5){a++;if(dil[i])ov++}
-        const fr=a/N;if(fr<.004||fr>.55||ov<a*.04)continue;for(let i=0;i<N;i++)if(r.d[i]>U[i])U[i]=r.d[i];dirty=true}
+        /* v2.19: no table tops — a candidate that runs to the photo's edges (unless the dish itself does),
+           or is far bigger than what we have so far, is the table, not the plate */
+        const fr=a/N;if(fr<.004||fr>.5||ov<a*.04)continue;
+        if(edgeTouch(r.d)>=2+edgeOK)continue;for(let i=0;i<N;i++)if(r.d[i]>U[i])U[i]=r.d[i];dirty=true}
       /* fill holes: whatever the table (border) cannot reach is dish */
       const bg=new Uint8Array(N),st=[];const push=i=>{if(!bg[i]&&U[i]<=.5){bg[i]=1;st.push(i)}};
       for(let x=0;x<mw;x++){push(x);push((mh-1)*mw+x)}for(let y=0;y<mh;y++){push(y*mw);push(y*mw+mw-1)}
@@ -842,10 +847,7 @@ function refineConf(c){if(!c||!c.d)return c;const {d,w,h}=c,N=w*h,B=new Uint8Arr
   const integ=A=>{const I=new Int32Array((w+1)*(h+1));for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=A[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row}}return I};
   const sum=(I,x0,y0,x1,y1)=>I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0];
   const r=Math.max(2,Math.round(Math.min(w,h)*.02));
-  let I=integ(B);const D=new Uint8Array(N);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)D[y*w+x]=sum(I,Math.max(0,x-r),Math.max(0,y-r),Math.min(w,x+r+1),Math.min(h,y+r+1))>0?1:0;
-  I=integ(D);const C=new Uint8Array(N);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-r),y0=Math.max(0,y-r),x1=Math.min(w,x+r+1),y1=Math.min(h,y+r+1);C[y*w+x]=sum(I,x0,y0,x1,y1)===(x1-x0)*(y1-y0)?1:0}
+  const C=B.slice(); /* v2.19: no square closing any more: it left staircase edges */
   /* holes: what the border cannot reach */
   const bg=new Uint8Array(N),st=[];const push=i=>{if(!bg[i]&&!C[i]){bg[i]=1;st.push(i)}};
   for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
