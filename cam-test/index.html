@@ -817,7 +817,8 @@ async function segment(){
     const first=run(S.pt);if(!first)throw 0;const mw=first.w,mh=first.h,N=mw*mh,U=first.d;
     if(S.whole!==false){bgst('Ξεχωρίζω όλο το πιάτο…');await new Promise(r=>setTimeout(r,20));
       const mn=Math.min(mw,mh),dil=new Uint8Array(N);let dirty=true;
-      const edgeTouch=D=>{let n=0;for(let x=0;x<mw;x++){if(D[x]>.5)n++;if(D[(mh-1)*mw+x]>.5)n++}for(let y=1;y<mh-1;y++){if(D[y*mw]>.5)n++;if(D[y*mw+mw-1]>.5)n++}return n/(2*(mw+mh))},edgeOK=edgeTouch(U)>.04;
+      /* sides of the photo a mask runs into (over 12% of that side) */
+      const edgeTouch=D=>{let t=0,b=0,l=0,r=0;for(let x=0;x<mw;x++){if(D[x]>.5)t++;if(D[(mh-1)*mw+x]>.5)b++}for(let y=0;y<mh;y++){if(D[y*mw]>.5)l++;if(D[y*mw+mw-1]>.5)r++}return (t>mw*.12)+(b>mw*.12)+(l>mh*.12)+(r>mh*.12)},edgeOK=edgeTouch(U);
       const grow=()=>{if(!dirty)return;dirty=false;dil.fill(0);const R=Math.max(2,Math.round(mn*.012));for(let y=0;y<mh;y++)for(let x=0;x<mw;x++)if(U[y*mw+x]>.5){
           for(let yy=Math.max(0,y-R);yy<=Math.min(mh-1,y+R);yy+=R)for(let xx=Math.max(0,x-R);xx<=Math.min(mw-1,x+R);xx+=R)dil[yy*mw+xx]=1}};
       for(const rr of [.15,.27])for(let k=0;k<8;k++){const an=k/8*Math.PI*2+(rr>.2?.39:0),pt={x:S.pt.x+Math.cos(an)*rr*mn/mw,y:S.pt.y+Math.sin(an)*rr*mn/mh};
@@ -825,9 +826,8 @@ async function segment(){
         const r=run(pt);if(!r)continue;let a=0,ov=0;grow();for(let i=0;i<N;i++)if(r.d[i]>.5){a++;if(dil[i])ov++}
         /* v2.19: no table tops — a candidate that runs to the photo's edges (unless the dish itself does),
            or is far bigger than what we have so far, is the table, not the plate */
-        let ua=0;for(let i=0;i<N;i++)if(U[i]>.5)ua++;
-        const fr=a/N;if(fr<.004||fr>.45||ov<a*.04||a>Math.max(ua*4,N*.05))continue;
-        if(!edgeOK&&edgeTouch(r.d)>.04)continue;for(let i=0;i<N;i++)if(r.d[i]>U[i])U[i]=r.d[i];dirty=true}
+        const fr=a/N;if(fr<.004||fr>.5||ov<a*.04)continue;
+        if(edgeTouch(r.d)>=2+edgeOK)continue;for(let i=0;i<N;i++)if(r.d[i]>U[i])U[i]=r.d[i];dirty=true}
       /* fill holes: whatever the table (border) cannot reach is dish */
       const bg=new Uint8Array(N),st=[];const push=i=>{if(!bg[i]&&U[i]<=.5){bg[i]=1;st.push(i)}};
       for(let x=0;x<mw;x++){push(x);push((mh-1)*mw+x)}for(let y=0;y<mh;y++){push(y*mw);push(y*mw+mw-1)}
