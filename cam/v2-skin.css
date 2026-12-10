@@ -121,3 +121,10 @@ body:has(.welcome:not([hidden])) .tbar,body:has(.coach:not([hidden])) .tbar{disp
 #dishes .chip .dn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #dishes .chip{position:relative}
 #dsel{margin:8px 0 2px;text-align:center;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);min-height:1.4em}
+/* v2.10: header in one line; version tucked under it */
+.top .wrap{flex-wrap:nowrap;position:relative;padding-bottom:18px;gap:8px}
+.top .wrap>div:nth-child(2){flex:1;min-width:0;white-space:nowrap}
+.top h1{font-size:19px}
+.morelink{font-size:11px;padding:5px 9px;margin-left:0;white-space:nowrap;flex:none}
+#langB{flex:none;margin-left:0!important;min-height:30px!important}
+.top .ver{position:absolute;right:max(4vw,14px);bottom:4px;margin:0;font-size:9px;flex-basis:auto}
