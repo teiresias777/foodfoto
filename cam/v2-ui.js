@@ -71,6 +71,14 @@ document.addEventListener('pointerup',e=>{const o=e.target.closest('.sl>output, 
   lastT=now;lastEl=o});
 const sl=$('sliders');if(sl&&!document.querySelector('.slhelp'))sl.insertAdjacentHTML('beforebegin','<p class="slhelp">Διπλό πάτημα στην τιμή: επαναφορά</p>');
 
+/* retake / another photo, on the preview (hidden in Export, where the preview shows the result) */
+{const out=document.querySelector('.stage .out');if(out&&!$('retk')){const st=document.createElement('style');st.textContent=`#retk{position:absolute;z-index:3;left:12px;bottom:12px;display:flex;gap:6px}#retk button{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(10,9,8,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);color:#f5efe4;display:flex;align-items:center;gap:6px}#retk .ic{width:17px;height:17px;margin:0}html.ffexp #retk{display:none}`;document.head.appendChild(st);
+  if(getComputedStyle(out).position==='static')out.style.position='relative';
+  const r=document.createElement('div');r.id='retk';r.innerHTML=`<button type="button" id="retCam">${ic('cam')}<span>Νέα λήψη</span></button><button type="button" id="retLib">${ic('img')}<span>Άλλη φωτογραφία</span></button>`;out.appendChild(r);
+  $('retLib').addEventListener('click',e=>{e.stopPropagation();$('fLib').click()});
+  $('retCam').addEventListener('click',e=>{e.stopPropagation();const v=$('vid'),live=v&&v.srcObject&&v.srcObject.active;
+    btns[0].click();setTimeout(()=>{if(live&&window.FFCAM_FS)FFCAM_FS.enter();else{const c=$('camBtn');if(c)c.click()}},350)})}}
+
 /* dish picker: icons only, chosen name below */
 const ds=$('dishes');if(ds&&!$('dsel')){const n=document.createElement('div');n.id='dsel';n.setAttribute('aria-live','polite');ds.after(n);
   const upd=()=>{const b=ds.querySelector('[aria-pressed="true"] .dn');n.textContent=b?b.textContent:''};
