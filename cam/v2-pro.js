@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.02 · build 20261210.0220 · by Lambros Kazan
+/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.03 · build 20261210.0220 · by Lambros Kazan
    Load at the end of <body>, after the inline app script, v2-skin.css, v2-ui.js and i18n.js:
      <link rel="stylesheet" href="v2-pro.css?v=101"><script src="v2-pro.js?v=101"></script>
    The app's state (S, RAT, LOOKS, L …) lives in a block scope and is not reachable from here, so this
@@ -13,17 +13,17 @@ const VER='1.01';
 /* ---------- i18n: Greek source → English (added to i18n.js's dictionary at runtime) ---------- */
 const T={
  'Για πλατφόρμα':'For platform',
- 'Ένα πάτημα: κάδρο, μέγεθος και ύφος για κάθε πλατφόρμα.':'One tap: frame, size and look for each platform.',
+ 'Ένα πάτημα: κάδρο και μέγεθος για κάθε πλατφόρμα.':'One tap: frame and size for each platform.',
  'Προτεινόμενο':'Suggested',
  'Προτεινόμενες ρυθμίσεις, όχι επίσημες προδιαγραφές των πλατφορμών. Έλεγξε τις οδηγίες κάθε πλατφόρμας.':'Suggested settings, not official platform specs. Check each platform’s own guidelines.',
  'Κατάλογος / Μενού':'Catalogue / Menu','Banner ιστοσελίδας':'Website banner',
  'Delivery':'Delivery','Feed':'Feed','Stories / Reels':'Stories / Reels','Μενού / QR':'Menu / QR','Ιστοσελίδα':'Website',
- 'Τετράγωνο, το πιάτο γεμίζει το κάδρο, φωτεινό.':'Square, the dish fills the frame, bright.',
- 'Οριζόντιο 4:3, το πιάτο στο κέντρο, φυσικά χρώματα.':'Landscape 4:3, dish centred, natural colours.',
- 'Κάθετο 4:5 στα 1080×1350, ζεστό και κοντινό.':'Portrait 4:5 at 1080×1350, warm and close.',
+ 'Τετράγωνο, το πιάτο γεμίζει το κάδρο.':'Square, the dish fills the frame.',
+ 'Οριζόντιο 4:3, το πιάτο στο κέντρο.':'Landscape 4:3, dish centred.',
+ 'Κάθετο 4:5 στα 1080×1350, κοντινό.':'Portrait 4:5 at 1080×1350, close-up.',
  'Κάθετο 9:16 στα 1080×1920, για Stories και Reels.':'Portrait 9:16 at 1080×1920, for Stories and Reels.',
- 'Τετράγωνο, καθαρό και φυσικό, ίδιο για όλα τα πιάτα.':'Square, clean and natural, the same for every dish.',
- 'Φαρδύ 16:9 στα 1920×1080, όλη η σκηνή με ζεστό φως.':'Wide 16:9 at 1920×1080, the whole scene in warm light.',
+ 'Τετράγωνο, ίδιο κάδρο για όλα τα πιάτα.':'Square, the same frame for every dish.',
+ 'Φαρδύ 16:9 στα 1920×1080, όλη η σκηνή.':'Wide 16:9 at 1920×1080, the whole scene.',
  'Κάθετο 9:16':'Portrait 9:16','Stories, Reels, TikTok':'Stories, Reels, TikTok',
  /* brand kit */
  'Το κατάστημά μου':'My shop',
@@ -89,12 +89,12 @@ ensureRatio('9:16');
    (5) PLATFORM PRESETS
    ===================================================================== */
 const PRE=[
- {k:'wolt',n:'Wolt',tag:'Delivery',r:'1:1',w:1200,h:1200,look:'bright',fill:true,d:'Τετράγωνο, το πιάτο γεμίζει το κάδρο, φωτεινό.'},
- {k:'efood',n:'efood',tag:'Delivery',r:'4:3',w:1600,h:1200,look:'natural',fill:true,d:'Οριζόντιο 4:3, το πιάτο στο κέντρο, φυσικά χρώματα.'},
- {k:'ig',n:'Instagram',tag:'Feed',r:'4:5',w:1080,h:1350,look:'warm',fill:true,d:'Κάθετο 4:5 στα 1080×1350, ζεστό και κοντινό.'},
- {k:'story',n:'Instagram Story',tag:'Stories / Reels',r:'9:16',w:1080,h:1920,look:'warm',fill:true,d:'Κάθετο 9:16 στα 1080×1920, για Stories και Reels.'},
- {k:'menu',n:'Κατάλογος / Μενού',tag:'Μενού / QR',r:'1:1',w:1500,h:1500,look:'natural',fill:true,d:'Τετράγωνο, καθαρό και φυσικό, ίδιο για όλα τα πιάτα.'},
- {k:'web',n:'Banner ιστοσελίδας',tag:'Ιστοσελίδα',r:'16:9',w:1920,h:1080,look:'warm',fill:false,d:'Φαρδύ 16:9 στα 1920×1080, όλη η σκηνή με ζεστό φως.'}
+ {k:'wolt',n:'Wolt',tag:'Delivery',r:'1:1',w:1200,h:1200,fill:true,d:'Τετράγωνο, το πιάτο γεμίζει το κάδρο.'},
+ {k:'efood',n:'efood',tag:'Delivery',r:'4:3',w:1600,h:1200,fill:true,d:'Οριζόντιο 4:3, το πιάτο στο κέντρο.'},
+ {k:'ig',n:'Instagram',tag:'Feed',r:'4:5',w:1080,h:1350,fill:true,d:'Κάθετο 4:5 στα 1080×1350, κοντινό.'},
+ {k:'story',n:'Instagram Story',tag:'Stories / Reels',r:'9:16',w:1080,h:1920,fill:true,d:'Κάθετο 9:16 στα 1080×1920, για Stories και Reels.'},
+ {k:'menu',n:'Κατάλογος / Μενού',tag:'Μενού / QR',r:'1:1',w:1500,h:1500,fill:true,d:'Τετράγωνο, ίδιο κάδρο για όλα τα πιάτα.'},
+ {k:'web',n:'Banner ιστοσελίδας',tag:'Ιστοσελίδα',r:'16:9',w:1920,h:1080,fill:false,d:'Φαρδύ 16:9 στα 1920×1080, όλη η σκηνή.'}
 ];
 const preOf=k=>PRE.find(p=>p.k===k)||null;
 let active=null,want=null,pSeq=0;
@@ -103,7 +103,7 @@ const glyph=r=>{const [a,b]=r.split(':').map(Number),s=26/Math.max(a,b),w=a*s,h=
 let preBox=null;
 function mountPresets(){const rt=$('ratios');if(!rt||$('ffpPre'))return;
   preBox=css('div',{id:'ffpPre',class:'ffp-pre'});
-  preBox.innerHTML=`<div class="ffp-h"><b>Για πλατφόρμα</b><span>Ένα πάτημα: κάδρο, μέγεθος και ύφος για κάθε πλατφόρμα.</span></div>
+  preBox.innerHTML=`<div class="ffp-h"><b>Για πλατφόρμα</b><span>Ένα πάτημα: κάδρο και μέγεθος για κάθε πλατφόρμα.</span></div>
    <div class="ffp-cards" role="group" aria-label="Για πλατφόρμα">${PRE.map(p=>`<button type="button" class="ffp-card" data-p="${p.k}" aria-pressed="false">${glyph(p.r)}<b>${esc(p.n)}</b><span class="ffp-tag">${esc(p.tag)}</span><small><span>${p.r}</span> · <span>${p.w}×${p.h}</span></small></button>`).join('')}</div>
    <p class="ffp-note" id="ffpNote" hidden><b>Προτεινόμενο</b> <span id="ffpNoteT"></span></p>
    <p class="ffp-fine">Προτεινόμενες ρυθμίσεις, όχι επίσημες προδιαγραφές των πλατφορμών. Έλεγξε τις οδηγίες κάθε πλατφόρμας.</p>`;
@@ -118,7 +118,7 @@ async function applyPreset(p,o={}){if(!p)return;const my=++pSeq;
   if(p.fill){const zn=$('zoomNote');if(zn)zn.textContent='';const fb=$('fillB');if(fb){fb.click();await waitFor(()=>{const t=zn?zn.textContent.trim():'x';return t&&!/…$/.test(t)},12000)}}
   else{const zr=$('zoomReset');if(zr)zr.click()}
   if(my!==pSeq)return;
-  if(o.look!==false&&p.look){const b=document.querySelector(`#looks [data-l="${p.look}"]`);if(b)b.click()}
+  /* presets set frame and size only: light and colour stay as the user set them */
   try{if(typeof track==='function')track('preset-'+p.k)}catch(e){}
 }
 /* a hand-picked ratio ends the preset (its exact size no longer applies) */
