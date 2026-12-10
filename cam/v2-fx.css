@@ -1,0 +1,23 @@
+/* Foodfoto Cam · Retouch (spot heal, steam, gloss) · v1.01 · build 20261210.0300 · by Lambros Kazan */
+#aFx .fxrow{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:4px}
+#aFx .fxrow.fxrow1{grid-template-columns:1fr;margin-top:10px}
+#aFx .fxrow button{min-height:46px;padding:0 10px;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#aFx .fxrow button .ic{width:18px;height:18px;margin-right:7px;vertical-align:0}
+#aFx .fxrow button:disabled{opacity:.4}
+#fxHeal[aria-pressed=true]{background:linear-gradient(180deg,#e4c98f,#c9a86a);color:#14110d;border-color:#c9a86a;box-shadow:0 8px 20px -12px rgba(201,168,106,.8)}
+#aFx .fxhint{margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid rgba(201,168,106,.35);background:rgba(201,168,106,.08);color:#e9dcc3}
+#aFx .fxby{margin:10px 0 14px;text-align:right;font:500 10px Commissioner,system-ui,sans-serif;letter-spacing:.08em;color:#9d9384}
+
+/* heal mode on the preview */
+html.fx-heal #outC{touch-action:none!important;cursor:crosshair;-webkit-user-select:none;user-select:none}
+html.fx-heal .stage .out{box-shadow:0 0 0 2px rgba(201,168,106,.7),0 14px 34px -16px rgba(0,0,0,.95)}
+#fxRing{position:absolute;z-index:3;left:0;top:0;width:26px;height:26px;border-radius:50%;pointer-events:none;opacity:0;
+  border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 0 12px rgba(201,168,106,.55);transition:opacity .15s}
+#fxRing.on{opacity:1}
+#fxRing.busy{border-color:#c9a86a;animation:fxp .5s ease-in-out infinite alternate}
+@keyframes fxp{from{transform:scale(.92)}to{transform:scale(1.04)}}
+#fxTag{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);font:600 11px Commissioner,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  padding:5px 11px;border-radius:999px;background:rgba(10,9,8,.62);color:#c9a86a;border:1px solid rgba(201,168,106,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .18s}
+html.fx-heal #fxTag{opacity:1}
+html.fx-heal.ffexp #fxTag,html.ffexp #fxRing{opacity:0}
+@media (prefers-reduced-motion:reduce){#fxRing,#fxTag{transition:none}#fxRing.busy{animation:none}}

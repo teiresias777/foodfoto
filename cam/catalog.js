@@ -1,14 +1,20 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.01 · build 20261210.0130 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.02 · build 20261210.0300 · by Lambros Kazan
    Turns the dishes of «Το μενού μου» into a printable A4 menu catalogue (PDF).
    Usage from the app:  FFCatalog.open(S.menu, {logo: L.img})
-     items: [{name:'Μουσακάς_1x1.jpg', url:'data:image/jpeg;base64,...'}, ...]  (not modified)
-     opts.logo: HTMLImageElement or null (shop logo, drawn small at top left)
+     items: [{name:'Μουσακάς_1x1.jpg', url:'data:image/jpeg;base64,...', title?, price?, desc?}, ...]
+       title / price / desc (set by v2-menu.js in the menu grid) prefill the form; edits made here are
+       written back to the same item objects (title, price, desc) and announced with a document event
+       'ffc-meta' {detail:{item}}, so the menu grid and the QR menu stay in step. Photos are never changed.
+     opts.logo: HTMLImageElement or null (shop logo, drawn small at top left; falls back to the brand kit logo)
+     opts.shop: shop name (falls back to the last one typed here, then to the brand kit name «Το κατάστημά μου»)
+   v1.02: price (right, gold) and description from the menu items, shop name/logo from the brand kit,
+          prices like "9.5", "9,50€", "€ 9.50" are all shown as 9,50 € (Greek) / €9.50 (English).
    Greek text: jsPDF's built-in fonts have no Greek, so every page is drawn on a canvas
    with the page's own web fonts (Jost, Playfair Display) and added to the PDF as one JPEG.
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.01';
+var VER='1.02';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -91,8 +97,9 @@ function dishName(file){
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(LS)||'null')||{}}catch(e){return {}}}
 function savePrefs(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function safeFile(shop){var n=(shop||'').trim().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}-]+/gu,'').replace(/-+/g,'-').replace(/^-|-$/g,'');return (n||'menu')+'_katalogos.pdf'}
-function niceprice(p,t){p=(p||'').trim();if(!/^\d+([.,]\d{1,2})?$/.test(p))return p;
+function niceprice(p,t){p=String(p==null?'':p).trim();var q=p.replace(/€|eur(o|os)?\b/gi,'').replace(/\s+/g,'');if(/^\d+([.,]\d{1,2})?$/.test(q))p=q;else return p;
   var a=p.split(/[.,]/),n=a[0]+(a[1]?(t===TXT.en?'.':',')+(a[1].length===1?a[1]+'0':a[1]):'');return t.cur(n)}
+function brandKit(){try{var k=JSON.parse(localStorage.getItem('ffcam_brand')||'null');return k&&k.ffcam==='brand'?k:null}catch(e){return null}}
 function loadImg(src){return new Promise(function(res){if(!src){res(null);return}var i=new Image();i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
 
 /* ---------- jsPDF, loaded on demand ---------- */
@@ -201,9 +208,12 @@ var cur=null;
 function open(items,opts){
   if(cur)close();
   injectCss();opts=opts||{};
-  var t=TXT[lang()],pref=loadPrefs();
+  var t=TXT[lang()],pref=loadPrefs(),bk=brandKit();
+  if(!pref.shop&&(opts.shop||(bk&&bk.name)))pref.shop=opts.shop||bk.name;
+  if(!opts.logo&&bk&&bk.logo&&bk.logo.src){loadImg(bk.logo.src).then(function(im){if(im&&!opts.logo)opts.logo=im})}
   var st={layout:pref.layout==='grid'?'grid':'big',
-    items:(items||[]).filter(function(m){return m&&m.url}).map(function(m){return {url:m.url,name:dishName(m.name),desc:'',price:''}}),
+    items:(items||[]).filter(function(m){return m&&m.url}).map(function(m){
+      return {url:m.url,name:m.title!=null&&String(m.title).trim()?String(m.title):dishName(m.name),desc:m.desc||'',price:m.price||'',src:m}}),
     blob:null,file:null,busy:false};
   var opener=document.activeElement;
 
@@ -253,7 +263,10 @@ function open(items,opts){
     });
     if(focusSel){var f=list.querySelector(focusSel);if(f&&!f.disabled)f.focus();else{var any=list.querySelector('button:not(:disabled)');(any||go).focus()}}
   }
-  list.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;st.items[+e.target.dataset.i][k]=e.target.value;stale()});
+  list.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;var it=st.items[+e.target.dataset.i];it[k]=e.target.value;stale();
+    /* write back to the menu item (title / price / desc) */
+    if(it.src&&typeof it.src==='object'){it.src[k==='name'?'title':k]=e.target.value;
+      try{document.dispatchEvent(new CustomEvent('ffc-meta',{detail:{item:it.src}}))}catch(_){}}});
   list.addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b||st.busy)return;var i=+b.dataset.i,a=b.dataset.a,j;
     if(a==='up'&&i>0){j=i-1}else if(a==='down'&&i<st.items.length-1){j=i+1}
     if(j!==undefined){var tmp=st.items[i];st.items[i]=st.items[j];st.items[j]=tmp;stale();renderList('button[data-a="'+a+'"][data-i="'+j+'"]');return}
@@ -303,5 +316,5 @@ function close(){
   document.documentElement.classList.remove('ffc-lock');document.body.classList.remove('ffc-lock');
   if(c.opener&&c.opener.focus&&document.contains(c.opener))c.opener.focus()}
 
-window.FFCatalog={open:open,close:close,version:VER,_renderPages:renderPages,_dishName:dishName,_fileName:safeFile};
+window.FFCatalog={open:open,close:close,version:VER,loadJsPDF:loadJsPDF,niceprice:function(p){return niceprice(p,TXT[lang()])},_renderPages:renderPages,_dishName:dishName,_fileName:safeFile};
 })();

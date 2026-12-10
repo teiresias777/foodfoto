@@ -387,8 +387,8 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
   <h2>Οδηγός &amp; μυστικά</h2>
   <p class="gsub">Πώς δουλεύει η εφαρμογή, και τα κόλπα του επαγγελματία για καλύτερες φωτογραφίες με το κινητό.</p>
 
-  <details class="vguide" id="vguide"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Πώς δουλεύει (βίντεο 38″)</summary>
-    <video src="video/guide.mp4" poster="video/poster.jpg" controls playsinline muted preload="none"></video>
+  <details class="vguide" id="vguide"><summary>Πώς δουλεύει</summary>
+    <!-- v2.11: video guide removed until a new one is made -->
     <ol>
       <li><b>Λήψη:</b> διάλεξε τύπο πιάτου, άνοιξε την κάμερα και ακολούθησε τον κύκλο και τις ενδείξεις. Πάτα λήψη όταν είναι πράσινες.</li>
       <li><b>Βελτίωση:</b> πάτα «Αυτόματη διόρθωση» ή ρύθμισε με το χέρι. Αν θες, άλλαξε το φόντο. Για καθαρό κόψιμο, τράβα το πιάτο πάνω σε επιφάνεια με εντελώς διαφορετικό χρώμα από το πιάτο και το φαγητό.</li>
@@ -584,7 +584,7 @@ $('camBtn').addEventListener('click',async()=>{
     else camErr('Η ζωντανή κάμερα δεν άνοιξε'+(n?` (${n})`:'')+'. Τράβηξε με την κάμερα του κινητού: η φωτογραφία ελέγχεται αμέσως μετά.');}
 });
 $('camAlt').addEventListener('click',()=>$('fCam').click());
-$('vguide').addEventListener('toggle',()=>{const v=$('vguide').querySelector('video');if($('vguide').open){track('video');try{v.play()}catch(e){}}else v.pause()});
+$('vguide').addEventListener('toggle',()=>{const v=$('vguide').querySelector('video');if(!v)return;if($('vguide').open){track('video');try{v.play()}catch(e){}}else v.pause()});
 function liveLoop(){
   if(!S.stream)return;
   if(vid.readyState>=2){mx.drawImage(vid,0,0,64,48);const a=stats(mx.getImageData(0,0,64,48).data,false);liveHud(a)}

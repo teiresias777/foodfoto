@@ -1,4 +1,5 @@
-/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.03 · build 20261210.0220 · by Lambros Kazan
+/* Foodfoto Cam · Pro tools: platform presets, brand kit, photo score · v1.04 · build 20261210.0300 · by Lambros Kazan
+   v1.04: the brand kit also keeps the shadow (strength + light direction) and applies it after the background.
    Load at the end of <body>, after the inline app script, v2-skin.css, v2-ui.js and i18n.js:
      <link rel="stylesheet" href="v2-pro.css?v=101"><script src="v2-pro.js?v=101"></script>
    The app's state (S, RAT, LOOKS, L …) lives in a block scope and is not reachable from here, so this
@@ -8,7 +9,7 @@
 'use strict';
 if(window.FFPro)return;
 const $=id=>document.getElementById(id);
-const VER='1.01';
+const VER='1.04';
 
 /* ---------- i18n: Greek source → English (added to i18n.js's dictionary at runtime) ---------- */
 const T={
@@ -29,7 +30,7 @@ const T={
  'Το κατάστημά μου':'My shop',
  'Brand kit: αποθήκευσέ το μία φορά και μπαίνει σε κάθε νέα φωτογραφία.':'Brand kit: save it once and it goes on every new photo.',
  'Όνομα καταστήματος':'Shop name','π.χ. Ταβέρνα Ο Μάνος':'e.g. Manos Taverna',
- 'Φόντο':'Background','Στυλ':'Style','Κάδρο':'Frame','Λογότυπο':'Logo',
+ 'Φόντο':'Background','Σκιά':'Shadow','Χωρίς σκιά':'No shadow','Στυλ':'Style','Κάδρο':'Frame','Λογότυπο':'Logo',
  'Δεν έχει οριστεί':'Not set','Οι τωρινές ρυθμίσεις':'Current settings','Χωρίς αλλαγή':'No change','Το στυλ μου':'My style','Με λογότυπο':'With logo','Χωρίς λογότυπο':'No logo',
  'Αυτόματα σε κάθε νέα φωτογραφία':'Automatically on every new photo',
  'Αποθήκευση τωρινών ρυθμίσεων':'Save current settings','Εφαρμογή τώρα':'Apply now',
@@ -146,7 +147,16 @@ function exactSize(){const fin=$('fin');if(!fin)return;const s=fin.getAttribute(
 const KEY='ffcam_brand';
 const rd=()=>{try{const k=JSON.parse(localStorage.getItem(KEY)||'null');return k&&k.ffcam==='brand'?k:null}catch(e){return null}};
 const wr=k=>{try{if(k)localStorage.setItem(KEY,JSON.stringify(k));else localStorage.removeItem(KEY);return true}catch(e){return false}};
-let kit=rd(),kitCard=null;const draft={use:{bg:true,style:true,preset:true,logo:true},auto:true};
+let kit=rd(),kitCard=null;const draft={use:{bg:true,style:true,preset:true,logo:true,shd:true},auto:true};
+/* shadow (v1.04): strength from #r_shd, direction from the pressed #shdDir chip (fallback: the app's S.shd / S.sdir) */
+const APP=()=>window.FFApp&&window.FFApp.S;
+function curShd(){const r=$('r_shd');let v=r?+r.value:(APP()&&APP().shd!=null?+APP().shd:null);
+  let d=pressedKey('shdDir','d')||(APP()&&APP().sdir)||null;return v==null||isNaN(v)?null:{v,d}}
+const dirName=d=>{const b=d&&document.querySelector(`#shdDir [data-d="${d}"]`);return b?b.textContent.trim():''};
+const shdTxt=s=>!s?null:s.v<=0?tr('Χωρίς σκιά'):s.v+(dirName(s.d)?' · '+dirName(s.d):'');
+async function setShd(s){if(!s||s.v==null)return;
+  if(sval('shd')!==+s.v)setSlider('shd',s.v);
+  if(s.d){const c=document.querySelector(`#shdDir [data-d="${s.d}"]`);if(c&&c.getAttribute('aria-pressed')!=='true')c.click()}}
 function capture(){
   const bgB=document.querySelector('#bgs button[aria-pressed="true"]');let bg=bgB?bgB.dataset.k:'none',bgName=bgB?bgB.textContent.trim():'';
   let hue=null,lit=null;
@@ -160,7 +170,7 @@ function capture(){
   const old=kit||{};
   return{ffcam:'brand',v:1,app:'Foodfoto Cam',saved:new Date().toISOString(),
     name:($('ffpName')&&$('ffpName').value.trim())||old.name||'',auto:kit?old.auto!==false:draft.auto,
-    use:Object.assign({bg:true,style:true,preset:true,logo:true},kit?(old.use||{}):draft.use),
+    use:Object.assign({bg:true,style:true,preset:true,logo:true,shd:true},kit?(old.use||{}):draft.use),shd:curShd(),
     bg,bgName,hue,lit,style,look:lkB?lkB.dataset.l:null,lookName:lkB?lkB.textContent.trim():'',preset:active||null,ratio:curRatio(),logo}}
 function kitUi(){if(!kitCard)return;const k=kit;
   $('ffpName').value=k?k.name||'':$('ffpName').value;
@@ -170,11 +180,11 @@ function kitUi(){if(!kitCard)return;const k=kit;
   const now={bg:bgB?(bgB.dataset.k==='none'?tr('Χωρίς αλλαγή'):bgB.textContent.trim()):tr('Χωρίς αλλαγή'),
     style:lkB?tr('Το στυλ μου')+' · '+lkB.textContent.trim():tr('Οι τωρινές ρυθμίσεις'),
     preset:apr?tr(apr.n)+' · '+apr.w+'×'+apr.h:(curRatio()||'—'),
-    logo:hasLogo()?tr('Με λογότυπο'):tr('Χωρίς λογότυπο')};
+    logo:hasLogo()?tr('Με λογότυπο'):tr('Χωρίς λογότυπο'),shd:shdTxt(curShd())};
   const vals=!k?now:{bg:k?(k.bg==='none'?tr('Χωρίς αλλαγή'):k.bgName||k.bg):null,
     style:k?(k.style?(k.lookName?tr('Το στυλ μου')+' · '+k.lookName:tr('Το στυλ μου')):k.lookName||null):null,
     preset:k?(pr?tr(pr.n)+' · '+pr.w+'×'+pr.h:k.ratio||null):null,
-    logo:k?(k.logo&&k.logo.src?tr('Με λογότυπο'):tr('Χωρίς λογότυπο')):null};
+    logo:k?(k.logo&&k.logo.src?tr('Με λογότυπο'):tr('Χωρίς λογότυπο')):null,shd:k?shdTxt(k.shd):null};
   kitCard.querySelectorAll('.ffp-row').forEach(r=>{const f=r.dataset.f,cb=r.querySelector('input'),v=r.querySelector('.ffp-v');
     v.textContent=vals[f]||tr('Δεν έχει οριστεί');cb.checked=k?!!(k.use&&k.use[f]!==false):draft.use[f]!==false;cb.disabled=false;r.classList.toggle('draft',!k)});
   const lg=kitCard.querySelector('.ffp-lg');if(lg){lg.innerHTML='';if(k&&k.logo&&k.logo.src){const im=new Image();im.alt='';im.src=k.logo.src;lg.appendChild(im)}}
@@ -189,7 +199,7 @@ function mountKit(){if($('ffpKit'))return;const anchor=$('logoOpts')||$('ratios'
   kitCard.innerHTML=`<div class="ffp-kh"><svg class="ffp-ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>
     <div><b>Το κατάστημά μου</b><span class="ffp-kname" hidden></span><small>Brand kit: αποθήκευσέ το μία φορά και μπαίνει σε κάθε νέα φωτογραφία.</small></div><span class="ffp-lg"></span></div>
    <label for="ffpName" class="ffp-lbl">Όνομα καταστήματος</label><input type="text" id="ffpName" placeholder="π.χ. Ταβέρνα Ο Μάνος" maxlength="60" autocomplete="organization">
-   <div class="ffp-rows">${row('bg','Φόντο')}${row('style','Στυλ')}${row('preset','Κάδρο')}${row('logo','Λογότυπο')}</div>
+   <div class="ffp-rows">${row('bg','Φόντο')}${row('shd','Σκιά')}${row('style','Στυλ')}${row('preset','Κάδρο')}${row('logo','Λογότυπο')}</div>
    <label class="pngopt ffp-auto"><input type="checkbox" id="ffpAuto"><span>Αυτόματα σε κάθε νέα φωτογραφία</span></label>
    <div class="row"><button type="button" class="btnR" id="ffpSave">Αποθήκευση τωρινών ρυθμίσεων</button><button type="button" id="ffpApply">Εφαρμογή τώρα</button></div>
    <div class="row ffp-io"><button type="button" class="mini" id="ffpExp">Εξαγωγή</button><label class="mini ffp-imp">Εισαγωγή<input type="file" accept="application/json,.json" id="ffpImp"></label><button type="button" class="mini" id="ffpDel">Διαγραφή</button></div>
@@ -227,10 +237,11 @@ async function setLogo(lg){if(!lg||!lg.src)return false;let added=false;
   return added}
 let applying=false,undoState=null;
 async function applyKit(manual){if(!kit||applying||!hasPhoto())return;const u=kit.use||{};applying=true;
-  undoState={ratio:curRatio(),preset:active,want,logoHad:hasLogo(),adj:['exp','con','hi','sh','temp','vib','ftx','fvib'].map(k=>[k,sval(k)])};
+  undoState={ratio:curRatio(),preset:active,want,logoHad:hasLogo(),shd:curShd(),adj:['exp','con','hi','sh','temp','vib','ftx','fvib'].map(k=>[k,sval(k)])};
   try{
     const st=u.style!==false?kit.style:null;
     if(u.bg!==false&&kit.bg&&kit.bg!=='none'){await setBg(kit.bg);await waitFor(mBox,8000)}
+    if(u.shd!==false&&kit.shd)await setShd(kit.shd);
     if(st){if(st.view){const v=document.querySelector(`#views [data-v="${st.view}"]`);if(v&&v.getAttribute('aria-pressed')!=='true')v.click()}
       const A=st.adj||{};['exp','con','hi','sh','temp','vib','fvib','ftx'].forEach(k=>{const v=Math.round((A[k]||0)*100);if(sval(k)!==v)setSlider(k,v)});
       if(st.edge!=null&&sval('edge')!==st.edge)setSlider('edge',st.edge);
@@ -245,6 +256,7 @@ async function applyKit(manual){if(!kit||applying||!hasPhoto())return;const u=ki
 function undoKit(){const s=undoState;if(!s)return;undoState=null;
   const rb=$('resetB');if(rb)rb.click();
   s.adj.forEach(([k,v])=>{if(sval(k)!==v)setSlider(k,v)});
+  if(s.shd)setShd(s.shd);
   active=s.preset;want=s.want;presetUi();clickRatio(s.ratio);const zr=$('zoomReset');if(zr)zr.click();
   if(s.logoAdded&&!s.logoHad&&$('logoX'))$('logoX').click();
   toast(false,'Το brand kit αναιρέθηκε')}
