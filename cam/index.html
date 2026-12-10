@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.17 · build 20261210.1150</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.18 · build 20261210.1215</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -455,7 +455,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.17 · build 20261210.1150 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.18 · build 20261210.1215 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -1217,7 +1217,8 @@ async function classify(src,sw,sh){const {ort,s}=await loadFD(),Z=224,c=mk(Z,Z),
   for(let i=0;i<Z*Z;i++)for(let k=0;k<3;k++)f[k*Z*Z+i]=(p[i*4+k]/255-mu[k])/sd[k];
   const o=await s.run({pixel_values:new ort.Tensor('float32',f,[1,3,Z,Z])}),l=o.logits.data;let mx=-1e9;for(const v of l)mx=Math.max(mx,v);
   const e=Array.from(l,v=>Math.exp(v-mx)),z=e.reduce((a,b)=>a+b,0),g=[0,0,0,0,0];let bi=0;e.forEach((v,i)=>{g[FDL[i].g]+=v/z;if(v>e[bi])bi=i});
-  const gi=g.indexOf(Math.max(...g));return {n:FDL[bi].n,p:e[bi]/z,g:gi,gp:g[gi]}}
+  /* the five Food-101 groups are dish keys, not positions (coffee was added in v2.17) */
+  const gi=g.indexOf(Math.max(...g)),di=Math.max(0,DISH.findIndex(d=>d.k===['pasta','pizza','burger','drink','plate'][gi]));return {n:FDL[bi].n,p:e[bi]/z,g:di,gp:g[gi]}}
 function dishPill(t,lvl){const el=$('pDish');el.hidden=false;if(lvl==null){el.innerHTML=t;return}setPill(el,lvl,t)}
 async function dishLoop(){
   if(!S.stream||!fdOn)return;
@@ -1252,7 +1253,7 @@ fin.addEventListener('pointermove',e=>{if(!pz)return;const r=fin.getBoundingClie
 ['pointerup','pointercancel'].forEach(ev=>fin.addEventListener(ev,()=>{pz=null}));
 fin.addEventListener('dragstart',e=>e.preventDefault());
 /* v2.11: hooks for the v2 modules (post-render effects on outC, export overlays, state access) */
-window.FFApp={S,post:[],exportPost:[],get L(){return L},render:()=>render(),exportImg:()=>exportImg(),renderMenu:()=>renderMenu(),addToMenu:()=>addToMenu(),outC,fc,fgC,$};
+window.FFApp={S,DISH,post:[],exportPost:[],get L(){return L},render:()=>render(),exportImg:()=>exportImg(),renderMenu:()=>renderMenu(),addToMenu:()=>addToMenu(),outC,fc,fgC,$};
 }
 </script>
 <link rel="stylesheet" href="v2-skin.css?v=210">
@@ -1262,6 +1263,7 @@ window.FFApp={S,post:[],exportPost:[],get L(){return L},render:()=>render(),expo
 <script src="catalog.js?v=102"></script>
 <link rel="stylesheet" href="v2-cam.css?v=101"><script src="v2-cam.js?v=102"></script>
 <link rel="stylesheet" href="v2-shoot.css?v=101"><script src="v2-shoot.js?v=101"></script>
+<script src="v2-shape.js?v=101"></script>
 <link rel="stylesheet" href="v2-sheet.css?v=101"><script src="v2-sheet.js?v=101"></script>
 <link rel="stylesheet" href="v2-pro.css?v=104"><script src="v2-pro.js?v=104"></script>
 <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>

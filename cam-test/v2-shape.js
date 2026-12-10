@@ -1,11 +1,11 @@
 /* Foodfoto Cam · reads the live picture and suggests the guide outline · v1.01 · build 20261210.1210 · by Lambros Kazan
-   A small ImageNet classifier (MobileNetV4-small, int8, about 4 MB, ONNX, loaded once from Hugging Face)
+   A small ImageNet classifier (MobileNetV4-small, fp16, about 7.6 MB, ONNX, loaded once from Hugging Face)
    looks at the camera about once a second and recognises cups, glasses, bottles, plates, pizza, burgers.
    If the user has not picked the dish type by hand, the matching type and its outline are chosen
    automatically; if they have, a pill suggests it and one tap switches. Runs only while the camera is live. */
 (()=>{
 const $=id=>document.getElementById(id),A=window.FFApp;if(!A||!$('vid'))return;const S=A.S;
-const MODEL='https://huggingface.co/onnx-community/mobilenetv4_conv_small.e2400_r224_in1k/resolve/main/onnx/model_quantized.onnx';
+const MODEL='https://huggingface.co/onnx-community/mobilenetv4_conv_small.e2400_r224_in1k/resolve/main/onnx/model_fp16.onnx';
 /* ImageNet-1k class index → dish key */
 const MAP={coffee:[967,968,504],drink:[441,572,966,969,901],bottle:[440,907,898,737],pizza:[963],burger:[933,934],pasta:[959],plate:[923,925,926,935,924,927,928,929,930,931,932,936,937,938,939,940,941,942,943,944,945,946,947,948,949,950,951,952,953,954,955,956,957,958,960,961,962,964,965]};
 const NAME={coffee:'φλιτζάνι',drink:'ποτήρι',bottle:'μπουκάλι',pizza:'πίτσα',burger:'μπέργκερ',pasta:'μπολ / ζυμαρικά',plate:'πιάτο'};
