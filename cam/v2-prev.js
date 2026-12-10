@@ -1,4 +1,4 @@
-/* Foodfoto Cam · live export preview · v1.03 · build 20261210.0226 · by Lambros Kazan
+/* Foodfoto Cam · live export preview · v1.04 · build 20261210.0245 · by Lambros Kazan
    While Export is open, the big preview at the top shows the finished export (#fin), updated live
    as settings change. New frames are decoded off-screen and swapped in, so nothing blinks. */
 (()=>{
@@ -7,7 +7,7 @@ const fin=$('fin'),exp=$('aExp'),out=document.querySelector('.stage .out');
 if(!fin||!exp||!out)return;
 const st=document.createElement('style');st.textContent=`
 #ffLive{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0a10;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .18s ease;z-index:1}
-html.ffexp #ffLive.ready{opacity:1;pointer-events:auto}
+html.ffexp #ffLive.ready{opacity:1;pointer-events:auto;touch-action:none}
 html.ffexp #ffLive.pan{touch-action:none;cursor:grab}
 html.ffexp #ffLive.pan.drag{cursor:grabbing}
 #ffLiveTag{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);font:600 11px Commissioner,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:rgba(10,9,8,.6);color:#c9a86a;border:1px solid rgba(201,168,106,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .18s}
@@ -36,13 +36,27 @@ exp.addEventListener('toggle',sync);
 new MutationObserver(sync).observe($('s3'),{attributes:true,attributeFilter:['hidden']});
 setInterval(sync,500);
 sync();
-/* drag the big preview to move / centre the frame (works whenever the frame crops the photo) */
-let dr=null;
+/* one finger: drag to move / centre the frame · two fingers: pinch to zoom (1×–3×) · mouse wheel on desktop */
+const zr=$('r_zoom');
+const getZ=()=>zr?+zr.value:100;
+function setZ(v){if(!zr)return;v=Math.round(Math.min(+zr.max||300,Math.max(+zr.min||100,v)));if(v===getZ())return;zr.value=v;zr.dispatchEvent(new Event('input',{bubbles:true}))}
+const pts=new Map();let dr=null,pinch=null;
 function box(){const r=live.getBoundingClientRect(),iw=live.naturalWidth||1,ih=live.naturalHeight||1,k=Math.min(r.width/iw,r.height/ih);return{w:iw*k,h:ih*k}}
-live.addEventListener('pointerdown',e=>{if(!window.ffPan||!ffPan.can())return;dr={x:e.clientX,y:e.clientY,p:ffPan.get(),b:box()};live.classList.add('drag');try{live.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-live.addEventListener('pointermove',e=>{if(!dr)return;ffPan.set(dr.p,(e.clientX-dr.x)/dr.b.w,(e.clientY-dr.y)/dr.b.h)});
-['pointerup','pointercancel'].forEach(ev=>live.addEventListener(ev,()=>{dr=null;live.classList.remove('drag')}));
+const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+function startDrag(e){if(!window.ffPan||!ffPan.can()){dr=null;return}dr={x:e.clientX,y:e.clientY,p:ffPan.get(),b:box(),id:e.pointerId}}
+live.addEventListener('pointerdown',e=>{if(!live.classList.contains('ready'))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{live.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();live.classList.add('drag');
+  if(pts.size===2){dr=null;pinch={d:dist(),z:getZ()}}else if(pts.size===1)startDrag(e)});
+live.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size>=2){setZ(pinch.z*dist()/pinch.d);return}
+  if(dr&&e.pointerId===dr.id)ffPan.set(dr.p,(e.clientX-dr.x)/dr.b.w,(e.clientY-dr.y)/dr.b.h)});
+function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(pts.size===1){const [id,pt]=[...pts.entries()][0];startDrag({clientX:pt.x,clientY:pt.y,pointerId:id})}
+  if(!pts.size){dr=null;live.classList.remove('drag')}}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>live.addEventListener(ev,up));
+live.addEventListener('wheel',e=>{if(!live.classList.contains('ready'))return;e.preventDefault();setZ(getZ()*Math.exp(-e.deltaY*.0015))},{passive:false});
+live.addEventListener('dblclick',()=>setZ(getZ()>101?100:200));
 live.addEventListener('dragstart',e=>e.preventDefault());
 setInterval(()=>{const c=!!(window.ffPan&&ffPan.can());live.classList.toggle('pan',c);
-  const t=c?'Σύρε για κεντράρισμα':'Προεπισκόπηση εξαγωγής';if(tag.dataset.t!==t){tag.dataset.t=t;tag.textContent=t}},400);
+  const t=c?'Σύρε για κεντράρισμα · τσίμπημα για ζουμ':'Τσίμπημα με δύο δάχτυλα για ζουμ';if(tag.dataset.t!==t){tag.dataset.t=t;tag.textContent=t}},400);
 })();
