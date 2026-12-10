@@ -1,4 +1,4 @@
-/* Foodfoto Cam · live export preview · v1.01 · build 20261210.0215 · by Lambros Kazan
+/* Foodfoto Cam · live export preview · v1.02 · build 20261210.0212 · by Lambros Kazan
    While Export is open, the big preview at the top shows the finished export (#fin), updated live
    as settings change. New frames are decoded off-screen and swapped in, so nothing blinks. */
 (()=>{
@@ -22,14 +22,16 @@ const tag=document.createElement('span');tag.id='ffLiveTag';tag.textContent='Π�
 if(getComputedStyle(out).position==='static')out.style.position='relative';
 out.append(live,tag);
 let want='',busy=false;
+function show(src){live.src=src;live.classList.add('ready')}
 function pull(){const s=fin.getAttribute('src')||'';if(!s||s===want)return;want=s;if(busy)return;busy=true;
-  const im=new Image();im.src=s;
-  (im.decode?im.decode():new Promise(r=>{im.onload=r;im.onerror=r})).catch(()=>{}).then(()=>{
-    live.src=im.src;live.classList.add('ready');busy=false;
-    if((fin.getAttribute('src')||'')!==live.src){want='';pull()}})}
+  const im=new Image();let done=false;
+  const fin2=()=>{if(done)return;done=true;show(im.src);busy=false;if((fin.getAttribute('src')||'')!==want||want!==im.src){const w=want;want='';if(w)pull()}};
+  im.onload=fin2;im.onerror=()=>{done=true;busy=false};im.src=s;
+  setTimeout(()=>{if(!done){show(s);done=true;busy=false}},900)}
 new MutationObserver(pull).observe(fin,{attributes:true,attributeFilter:['src']});
-function sync(){const on=exp.open&&!$('s3').hidden;document.documentElement.classList.toggle('ffexp',on);if(on)pull()}
+function sync(){const on=!!exp.open&&!$('s3').hidden;document.documentElement.classList.toggle('ffexp',on);if(on)pull()}
 exp.addEventListener('toggle',sync);
 new MutationObserver(sync).observe($('s3'),{attributes:true,attributeFilter:['hidden']});
+setInterval(sync,500);
 sync();
 })();
