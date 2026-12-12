@@ -56,6 +56,14 @@
   /* ideas section */
   figure.idea { position: relative; }
   figure.product img { object-fit: contain; background: #fff; }
+  /* styles compare */
+  .style-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 22px; }
+  .style-tabs button { background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,.18); padding:8px 14px; font:inherit; font-size:.85rem; letter-spacing:.04em; cursor:pointer; border-radius:2px; }
+  .style-tabs button[aria-selected="true"] { color:#fff; border-color:var(--gold, #c8a45c); }
+  .style-grid { display:none; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .style-grid.on { display:grid; }
+  .style-grid figure img { height:260px; }
+  @media (max-width: 900px) { .style-grid { grid-template-columns:1fr 1fr; } .style-grid figure img { height:180px; } }
   .idea-note { font-size: .72rem; color: var(--muted); opacity: .7; margin-top: 40px; }
   h3.idea-group { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; margin: 48px 0 20px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
@@ -100,7 +108,7 @@
   <nav>
     <a href="#ypiresies">Υπηρεσίες</a>
     <a href="#deigmata">Δείγματα</a>
-    <a href="#idees">Ιδέες</a>
+    <a href="#idees">Στυλ</a>
     <a href="#diadikasia">Διαδικασία</a>
     <a href="#epikoinonia">Επικοινωνία</a>
     <a href="en/" lang="en" hreflang="en">EN</a>
@@ -282,11 +290,56 @@
     
   </section>
 
-  <!-- Ideas section 1.03 · build 20261212.1700 · by Lambros Kazan -->
+  <!-- Styles section 2.01 · build 20261212.1730 · by Lambros Kazan -->
   <section id="idees">
-    <p class="kicker">Ιδέες</p>
-    <h2>Ιδέες για το μενού σου</h2>
-    <p class="lede">Ενδεικτικές εικόνες έμπνευσης, για να διαλέξεις ύφος. Η φωτογράφιση γίνεται με τα δικά σας πιάτα, στον χώρο σας.</p>
+    <p class="kicker">Στυλ</p>
+    <h2>Διαφορετικά στυλ για το μενού σου</h2>
+    <p class="lede">Το ίδιο πιάτο, τέσσερα διαφορετικά ύφη. Διάλεξε ένα πιάτο και δες πώς αλλάζει. Η φωτογράφιση γίνεται με τα δικά σας πιάτα, στον χώρο σας.</p>
+    <div class="style-tabs" role="tablist">
+      <button role="tab" data-t="st-s1" aria-selected="true">Burger</button>
+      <button role="tab" data-t="st-s2" aria-selected="false">Χωριάτικη</button>
+      <button role="tab" data-t="st-s3" aria-selected="false">Cappuccino & κρουασάν</button>
+      <button role="tab" data-t="st-s4" aria-selected="false">Σοκολατένια τούρτα</button>
+      <button role="tab" data-t="st-s5" aria-selected="false">Τσιπούρα</button>
+      <button role="tab" data-t="st-s6" aria-selected="false">Ζυμαρικά</button>
+    </div>
+    <div class="style-grid on" id="st-s1">
+      <figure><img src="img/styles/style-s1a.jpg" alt="Burger, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s1b.jpg" alt="Burger, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s1c.jpg" alt="Burger, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s1d.jpg" alt="Burger, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s2">
+      <figure><img src="img/styles/style-s2a.jpg" alt="Χωριάτικη, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s2b.jpg" alt="Χωριάτικη, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s2c.jpg" alt="Χωριάτικη, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s2d.jpg" alt="Χωριάτικη, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s3">
+      <figure><img src="img/styles/style-s3a.jpg" alt="Cappuccino & κρουασάν, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s3b.jpg" alt="Cappuccino & κρουασάν, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s3c.jpg" alt="Cappuccino & κρουασάν, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s3d.jpg" alt="Cappuccino & κρουασάν, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s4">
+      <figure><img src="img/styles/style-s4a.jpg" alt="Σοκολατένια τούρτα, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s4b.jpg" alt="Σοκολατένια τούρτα, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s4c.jpg" alt="Σοκολατένια τούρτα, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s4d.jpg" alt="Σοκολατένια τούρτα, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s5">
+      <figure><img src="img/styles/style-s5a.jpg" alt="Τσιπούρα, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s5b.jpg" alt="Τσιπούρα, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s5c.jpg" alt="Τσιπούρα, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s5d.jpg" alt="Τσιπούρα, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s6">
+      <figure><img src="img/styles/style-s6a.jpg" alt="Ζυμαρικά, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="img/styles/style-s6b.jpg" alt="Ζυμαρικά, Φωτεινό" loading="lazy" width="1000" height="667"><figcaption>Φωτεινό</figcaption></figure>
+      <figure><img src="img/styles/style-s6c.jpg" alt="Ζυμαρικά, Από ψηλά" loading="lazy" width="1000" height="667"><figcaption>Από ψηλά</figcaption></figure>
+      <figure><img src="img/styles/style-s6d.jpg" alt="Ζυμαρικά, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <h3 class="idea-group" style="margin-top:72px">Περισσότερες ιδέες</h3>
     <h3 class="idea-group">Πιάτα</h3>
     <div class="gallery">
       <figure class="idea"><img src="img/ideas/idea-moussaka.jpg" alt="Μουσακάς" loading="lazy" width="1000" height="667"><figcaption>Μουσακάς</figcaption></figure>
@@ -424,5 +477,6 @@
   <span>v1.54 · build 20261208.1422</span>
 </footer>
 
+<script>/* styles tabs */document.querySelectorAll('.style-tabs button').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-t');document.querySelectorAll('.style-tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});document.querySelectorAll('.style-grid').forEach(function(g){g.classList.toggle('on',g.id===t);});});});</script>
 </body>
 </html>

@@ -56,6 +56,14 @@
   /* ideas section */
   figure.idea { position: relative; }
   figure.product img { object-fit: contain; background: #fff; }
+  /* styles compare */
+  .style-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 22px; }
+  .style-tabs button { background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,.18); padding:8px 14px; font:inherit; font-size:.85rem; letter-spacing:.04em; cursor:pointer; border-radius:2px; }
+  .style-tabs button[aria-selected="true"] { color:#fff; border-color:var(--gold, #c8a45c); }
+  .style-grid { display:none; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .style-grid.on { display:grid; }
+  .style-grid figure img { height:260px; }
+  @media (max-width: 900px) { .style-grid { grid-template-columns:1fr 1fr; } .style-grid figure img { height:180px; } }
   .idea-note { font-size: .72rem; color: var(--muted); opacity: .7; margin-top: 40px; }
   h3.idea-group { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; margin: 48px 0 20px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
@@ -100,7 +108,7 @@
   <nav>
     <a href="#ypiresies">Services</a>
     <a href="#deigmata">Work</a>
-    <a href="#idees">Ideas</a>
+    <a href="#idees">Styles</a>
     <a href="#diadikasia">Process</a>
     <a href="#epikoinonia">Contact</a>
     <a href="../" lang="el" hreflang="el">ΕΛ</a>
@@ -282,11 +290,56 @@
     
   </section>
 
-  <!-- Ideas section 1.03 · build 20261212.1700 · by Lambros Kazan -->
+  <!-- Styles section 2.01 · build 20261212.1730 · by Lambros Kazan -->
   <section id="idees">
-    <p class="kicker">Ideas</p>
-    <h2>Ideas for your menu</h2>
-    <p class="lede">Indicative inspiration images to help you choose a style. The actual shoot is done with your own dishes, in your own space.</p>
+    <p class="kicker">Styles</p>
+    <h2>Different styles for your menu</h2>
+    <p class="lede">The same dish, four different looks. Pick a dish and see how it changes. The real shoot is done with your own dishes, in your own space.</p>
+    <div class="style-tabs" role="tablist">
+      <button role="tab" data-t="st-s1" aria-selected="true">Burger</button>
+      <button role="tab" data-t="st-s2" aria-selected="false">Greek salad</button>
+      <button role="tab" data-t="st-s3" aria-selected="false">Cappuccino & croissant</button>
+      <button role="tab" data-t="st-s4" aria-selected="false">Chocolate cake</button>
+      <button role="tab" data-t="st-s5" aria-selected="false">Sea bream</button>
+      <button role="tab" data-t="st-s6" aria-selected="false">Pasta</button>
+    </div>
+    <div class="style-grid on" id="st-s1">
+      <figure><img src="../img/styles/style-s1a.jpg" alt="Burger, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s1b.jpg" alt="Burger, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s1c.jpg" alt="Burger, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s1d.jpg" alt="Burger, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s2">
+      <figure><img src="../img/styles/style-s2a.jpg" alt="Greek salad, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s2b.jpg" alt="Greek salad, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s2c.jpg" alt="Greek salad, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s2d.jpg" alt="Greek salad, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s3">
+      <figure><img src="../img/styles/style-s3a.jpg" alt="Cappuccino & croissant, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s3b.jpg" alt="Cappuccino & croissant, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s3c.jpg" alt="Cappuccino & croissant, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s3d.jpg" alt="Cappuccino & croissant, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s4">
+      <figure><img src="../img/styles/style-s4a.jpg" alt="Chocolate cake, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s4b.jpg" alt="Chocolate cake, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s4c.jpg" alt="Chocolate cake, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s4d.jpg" alt="Chocolate cake, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s5">
+      <figure><img src="../img/styles/style-s5a.jpg" alt="Sea bream, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s5b.jpg" alt="Sea bream, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s5c.jpg" alt="Sea bream, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s5d.jpg" alt="Sea bream, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <div class="style-grid" id="st-s6">
+      <figure><img src="../img/styles/style-s6a.jpg" alt="Pasta, Low key" loading="lazy" width="1000" height="667"><figcaption>Low key</figcaption></figure>
+      <figure><img src="../img/styles/style-s6b.jpg" alt="Pasta, Bright & airy" loading="lazy" width="1000" height="667"><figcaption>Bright & airy</figcaption></figure>
+      <figure><img src="../img/styles/style-s6c.jpg" alt="Pasta, Flat lay" loading="lazy" width="1000" height="667"><figcaption>Flat lay</figcaption></figure>
+      <figure><img src="../img/styles/style-s6d.jpg" alt="Pasta, Lifestyle" loading="lazy" width="1000" height="667"><figcaption>Lifestyle</figcaption></figure>
+    </div>
+    <h3 class="idea-group" style="margin-top:72px">More ideas</h3>
     <h3 class="idea-group">Dishes</h3>
     <div class="gallery">
       <figure class="idea"><img src="../img/ideas/idea-moussaka.jpg" alt="Moussaka" loading="lazy" width="1000" height="667"><figcaption>Moussaka</figcaption></figure>
@@ -424,5 +477,6 @@
   <span>v1.54 · build 20261208.1422</span>
 </footer>
 
+<script>/* styles tabs */document.querySelectorAll('.style-tabs button').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-t');document.querySelectorAll('.style-tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});document.querySelectorAll('.style-grid').forEach(function(g){g.classList.toggle('on',g.id===t);});});});</script>
 </body>
 </html>
