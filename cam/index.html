@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.23 · build 20261212.1930</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.24 · build 20261212.1945</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -212,6 +212,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
       <button role="tab" data-p="pBg" aria-selected="false">Φόντο</button>
     </div>
   </div>
+  <details class="acc" name="acc" id="aSet"><summary>Έτοιμα setups</summary>
+  <div class="panel" id="pSet">
+    <p class="tabhint">Έξι έτοιμα σκηνικά με ένα πάτημα: φόντο, φως και σκιά. Το φαγητό μένει όπως είναι.</p>
+    <div class="row" style="margin-top:4px"><button class="btnR" id="setGo">Δείξε τις 6 εκδοχές</button></div>
+    <p class="bgst" id="setSt" aria-live="polite"></p>
+    <div id="setGrid" class="setgrid"></div>
+  </div>
+  </details>
   <details class="acc" name="acc" id="aFix" open><summary>Φως &amp; χρώμα</summary>
   <div class="panel" id="pFix">
     <p class="tabhint">Διορθώνει φως και χρώμα. Πάτα «Αυτόματη διόρθωση» ή ρύθμισε με το χέρι.</p>
@@ -455,7 +463,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.23 · build 20261212.1930 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.24 · build 20261212.1945 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -1379,12 +1387,37 @@ fin.addEventListener('pointermove',e=>{if(!pz)return;const r=fin.getBoundingClie
 fin.addEventListener('dragstart',e=>e.preventDefault());
 /* v2.11: hooks for the v2 modules (post-render effects on outC, export overlays, state access) */
 window.FFApp={S,DISH,post:[],exportPost:[],get L(){return L},render:()=>render(),exportImg:()=>exportImg(),renderMenu:()=>renderMenu(),addToMenu:()=>addToMenu(),outC,fc,fgC,$};
+/* v2.24: ready setups — background + light + shadow in one tap; 6 variants of the same photo side by side (food untouched) */
+const SETUPS=[['taverna','Ταβέρνα low key','ff_dark_oak','moody',70,'l'],['brunch','Φωτεινό brunch','ff_white_carrara','bright',35,'l'],
+ ['summer','Ελληνικό καλοκαίρι','ff_greek_white_table','natural',55,'t'],['fine','Fine dining','ff_black_marble','moody',50,'r'],
+ ['rustic','Ρουστίκ ξύλο','ff_olive_wood','warm',60,'l'],['studio','Low key στούντιο','ff_lowkey_studio','moody',40,'l']];
+function setApplyState(z){const L=LOOKS.find(x=>x[0]===z[3]);S.adj=Object.assign({exp:0,con:0,temp:0,vib:0,hi:0,sh:0,ftx:0,fvib:0},L?L[2]:{});S.look=z[3];S.bg=z[2];S.shd=z[4];S.sdir=z[5]}
+function setUiSync(){syncSl();looksUi();shdUi();if($('r_shd')){$('r_shd').value=S.shd;$('o_shd').textContent=S.shd}
+  document.querySelectorAll('#bgs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.bg));$('edgeRow').hidden=S.bg==='none';document.querySelector('.out').classList.toggle('pick',S.bg!=='none')}
+let setBusy=false;
+async function makeSetups(){if(setBusy)return;if(!S.orig){$('setSt').textContent='Τράβηξε ή άνοιξε πρώτα μια φωτογραφία.';return}
+  setBusy=true;$('setGo').disabled=true;$('setSt').textContent='Ετοιμάζω τις εκδοχές…';
+  const keep={adj:Object.assign({},S.adj),look:S.look,bg:S.bg,shd:S.shd,sdir:S.sdir};
+  try{await Promise.all(SETUPS.map(z=>loadTex(z[2])));
+    if(!S.conf){S.bg=SETUPS[0][2];await segment()}
+    if(!S.conf){$('setSt').textContent='Δεν ξεχώρισα το πιάτο. Δοκίμασε από την καρτέλα «Φόντο».';return}
+    const out=[];for(const z of SETUPS){setApplyState(z);doRender();await new Promise(r=>setTimeout(r,0));
+      const t=mk(480,Math.round(480*fc.height/fc.width));t.getContext('2d').drawImage(fc,0,0,t.width,t.height);out.push([z,t.toDataURL('image/jpeg',.82)])}
+    $('setGrid').innerHTML=out.map(([z,u])=>`<button class="setcard" data-s="${z[0]}"><img src="${u}" alt=""><span>${z[1]}</span></button>`).join('');
+    $('setSt').textContent='Πάτα μια εκδοχή για να την κρατήσεις.';track('setups')}
+  catch(e){console.warn(e);$('setSt').textContent='Κάτι δεν πήγε καλά. Δοκίμασε ξανά.'}
+  finally{Object.assign(S,{adj:keep.adj,look:keep.look,bg:keep.bg,shd:keep.shd,sdir:keep.sdir});setUiSync();render();setBusy=false;$('setGo').disabled=false}}
+$('setGo').addEventListener('click',makeSetups);
+$('setGrid').addEventListener('click',e=>{const b=e.target.closest('.setcard');if(!b)return;const z=SETUPS.find(x=>x[0]===b.dataset.s);
+  setApplyState(z);setUiSync();document.querySelectorAll('.setcard').forEach(x=>x.setAttribute('aria-pressed',x===b));track('setup-'+z[0]);render()});
+{const st=document.createElement('style');st.textContent='.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.setcard{padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;display:block}.setcard img{width:100%;display:block}.setcard span{display:block;padding:6px 9px;font-size:13px}.setcard[aria-pressed=true]{outline:2px solid #c9a86a}';document.head.appendChild(st)}
+
 }
 </script>
 <link rel="stylesheet" href="v2-skin.css?v=210">
 <script>window.FF_LANG_DEFAULT='en'</script>
 <script src="v2-ui.js?v=213"></script>
-<script src="i18n.js?v=122"></script>
+<script src="i18n.js?v=123"></script>
 <script src="catalog.js?v=102"></script>
 <link rel="stylesheet" href="v2-cam.css?v=101"><script src="v2-cam.js?v=102"></script>
 <link rel="stylesheet" href="v2-shoot.css?v=101"><script src="v2-shoot.js?v=101"></script>
