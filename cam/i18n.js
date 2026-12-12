@@ -317,7 +317,7 @@ var DICT={
  'Η αναγνώριση δεν φόρτωσε. Χρειάζεται internet την πρώτη φορά.':'Recognition didn’t load. It needs internet the first time.',
 
  /* new strings (being added to index.html in parallel) */
- 'Σκιά':'Shadow','Φως από αριστερά':'Light from left','Από πάνω':'From above','Από δεξιά':'From right',
+ 'Σκιά':'Shadow','Διάφραγμα':'Aperture','Διάφραγμα: πόσο θολώνει το μακρινό τραπέζι στις λήψεις υπό γωνία.':'Aperture: how much the far table softens in angled shots.','Φως από αριστερά':'Light from left','Από πάνω':'From above','Από δεξιά':'From right',
  'Διάφανο φόντο (PNG)':'Transparent background (PNG)','Πριν / Μετά για social':'Before / After for social',
  'ΠΡΙΝ':'BEFORE','ΜΕΤΑ':'AFTER','Θέλω επαγγελματική φωτογράφιση':'I want a professional photo shoot',
  'Αποθήκευση Πριν / Μετά':'Save Before / After','Πριν / Μετά':'Before / After',

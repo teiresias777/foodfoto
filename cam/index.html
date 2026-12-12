@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.27 · build 20261212.2015</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.28 · build 20261212.2040</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -245,6 +245,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
     <p class="bgst" id="bgst" aria-live="polite"></p>
     <div class="chips" id="views"></div>
     <p class="honest" id="viewHint" style="margin:4px 0 0"></p>
+    <div class="chips" id="aps" role="group" aria-label="Διάφραγμα" style="margin-top:8px"></div>
+    <p class="honest" style="margin:4px 0 0">Διάφραγμα: πόσο θολώνει το μακρινό τραπέζι στις λήψεις υπό γωνία.</p>
     <p class="honest" style="margin-top:2px">Υφές φόντου: <a href="https://polyhaven.com" style="color:inherit">Poly Haven</a> (CC0, ελεύθερες για κάθε χρήση).</p>
   </div>
   <details class="cutx" id="pCut"><summary>Ρύθμιση άκρης πιάτου</summary>
@@ -463,7 +465,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.27 · build 20261212.2015 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.28 · build 20261212.2040 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -1038,7 +1040,7 @@ function sceneStats(W,H){const w=96,h=Math.max(8,Math.round(96*H/W));smC.width=s
   return {L:Lo,mean,std,sat:ok?sS/n:.3,gv:[vx,vy],vig,cast:ok||nw>2?cn:[1,1,1],soft,noise:photoNoise(),ok}}
 /* v2.22: the table layer (texture → light shape → lens blur → grain) depends only on geometry and the photo's light: cached */
 let bgL={key:null};const bgCv=mk(1,1),bgT=mk(1,1);
-function bgLayer(W,H,st,C){const tc=texture(S.bg,W,H),q=v=>Math.round(v*50)/50,key=[tc._id||(tc._id=Math.random()),W,H,Math.round(C.deg),Math.round(C.pcy),Math.round(C.pw),q(st.gv[0]),q(st.gv[1]),q(st.vig),Math.round(st.noise*2),q(st.std),q(st.sat)].join('|');
+function bgLayer(W,H,st,C){const tc=texture(S.bg,W,H),q=v=>Math.round(v*50)/50,key=[tc._id||(tc._id=Math.random()),W,H,Math.round(C.deg),Math.round(C.pcy),Math.round(C.pw),q(st.gv[0]),q(st.gv[1]),q(st.vig),Math.round(st.noise*2),q(st.std),q(st.sat),S.ap].join('|');
   if(bgL.key===key)return bgL;bgCv.width=W;bgCv.height=H;const x=bgCv.getContext('2d');x.drawImage(tc,0,0);
   realBg(x,W,H,st,C);dof(x,W,H,C);
   /* grain: as much as the photo has (sensor noise is the same near and far, so after the blur) */
@@ -1089,9 +1091,9 @@ function blurred(src,W,H,r){ /* gaussian-like blur: canvas filter where availabl
 const lvC=mk(1,1),dsC=mk(1,1);
 /* v2.22 depth of field: only for angled shots (top-down stays fully sharp). The blur follows the table's depth through the
    camera model: a sharp band on the plate's plane, growing toward the far top and (less) toward the near bottom, about
-   like f/2.8–f/4. Blur levels are blended smoothly by row. */
+   like f/8 since v2.28 (was f/2.8–f/4). Blur levels are blended smoothly by row. */
 function dof(x,W,H,C){if(S.view==='top'||C.deg>=68)return;
-  const u=Math.max(W,H),A=.06*u,den0=(C.pcy-H/2)*C.c+C.f*C.s,mg=.02*H,yt=C.top-mg,yb=C.bot+mg,cap=.016*u;
+  const u=Math.max(W,H),A=.06*u*2.8/(S.ap||8),den0=(C.pcy-H/2)*C.c+C.f*C.s,mg=.02*H,yt=C.top-mg,yb=C.bot+mg,cap=.016*u*Math.min(1,2.8/(S.ap||8)*1.25); /* v2.28: strength from the chosen aperture (default f/8) */
   const rad=y=>Math.min(cap,A*C.c*(y<yt?(yt-y):y>yb?.65*(y-yb):0)/den0),Rm=Math.max(rad(0),rad(H));if(Rm<.8)return;
   dsC.width=W;dsC.height=H;dsC.getContext('2d').drawImage(x.canvas,0,0);
   const Rs=Rm>6?[Rm/4,Rm/2,Rm]:Rm>2.5?[Rm/2,Rm]:[Rm];let prev=0;
@@ -1156,6 +1158,10 @@ S.view='45';S.shotAng=null;S.hz=.36;
 function setViewFromAngle(){const a=S.shotAng!=null?S.shotAng:S.dish.ang;S.autoK=S.shotAng!=null?Math.max(.5,Math.min(2.4,.5+(90-a)/75*1.9)):null;const src=S.shotAng!=null?'από τη γωνία του κινητού στη λήψη':'από τον τύπο πιάτου';
   S.view=a>=68?'top':a>=25?'45':'side';S.viewSrc=`Η γωνία των φόντων ορίστηκε ${src}. Άλλαξέ τη αν δεν ταιριάζει με τη φωτογραφία.`;S.shotAng=null;viewUi()}
 function viewUi(){$('views').innerHTML=VIEWS.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${k===S.view}">${n}</button>`).join('');$('viewHint').textContent=S.viewSrc||''}
+/* v2.28: aperture choice for the table's depth of field */
+S.ap=8;const APS=[2.8,4,5.6,8,16];
+function apUi(){$('aps').innerHTML=APS.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${a===S.ap}">f/${a}</button>`).join('')}
+apUi();$('aps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ap=+b.dataset.a;apUi();render()});
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.autoK=null;S.viewSrc='Η γωνία των φόντων ορίστηκε από εσένα.';viewUi();render()});
 let hzT=0;$('r_hz').addEventListener('input',e=>{S.hz=e.target.value/100;$('o_hz').textContent=e.target.value+'%';clearTimeout(hzT);hzT=setTimeout(render,40)});
 /* v2.22: camera model. One pinhole camera looking down at one flat table (no fold, no sweep). The tilt comes from the
@@ -1171,18 +1177,27 @@ function camModel(W,H){const bx=mbox(),f=1.25*Math.max(W,H);let th=viewAngle(W,H
   return{f,th,s,c,h,pw,pcx,pcy,bx,deg:th*180/Math.PI,top:bx?bx.y0*H:pcy-pw*s/2,bot:bx?bx.y1*H:pcy+pw*s/2}}
 let flK=null,flC=null;
 function flipX(k,im){if(flK===k&&flC)return flC;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;flC=mk(w,h);const x=flC.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(im,0,0);flK=k;return flC}
+/* v2.28: our own textures (ff_*) are made seamless once (a soft cross-fade across each edge) and then simply repeated.
+   Mirroring them left visible "folds" where the strong grain of e.g. olive wood was reflected. */
+const tlCache={};function tileTex(k,im){if(tlCache[k])return tlCache[k];const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,b=Math.round(Math.min(w,h)*.2);
+  const fade=(src,sw,sh,horiz)=>{const W2=horiz?sw-b:sw,H2=horiz?sh:sh-b,c=mk(W2,H2),x=c.getContext('2d');x.drawImage(src,0,0);
+    const st=mk(horiz?b:sw,horiz?sh:b),sx=st.getContext('2d');sx.drawImage(src,horiz?sw-b:0,horiz?0:sh-b,horiz?b:sw,horiz?sh:b,0,0,st.width,st.height);
+    const g=horiz?sx.createLinearGradient(0,0,b,0):sx.createLinearGradient(0,0,0,b);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
+    sx.globalCompositeOperation='destination-in';sx.fillStyle=g;sx.fillRect(0,0,st.width,st.height);x.drawImage(st,0,0);return c};
+  const a=fade(im,w,h,true);return tlCache[k]=fade(a,a.width,h,false)}
 function persp(x,im,W,H,k){
   /* v2.22: each screen row is one line across the table at a known distance: drawn at real scale (TEXCM / 27 cm plate),
      receding toward the horizon. The texture repeats by mirroring (no seam) from a random spot per surface (no visible tile). */
-  const C=camModel(W,H),Nw=im.naturalWidth||im.width,Nh=im.naturalHeight||im.height,ppc=Nw/(TEXCM[k]||100),fl=flipX(k,im);
+  const ppc=(im.naturalWidth||im.width)/(TEXCM[k]||100),tl=/^ff_/.test(k);if(tl)im=tileTex(k,im);
+  const C=camModel(W,H),Nw=im.naturalWidth||im.width,Nh=im.naturalHeight||im.height,fl=tl?im:flipX(k,im);
   let hs=7;for(const ch of k)hs=(hs*31+ch.charCodeAt(0))|0;const r=rnd(hs),u0=Nw*(.35+.3*r()),v0=Nh*(.55+.3*r());
   const T=y=>C.h/((y-H/2)*C.c+C.f*C.s),Yw=y=>T(y)*(-(y-H/2)*C.s+C.f*C.c),Yc=Yw(C.pcy);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   for(let y=0;y<H;y++){const yc=y+.5,t=T(yc)*ppc,rh=Math.min(Nh,Math.max(1,Math.abs(Yw(yc+.5)-Yw(yc-.5))*ppc));
-    const v=v0-(Yw(yc)-Yc)*ppc-rh/2,j=Math.floor(v/Nh);let lv=v-j*Nh;if(j&1)lv=Nh-lv-rh;lv=Math.max(0,Math.min(Nh-rh,lv));
+    const v=v0-(Yw(yc)-Yc)*ppc-rh/2,j=Math.floor(v/Nh);let lv=v-j*Nh;if((j&1)&&!tl)lv=Nh-lv-rh;lv=Math.max(0,Math.min(Nh-rh,lv));
     const ua=u0-C.pcx*t,ub=u0+(W-C.pcx)*t,sp=ub-ua;let i=Math.floor(ua/Nw);const iN=Math.min(i+60,Math.floor((ub-1e-6)/Nw));
     for(;i<=iN;i++){const a=Math.max(ua,i*Nw),b=Math.min(ub,(i+1)*Nw),d0=Math.round((a-ua)/sp*W),d1=i===iN?W:Math.round((b-ua)/sp*W);if(d1<=d0)continue;
-      const la=a-i*Nw,lb=b-i*Nw;if(i&1)x.drawImage(fl,Nw-lb,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1);else x.drawImage(im,la,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1)}}
+      const la=a-i*Nw,lb=b-i*Nw;if((i&1)&&!tl)x.drawImage(fl,Nw-lb,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1);else x.drawImage(im,la,lv,Math.max(.01,lb-la),rh,d0,y,d1-d0,1)}}
 }
 viewUi();
 /* brush refine (v1.15) */
