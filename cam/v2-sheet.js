@@ -34,9 +34,9 @@ var T=function(s){if(!EN)return s;try{var t=window.FFI18N.tr(s);return t==null?s
    (2) bottom sheet
    ====================================================================== */
 var mq=window.matchMedia('(max-width:640px)');
-var SNAP=[.38,.62,.85];           /* sheet height as a share of the viewport */
+var SNAP=[.38,.66,.85];           /* v1.02: opens at about two thirds */           /* sheet height as a share of the viewport */
 var view='edit';                  /* 'edit' = sheet; 'cap' = classic page (after Shoot tab / Next dish) */
-var mounted=false,snapI=0,curY=0,ph=[];
+var mounted=false,snapI=1,curY=0,ph=[];
 var stage=s2.querySelector('.stage');
 
 var top=document.createElement('div');top.id='ffsTop';
@@ -129,7 +129,7 @@ document.querySelectorAll('details.acc').forEach(function(d){d.addEventListener(
 
 /* a new photo: the app calls #s2.scrollIntoView() at the end of load(): open the sheet instead of scrolling the page */
 var siv=HTMLElement.prototype.scrollIntoView;
-s2.scrollIntoView=function(o){if(mq.matches){view='edit';apply();if(mounted){scr.scrollTo({top:0,behavior:'instant'});snapTo(0,true);return}}return siv.apply(this,arguments)};
+s2.scrollIntoView=function(o){if(mq.matches){view='edit';apply();if(mounted){scr.scrollTo({top:0,behavior:'instant'});snapTo(1,true);return}}return siv.apply(this,arguments)};
 ['fLib','fCam'].forEach(function(id){var f=$(id);if(f)f.addEventListener('change',function(){view='edit'})});
 var sh=$('shutter');if(sh)sh.addEventListener('click',function(){view='edit'});
 
@@ -225,5 +225,5 @@ try{if(typeof navigator.share==='function'){var NS=navigator.share;
   Object.defineProperty(navigator,'share',{configurable:true,writable:true,value:function(){var mine=Date.now()-shT<8000;shT=0;
     var p=NS.apply(navigator,arguments);if(mine&&p&&p.then)p.then(function(){show('share')},function(){});return p}})}}catch(e){}
 
-window.FFSHEET={version:'1.01',build:'20261210.0200',open:function(){view='edit';apply()},close:function(){view='cap';apply()},snap:function(i){snapTo(i,true)},done:show,closeDone:close,state:function(){return{mounted:mounted,view:view,snap:snapI,y:curY}}};
+window.FFSHEET={version:'1.02',build:'20261212.2105',open:function(){view='edit';apply()},close:function(){view='cap';apply()},snap:function(i){snapTo(i,true)},done:show,closeDone:close,state:function(){return{mounted:mounted,view:view,snap:snapI,y:curY}}};
 })();
