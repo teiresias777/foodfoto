@@ -9,6 +9,7 @@ menu (prices, dishes, photos) — the address and the printed QR stay the same.
 Usage (from the repo root):
     python3 tools/publish_menu.py PROJECT.json --slug taverna-manos [--shop "Ταβέρνα Ο Μάνος"]
         [--line2 "Καλαμαριά · 2310 000000"] [--logo logo.png] [--lang el|en] [--layout list|big]
+        [--theme noir|blanc|taverna|cafe|modern] [--color '#1f6f5c']   (v1.02: themes; cut-out PNGs keep transparency)
 Then commit and push the m/<slug>/ folder.
 """
 import argparse, base64, io, json, os, re, sys, unicodedata
@@ -27,7 +28,16 @@ def slugify(s):
 
 def data_img(url):
     head, b64 = url.split(',', 1)
-    return Image.open(io.BytesIO(base64.b64decode(b64))).convert('RGB')
+    im = Image.open(io.BytesIO(base64.b64decode(b64)))
+    if im.mode in ('RGBA', 'LA', 'P'):
+        im = im.convert('RGBA')
+        if im.getextrema()[3][0] < 250:   # real transparency → keep it (cut-out dish)
+            return im
+    return im.convert('RGB')
+
+def save_png(im, path, maxside):
+    im = im.copy(); im.thumbnail((maxside, maxside), Image.LANCZOS)
+    im.save(path, 'PNG')
 
 def save_jpg(im, path, maxside, q):
     im = im.copy(); im.thumbnail((maxside, maxside), Image.LANCZOS)
@@ -41,14 +51,14 @@ INDEX = '''<!DOCTYPE html>
 <title>{title}</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0a09">
-<meta name="generator" content="foodfoto.gr menus v1.01 · by Lambros Kazan">
+<meta name="generator" content="foodfoto.gr menus v1.02 · by Lambros Kazan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Noto+Serif+Display:ital,wght@1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../viewer.css?v=101">
+<link rel="stylesheet" href="../viewer.css?v=102">
 </head>
 <body>
 <div id="menu" data-src="menu.json"></div>
-<script src="../viewer.js?v=101"></script>
+<script src="../viewer.js?v=102"></script>
 </body>
 </html>
 '''
@@ -57,6 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('project'); ap.add_argument('--slug'); ap.add_argument('--shop'); ap.add_argument('--line2', default='')
     ap.add_argument('--logo'); ap.add_argument('--lang', default='el'); ap.add_argument('--layout', default='list')
+    ap.add_argument('--theme', default='noir', choices=['noir','blanc','taverna','cafe','modern']); ap.add_argument('--color', default='')
     ap.add_argument('--root', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     a = ap.parse_args()
     d = json.load(open(a.project, encoding='utf-8'))
@@ -76,11 +87,17 @@ def main():
         url = it.get('url') or ''
         if url.startswith('data:image/'):
             im = data_img(url); base = '%02d-%s' % (n, slugify(title)[:40] or 'piato')
-            save_jpg(im, os.path.join(out, 'img', base + '.jpg'), 1400, 84)
-            save_jpg(im, os.path.join(out, 'img', base + '-s.jpg'), 400, 80)
-            rec['img'] = 'img/' + base + '.jpg'; rec['thumb'] = 'img/' + base + '-s.jpg'
+            if im.mode == 'RGBA':
+                save_png(im, os.path.join(out, 'img', base + '.png'), 1200)
+                save_png(im, os.path.join(out, 'img', base + '-s.png'), 500)
+                rec['img'] = 'img/' + base + '.png'; rec['thumb'] = 'img/' + base + '-s.png'
+            else:
+                save_jpg(im, os.path.join(out, 'img', base + '.jpg'), 1400, 84)
+                save_jpg(im, os.path.join(out, 'img', base + '-s.jpg'), 400, 80)
+                rec['img'] = 'img/' + base + '.jpg'; rec['thumb'] = 'img/' + base + '-s.jpg'
         items.append(rec)
-    menu = {'shop': shop, 'line2': a.line2, 'lang': a.lang, 'layout': a.layout, 'updated': d.get('saved'), 'items': items}
+    menu = {'shop': shop, 'line2': a.line2, 'lang': a.lang, 'layout': a.layout, 'theme': a.theme, 'updated': d.get('saved'), 'items': items}
+    if a.color: menu['color'] = a.color
     if a.logo:
         lg = Image.open(a.logo); lg.thumbnail((400, 400)); lg.save(os.path.join(out, 'logo.png')); menu['logo'] = 'logo.png'
     json.dump(menu, open(os.path.join(out, 'menu.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
