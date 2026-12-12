@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.28 · build 20261212.2040</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.29 · build 20261212.2050</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -465,7 +465,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.28 · build 20261212.2040 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.29 · build 20261212.2050 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -1092,8 +1092,8 @@ const lvC=mk(1,1),dsC=mk(1,1);
 /* v2.22 depth of field: only for angled shots (top-down stays fully sharp). The blur follows the table's depth through the
    camera model: a sharp band on the plate's plane, growing toward the far top and (less) toward the near bottom, about
    like f/8 since v2.28 (was f/2.8–f/4). Blur levels are blended smoothly by row. */
-function dof(x,W,H,C){if(S.view==='top'||C.deg>=68)return;
-  const u=Math.max(W,H),A=.06*u*2.8/(S.ap||8),den0=(C.pcy-H/2)*C.c+C.f*C.s,mg=.02*H,yt=C.top-mg,yb=C.bot+mg,cap=.016*u*Math.min(1,2.8/(S.ap||8)*1.25); /* v2.28: strength from the chosen aperture (default f/8) */
+function dof(x,W,H,C){if(S.view==='top'||C.deg>=84)return; /* v2.29: also on steep (60–84°) shots, scaled by the angle */
+  const u=Math.max(W,H),kA=Math.pow(2.8/(S.ap||8),1.3),A=.11*u*kA,den0=(C.pcy-H/2)*C.c+C.f*C.s,mg=.02*H,yt=C.top-mg,yb=C.bot+mg,cap=.03*u*kA; /* v2.29: wider scale — f/2.8 clearly soft, f/8 light, f/16 almost sharp */
   const rad=y=>Math.min(cap,A*C.c*(y<yt?(yt-y):y>yb?.65*(y-yb):0)/den0),Rm=Math.max(rad(0),rad(H));if(Rm<.8)return;
   dsC.width=W;dsC.height=H;dsC.getContext('2d').drawImage(x.canvas,0,0);
   const Rs=Rm>6?[Rm/4,Rm/2,Rm]:Rm>2.5?[Rm/2,Rm]:[Rm];let prev=0;
