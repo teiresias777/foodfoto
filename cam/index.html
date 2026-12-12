@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.22 · build 20261210.1250</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.23 · build 20261212.1915</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -455,7 +455,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.22 · build 20261210.1250 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.23 · build 20261212.1915 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -761,10 +761,11 @@ $('shB').addEventListener('click',async()=>{try{const bl=await (await fetch($('f
 const IMGS=[['wood','wood_table_001','Σκούρο ξύλο'],['wood','black_walnut_veneer_02','Φυσική καρυδιά'],['wood','wood_table_worn','Καρυδιά'],['wood','smoked_walnut_veneer','Ανοιχτή καρυδιά'],['wood','mocha_oak_veneer','Δρυς μόκα'],['wood','oak_veneer_01','Δρυς'],['wood','white_oak_veneer','Ανοιχτή δρυς'],['wood','white_maple_veneer','Σφένδαμος'],['wood','black_oak_veneer','Γκρι δρυς'],['wood','flamed_black_veneer','Ανθρακί ξύλο'],['wood','kitchen_wood','Δρυς τραπεζιού'],
  ['stone','marble_white','Λευκό μάρμαρο'],['stone','marble_grey','Γκρι μάρμαρο'],['stone','marble_nero','Nero μάρμαρο'],['stone','marble_black','Μαύρο μάρμαρο'],['stone','dark_rock','Μαύρη πέτρα'],
  ['studio','studio_white','Λευκό στούντιο'],['studio','studio_warm','Μπεζ στούντιο'],['studio','studio_grey','Γκρι στούντιο'],['studio','studio_charcoal','Ανθρακί στούντιο'],
- ['fabric','gingham_check','Καρό τραπεζομάντιλο'],['fabric','hessian_230','Λινάτσα'],['fabric','rough_linen','Μπλε λινό'],['fabric','cotton_jersey','Ροζ βαμβάκι'],['fabric','waffle_pique_cotton','Κίτρινο πικέ'],['fabric','poly_wool_herringbone','Ψαροκόκαλο'],['fabric','floral_jacquard','Γκρι ζακάρ'],['fabric','quatrefoil_jacquard_fabric','Κόκκινο ζακάρ']];
+ ['fabric','gingham_check','Καρό τραπεζομάντιλο'],['fabric','hessian_230','Λινάτσα'],['fabric','rough_linen','Μπλε λινό'],['fabric','cotton_jersey','Ροζ βαμβάκι'],['fabric','waffle_pique_cotton','Κίτρινο πικέ'],['fabric','poly_wool_herringbone','Ψαροκόκαλο'],['fabric','floral_jacquard','Γκρι ζακάρ'],['fabric','quatrefoil_jacquard_fabric','Κόκκινο ζακάρ'],['ff','ff_white_carrara','Λευκό Carrara'],['ff','ff_black_marble','Μαύρο μάρμαρο φλέβες'],['ff','ff_green_marble','Πράσινο μάρμαρο'],['ff','ff_travertine','Τραβερτίνη'],['ff','ff_slate','Σχιστόλιθος'],['ff','ff_dark_oak','Παλιά δρυς'],['ff','ff_olive_wood','Ελιά'],['ff','ff_blue_wood','Μπλε ξύλο'],['ff','ff_black_wood','Μαύρο ξύλο'],['ff','ff_greek_white_table','Ελληνικό λευκό τραπέζι'],['ff','ff_terracotta','Τερακότα'],['ff','ff_beige_linen','Μπεζ λινό']];
 const IMGBG=Object.fromEntries(IMGS.map(([g,k,n])=>[k,n]));
 const SOLID={white:['Λευκό','#f4f2ee'],cream:['Κρεμ','#ece3d3'],sand:['Άμμος','#d8c7ab'],grey:['Γκρι πέτρας','#a39d94'],sage:['Φασκόμηλο','#a7b09a'],dusty:['Γκρι μπλε','#8e9aa6'],rose:['Απαλή τερακότα','#b98068'],navy:['Μπλε νύχτας','#26303d'],charcoal:['Ανθρακί','#2e2c29'],black:['Μαύρο','#151414']};
-const GROUPS=[['basic','Βασικά'],['studio','Στούντιο'],['wood','Ξύλο'],['stone','Πέτρα / μάρμαρο'],['fabric','Ύφασμα'],['color','Χρώματα']];
+/* v2.23: 12 Foodfoto surfaces (own, made for foodfoto.gr), ~60 cm wide */
+const GROUPS=[['basic','Βασικά'],['ff','Foodfoto'],['studio','Στούντιο'],['wood','Ξύλο'],['stone','Πέτρα / μάρμαρο'],['fabric','Ύφασμα'],['color','Χρώματα']];
 const BGS=[{k:'none',n:'Χωρίς αλλαγή',g:'basic'},{k:'custom',n:'Δικό μου φόντο',g:'basic'},...IMGS.map(([g,k,n])=>({k,n,g,img:1})),...Object.entries(SOLID).map(([k,[n,c]])=>({k,n,g:'color',col:c}))];
 S.grp='basic';
 /* colour slider (v1.58): any hue, soft catalogue-style saturation, plus lightness */
@@ -786,7 +787,7 @@ const TEXCM={};const PLATE_CM=27;
 /* v2.22: real width (cm) of each texture as drawn — Poly Haven / ambientCG scan sizes */
 Object.assign(TEXCM,{wood_table_001:150,black_walnut_veneer_02:100,wood_table_worn:55,smoked_walnut_veneer:100,mocha_oak_veneer:100,oak_veneer_01:183,white_oak_veneer:50,white_maple_veneer:100,black_oak_veneer:100,flamed_black_veneer:100,kitchen_wood:60,
   dark_rock:242,marble_white:120,marble_grey:120,marble_nero:120,marble_black:120,studio_white:150,studio_warm:150,studio_grey:150,studio_charcoal:150,
-  gingham_check:28,hessian_230:27,rough_linen:27,cotton_jersey:26,waffle_pique_cotton:28,poly_wool_herringbone:27,floral_jacquard:25,quatrefoil_jacquard_fabric:28});
+  ff_white_carrara:60,ff_black_marble:60,ff_green_marble:60,ff_travertine:60,ff_slate:60,ff_dark_oak:60,ff_olive_wood:60,ff_blue_wood:60,ff_black_wood:60,ff_greek_white_table:60,ff_terracotta:60,ff_beige_linen:60,gingham_check:28,hessian_230:27,rough_linen:27,cotton_jersey:26,waffle_pique_cotton:28,poly_wool_herringbone:27,floral_jacquard:25,quatrefoil_jacquard_fabric:28});
 const texCache={};
 /* v2.22: cached plate box (maskBox walks the whole mask; called many times per render) */
 let mbK=null,mbV=null;function mbox(){if(!S.conf)return null;if(mbK!==S.conf){mbK=S.conf;mbV=maskBox()}return mbV}

@@ -132,6 +132,7 @@ var DICT={
  'Διάλεξε πρώτα φόντο από πάνω.':'Pick a background above first.','Διάλεξε πρώτα φόντο.':'Pick a background first.',
  'Διορθώνει μόνο φως και χρώμα, και αν θέλεις αλλάζει το τραπέζι. Δεν προσθέτει, δεν αφαιρεί και δεν αλλάζει τίποτα στο φαγητό: ο πελάτης παίρνει αυτό που βλέπει.':'It only fixes light and color and, if you want, changes the table. It never adds, removes or changes anything in the food: the customer gets what they see.',
  /* backgrounds */
+ 'Λευκό Carrara':'White Carrara','Μαύρο μάρμαρο φλέβες':'Black veined marble','Πράσινο μάρμαρο':'Green marble','Τραβερτίνη':'Travertine','Σχιστόλιθος':'Slate','Παλιά δρυς':'Aged oak','Ελιά':'Olive wood','Μπλε ξύλο':'Blue wood','Μαύρο ξύλο':'Black wood','Ελληνικό λευκό τραπέζι':'Greek white table','Τερακότα':'Terracotta','Μπεζ λινό':'Beige linen',
  'Χωρίς αλλαγή':'No change','Δικό μου φόντο':'My own background',
  'Βασικά':'Basics','Ξύλο':'Wood','Πέτρα':'Stone','Ύφασμα':'Fabric','Χρώματα':'Colors',
  'Ρουστίκ ξύλο':'Rustic wood','Σκούρο ξύλο':'Dark wood','Φυσική καρυδιά':'Natural walnut','Δρυς μόκα':'Mocha oak','Σφένδαμος':'Maple','Γκρι δρυς':'Gray oak','Ανθρακί ξύλο':'Charcoal wood','Καρυδιά':'Walnut','Ανοιχτή καρυδιά':'Light walnut','Δρυς':'Oak','Ανοιχτή δρυς':'Light oak',

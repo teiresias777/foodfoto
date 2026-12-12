@@ -7,3 +7,6 @@ wood_table, wood_table_worn, white_oak_veneer, white_planks_clean,
 dark_rock, black_painted_planks, brushed_concrete, hessian_230, white_stucco
 
 Source pages: https://polyhaven.com/a/<name>
+
+
+Foodfoto surfaces (ff_*.jpg) — v2.23: made for foodfoto.gr by Lambros Kazan, all rights reserved.
