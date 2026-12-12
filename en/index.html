@@ -53,6 +53,10 @@
   figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
   figure.nat img { height: auto; object-fit: initial; }
   figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
+  /* ideas section */
+  figure.idea { position: relative; }
+  .idea-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; }
+  h3.idea-group { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; margin: 48px 0 20px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
 
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
@@ -95,6 +99,7 @@
   <nav>
     <a href="#ypiresies">Services</a>
     <a href="#deigmata">Work</a>
+    <a href="#idees">Ideas</a>
     <a href="#diadikasia">Process</a>
     <a href="#epikoinonia">Contact</a>
     <a href="../" lang="el" hreflang="el">ΕΛ</a>
@@ -270,6 +275,57 @@
     
   </section>
 
+  <!-- Ideas section 1.01 · build 20261212.1700 · by Lambros Kazan -->
+  <section id="idees">
+    <p class="kicker">Ideas</p>
+    <h2>Ideas for your menu</h2>
+    <p class="lede">Indicative inspiration images to help you choose a style. The actual shoot is done with your own dishes, in your own space.</p>
+    <h3 class="idea-group">Dishes</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-moussaka.jpg" alt="Moussaka" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Moussaka</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-grilled-octopus.jpg" alt="Grilled octopus" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Grilled octopus</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-greek-salad.jpg" alt="Greek salad" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Greek salad</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-souvlaki-pita.jpg" alt="Souvlaki pita" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Souvlaki pita</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-burger-lowkey.jpg" alt="Burger, low-key light" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Burger, low-key light</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-pizza-margherita.jpg" alt="Pizza margherita" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Pizza margherita</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-pasta-tomato.jpg" alt="Pasta with tomato sauce" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Pasta with tomato sauce</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-sushi-slate.jpg" alt="Sushi on slate" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Sushi on slate</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-sea-bream.jpg" alt="Sea bream, fine dining" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Sea bream, fine dining</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Tables & brunch</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-meze-table.jpg" alt="Meze from above" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Meze from above</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-brunch-table.jpg" alt="Brunch" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Brunch</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-hotel-breakfast.jpg" alt="Hotel breakfast" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Hotel breakfast</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Coffee</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-freddo-coffee.jpg" alt="Freddo on marble" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Freddo on marble</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-cappuccino-croissant.jpg" alt="Cappuccino and croissant" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Cappuccino and croissant</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-barista-pour.jpg" alt="The barista's hands" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>The barista's hands</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Pastry</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-greek-pastries.jpg" alt="Syrup pastries in the display" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Syrup pastries in the display</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-chocolate-cake.jpg" alt="Chocolate cake" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Chocolate cake</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-sugar-pastries.jpg" alt="Sugared puff pastries" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Sugared puff pastries</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-macarons.jpg" alt="Macarons" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Macarons</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Drinks</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-cocktail-bar.jpg" alt="Cocktail at the bar" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Cocktail at the bar</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-wine-cheese.jpg" alt="Wine and cheese" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Wine and cheese</figcaption></figure>
+    </div>
+    <h3 class="idea-group">E-shop products</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-honey-jar.jpg" alt="Honey on white" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Honey on white</figcaption></figure>
+      <figure class="idea"><img src="../img/ideas/idea-olive-oil.jpg" alt="Olive oil" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Olive oil</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Space</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="../img/ideas/idea-restaurant-ready.jpg" alt="Dining room ready for service" loading="lazy" width="1000" height="667"><span class="idea-badge">indicative</span><figcaption>Dining room ready for service</figcaption></figure>
+    </div>
+  </section>
   <section id="diadikasia">
     <p class="kicker">Process</p>
     <h2>Simple steps, no surprises.</h2>

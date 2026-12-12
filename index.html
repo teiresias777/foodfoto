@@ -53,6 +53,10 @@
   figure img { width: 100%; height: 340px; object-fit: cover; display: block; }
   figure.nat img { height: auto; object-fit: initial; }
   figcaption { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--muted); margin-top: 14px; }
+  /* ideas section */
+  figure.idea { position: relative; }
+  .idea-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; }
+  h3.idea-group { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; margin: 48px 0 20px; }
   .note { margin-top: 40px; font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 16px; }
 
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
@@ -95,6 +99,7 @@
   <nav>
     <a href="#ypiresies">Υπηρεσίες</a>
     <a href="#deigmata">Δείγματα</a>
+    <a href="#idees">Ιδέες</a>
     <a href="#diadikasia">Διαδικασία</a>
     <a href="#epikoinonia">Επικοινωνία</a>
     <a href="en/" lang="en" hreflang="en">EN</a>
@@ -270,6 +275,57 @@
     
   </section>
 
+  <!-- Ideas section 1.01 · build 20261212.1700 · by Lambros Kazan -->
+  <section id="idees">
+    <p class="kicker">Ιδέες</p>
+    <h2>Ιδέες για το μενού σου</h2>
+    <p class="lede">Ενδεικτικές εικόνες έμπνευσης, για να διαλέξεις ύφος. Η φωτογράφιση γίνεται με τα δικά σας πιάτα, στον χώρο σας.</p>
+    <h3 class="idea-group">Πιάτα</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-moussaka.jpg" alt="Μουσακάς" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Μουσακάς</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-grilled-octopus.jpg" alt="Χταπόδι στα κάρβουνα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Χταπόδι στα κάρβουνα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-greek-salad.jpg" alt="Χωριάτικη" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Χωριάτικη</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-souvlaki-pita.jpg" alt="Σουβλάκι πίτα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Σουβλάκι πίτα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-burger-lowkey.jpg" alt="Burger σε low key φως" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Burger σε low key φως</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-pizza-margherita.jpg" alt="Πίτσα μαργαρίτα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Πίτσα μαργαρίτα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-pasta-tomato.jpg" alt="Ζυμαρικά με σάλτσα ντομάτας" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Ζυμαρικά με σάλτσα ντομάτας</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-sushi-slate.jpg" alt="Sushi σε πλάκα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Sushi σε πλάκα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-sea-bream.jpg" alt="Τσιπούρα σε fine dining πιάτο" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Τσιπούρα σε fine dining πιάτο</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Τραπέζια & brunch</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-meze-table.jpg" alt="Μεζέδες από ψηλά" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Μεζέδες από ψηλά</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-brunch-table.jpg" alt="Brunch" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Brunch</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-hotel-breakfast.jpg" alt="Πρωινό ξενοδοχείου" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Πρωινό ξενοδοχείου</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Καφές</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-freddo-coffee.jpg" alt="Freddo στο μάρμαρο" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Freddo στο μάρμαρο</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-cappuccino-croissant.jpg" alt="Cappuccino με κρουασάν" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Cappuccino με κρουασάν</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-barista-pour.jpg" alt="Τα χέρια του barista" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Τα χέρια του barista</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Ζαχαροπλαστείο</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-greek-pastries.jpg" alt="Σιροπιαστά στη βιτρίνα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Σιροπιαστά στη βιτρίνα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-chocolate-cake.jpg" alt="Σοκολατένια τούρτα" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Σοκολατένια τούρτα</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-sugar-pastries.jpg" alt="Σφολιατάκια με ζάχαρη" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Σφολιατάκια με ζάχαρη</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-macarons.jpg" alt="Macarons" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Macarons</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Ποτά</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-cocktail-bar.jpg" alt="Κοκτέιλ στο μπαρ" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Κοκτέιλ στο μπαρ</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-wine-cheese.jpg" alt="Κρασί και τυριά" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Κρασί και τυριά</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Προϊόντα για e-shop</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-honey-jar.jpg" alt="Μέλι σε λευκό φόντο" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Μέλι σε λευκό φόντο</figcaption></figure>
+      <figure class="idea"><img src="img/ideas/idea-olive-oil.jpg" alt="Ελαιόλαδο" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Ελαιόλαδο</figcaption></figure>
+    </div>
+    <h3 class="idea-group">Χώρος</h3>
+    <div class="gallery">
+      <figure class="idea"><img src="img/ideas/idea-restaurant-ready.jpg" alt="Σάλα έτοιμη για σέρβις" loading="lazy" width="1000" height="667"><span class="idea-badge">ενδεικτική</span><figcaption>Σάλα έτοιμη για σέρβις</figcaption></figure>
+    </div>
+  </section>
   <section id="diadikasia">
     <p class="kicker">Διαδικασία</p>
     <h2>Απλά βήματα, χωρίς εκπλήξεις.</h2>
