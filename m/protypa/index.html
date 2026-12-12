@@ -2,7 +2,7 @@
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Πρότυπα μενού · foodfoto.gr</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="generator" content="foodfoto.gr menu templates v1.01 · build 20261213.0225 · by Lambros Kazan">
+<meta name="generator" content="foodfoto.gr menu templates v1.02 · build 20261213.0205 · by Lambros Kazan">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e9e6e1;color:#222;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:30px 18px 6px;text-align:center}h1{margin:0;font:600 26px/1.2 Georgia,serif}header p{margin:8px auto 0;color:#666;max-width:560px}
@@ -14,12 +14,24 @@ header{padding:30px 18px 6px;text-align:center}h1{margin:0;font:600 26px/1.2 Geo
 .pick{display:flex;gap:8px;align-items:center;font-size:12px;color:#555}
 .pick i{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}
 a.open{font-size:12px;color:#555}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1000px;margin:22px auto 0;padding:0 14px;counter-reset:s}
+.st{background:#fff;border-radius:18px;padding:16px 16px 14px;text-align:left;box-shadow:0 8px 20px -14px rgba(0,0,0,.4);counter-increment:s}
+.st:before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+.st b{display:block;font-size:16px;margin-bottom:3px}.st span{color:#666;font-size:13.5px;line-height:1.45}
+.qr{max-width:1000px;margin:14px auto 0;padding:0 14px;text-align:center;color:#555;font-size:13.5px}
 footer{text-align:center;font-size:11px;color:#888;padding:0 0 30px}
 @media(max-width:420px){.phone{width:92vw;height:175vw;max-height:740px;border-width:7px;border-radius:34px}}
 </style></head><body>
-<header><h1>Πρότυπα μενού</h1><p>Το ίδιο μενού σε 5 στυλ. Σκρολάρετε μέσα σε κάθε κινητό και πατήστε τις κατηγορίες. Το QR του μαγαζιού μένει το ίδιο, όποιο στυλ κι αν διαλέξετε.</p></header>
+<header><h1>Το μενού σας, όμορφο και πάντα ενημερωμένο</h1><p>Τέσσερα απλά βήματα, χωρίς να ξανατυπώσετε ποτέ QR.</p></header>
+<div class="steps">
+<div class="st"><b>Φτιάξτε το μενού σας</b><span>Φωτογραφίστε τα πιάτα με το Foodfoto Cam και γράψτε τίτλους, περιγραφές, τιμές και κατηγορίες.</span></div>
+<div class="st"><b>Επιλέξτε πρότυπο</b><span>Λευκό, Μαύρο, Ταβέρνα, Café ή Μοντέρνο με το χρώμα σας. Δείτε τα παρακάτω.</span></div>
+<div class="st"><b>Βάλτε το QR στα τραπέζια</b><span>Ο πελάτης σκανάρει και βλέπει το μενού στο κινητό του, με φωτογραφίες.</span></div>
+<div class="st"><b>Διορθώστε όποτε θέλετε</b><span>Αλλάξτε τιμές, φωτογραφίες, πρόσθεστε ή βγάλτε πιάτα, αλλάξτε και στυλ. Το QR μένει το ίδιο.</span></div>
+</div>
+<p class="qr">Παρακάτω, το ίδιο μενού σε 5 στυλ · σκρολάρετε μέσα σε κάθε κινητό και πατήστε τις κατηγορίες.</p>
 <div class="wrap" id="w"></div>
-<footer>v1.01 · build 20261213.0225 · by Lambros Kazan</footer>
+<footer>v1.02 · build 20261213.0205 · by Lambros Kazan</footer>
 <script>
 const T=[['blanc','1 · Λευκό','για φωτογραφίες χωρίς φόντο'],['noir','2 · Μαύρο premium','εστιατόρια, μπαρ, βραδινό'],['taverna','3 · Ταβέρνα','ζεστό, παραδοσιακό'],['cafe','4 · Café','μεγάλες φωτογραφίες σε πλέγμα'],['modern','5 · Μοντέρνο','με το χρώμα του μαγαζιού']];
 const w=document.getElementById('w');
