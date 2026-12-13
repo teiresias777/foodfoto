@@ -22,7 +22,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.02',BUILD='20261213.0225';
+const VER='1.03',BUILD='20261213.0220';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -47,7 +47,7 @@ const T={
  'Λήψη QR (PNG)':'Download QR (PNG)','Φτιάξε το μενού σου':'Build your menu','τίτλοι, περιγραφές, τιμές, κατηγορίες':'titles, descriptions, prices, categories',
  'Διάλεξε πρότυπο':'Pick a template','5 στυλ, ακριβώς από κάτω':'5 styles, right below','Βάλε το QR στα τραπέζια':'Put the QR on the tables','ο πελάτης βλέπει το μενού στο κινητό':'guests see the menu on their phone',
  'Διόρθωσε όποτε θέλεις':'Edit any time','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο':'prices, photos, dishes, style · the QR stays the same','Πρότυπο':'Template','Λευκό':'White','Μαύρο':'Black','Ταβέρνα':'Taverna','Μοντέρνο':'Modern',
- 'Χρώμα μαγαζιού':'Shop colour','Δες όλα τα πρότυπα ↗':'See all templates ↗','Καρτελάκι τραπεζιού A6 (PDF)':'A6 table card (PDF)',
+ 'Χρώμα μαγαζιού':'Shop colour','Διάλεξε προσεκτικά το όνομα: από αυτό βγαίνει η διεύθυνση της σελίδας σου, που είναι μέσα στο QR. Τα πιάτα και οι τιμές αλλάζουν όποτε θέλεις, η διεύθυνση όμως μένει η ίδια για πάντα.':'Choose the name carefully: your page address comes from it, and that address is inside the QR. Dishes and prices can change any time, but the address stays the same forever.','Δες όλα τα πρότυπα ↗':'See all templates ↗','Καρτελάκι τραπεζιού A6 (PDF)':'A6 table card (PDF)',
  'Γράψε μια διεύθυνση σαν https://www.to-magazi-sou.gr/menu.html':'Enter an address like https://www.your-shop.com/menu.html',
  'Σκάναρε το QR με το κινητό σου για να ελέγξεις ότι ανοίγει τη σελίδα, πριν το τυπώσεις.':'Scan the QR code with your phone to check that it opens the page before you print it.',
  'Ετοιμάζω τη σελίδα…':'Preparing the page…','Έτοιμη η σελίδα: {f} · {s}':'Page ready: {f} · {s}',
@@ -326,6 +326,7 @@ function openQR(){const items=menu().map(ensureMeta);
     steps,
     el('h3',{text:tr('Πρότυπο')}),thRow,el('div',{cls:'ffm-row ffm-thx'},[colI,thSee]),
     el('label',{cls:'ffm-f',for:'ffmShop'},[el('span',{text:tr('Όνομα καταστήματος')}),shop]),
+    el('p',{cls:'ffm-warn',text:tr('Διάλεξε προσεκτικά το όνομα: από αυτό βγαίνει η διεύθυνση της σελίδας σου, που είναι μέσα στο QR. Τα πιάτα και οι τιμές αλλάζουν όποτε θέλεις, η διεύθυνση όμως μένει η ίδια για πάντα.')}),
     el('label',{cls:'ffm-f',for:'ffmSub'},[el('span',{text:tr('Δεύτερη γραμμή')}),sub]),
     el('h3',{text:tr('1. Η σελίδα του μενού')}),thumbs,el('div',{cls:'ffm-row'},[editB]),
     el('div',{cls:'ffm-row'},[htmlB,shB,pvB]),st1,
