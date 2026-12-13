@@ -67,7 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('project'); ap.add_argument('--slug'); ap.add_argument('--shop'); ap.add_argument('--line2', default='')
     ap.add_argument('--logo'); ap.add_argument('--lang', default='el'); ap.add_argument('--layout', default='list')
-    ap.add_argument('--theme', default='noir', choices=['noir','blanc','taverna','cafe','modern']); ap.add_argument('--color', default='')
+    ap.add_argument('--theme', default=None, choices=['noir','blanc','taverna','cafe','modern']); ap.add_argument('--color', default='')
     ap.add_argument('--root', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     a = ap.parse_args()
     d = json.load(open(a.project, encoding='utf-8'))
@@ -96,8 +96,8 @@ def main():
                 save_jpg(im, os.path.join(out, 'img', base + '-s.jpg'), 400, 80)
                 rec['img'] = 'img/' + base + '.jpg'; rec['thumb'] = 'img/' + base + '-s.jpg'
         items.append(rec)
-    menu = {'shop': shop, 'line2': a.line2, 'lang': a.lang, 'layout': a.layout, 'theme': a.theme, 'updated': d.get('saved'), 'items': items}
-    if a.color: menu['color'] = a.color
+    menu = {'shop': shop, 'line2': a.line2, 'lang': a.lang, 'layout': a.layout, 'theme': a.theme or d.get('theme') or 'noir', 'updated': d.get('saved'), 'items': items}
+    if a.color or d.get('color'): menu['color'] = a.color or d.get('color')
     if a.logo:
         lg = Image.open(a.logo); lg.thumbnail((400, 400)); lg.save(os.path.join(out, 'logo.png')); menu['logo'] = 'logo.png'
     json.dump(menu, open(os.path.join(out, 'menu.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

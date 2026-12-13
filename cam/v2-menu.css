@@ -80,3 +80,17 @@
 .ffm-vcv{display:block;height:min(52vh,460px);width:auto;aspect-ratio:9/16;border-radius:16px;background:#050404;box-shadow:0 0 0 1px rgba(201,168,106,.35),0 18px 40px -20px #000}
 .ffm-prog{height:6px;border-radius:6px;background:var(--line,#2a2622);overflow:hidden;margin:0 0 6px}
 .ffm-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#e4c98f);transition:width .1s linear}
+
+/* v1.02 · menu steps + templates */
+.ffm-steps{list-style:none;counter-reset:s;margin:6px 0 14px;padding:0;display:grid;gap:8px}
+.ffm-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;column-gap:10px;align-items:start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px}
+.ffm-steps li:before{content:counter(s);grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold,#c9a86a);color:#14110d;font-weight:700;font-size:13px}
+.ffm-steps b{font-size:14.5px}.ffm-steps span{font-size:12.5px;color:var(--mut,#9d9384)}
+.ffm-themes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.ffm-th{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 2px;color:inherit;font-size:11.5px;cursor:pointer}
+.ffm-th[aria-checked=true]{border-color:var(--gold,#c9a86a);box-shadow:0 0 0 1px var(--gold,#c9a86a)}
+.ffm-th i{width:100%;max-width:46px;height:34px;border-radius:7px;display:block}
+.th-blanc i{background:#fff linear-gradient(#ddd,#ddd) center 22px/60% 2px no-repeat}.th-noir i{background:#0b0a09 linear-gradient(#c9a86a,#c9a86a) center 22px/60% 2px no-repeat;border:1px solid #333}
+.th-taverna i{background:#f5ecd9 linear-gradient(#b5523b,#b5523b) center 22px/60% 3px no-repeat}.th-cafe i{background:#f3efe9 linear-gradient(#fff,#fff) 6px 6px/40% 70% no-repeat}
+.th-modern i{background:linear-gradient(#1f6f5c 0 45%,#fff 45%)}
+.ffm-thx{align-items:center}.ffm-thx>*{flex:0 0 auto}.ffm-col{width:44px;height:32px;padding:0;border:0;background:none}

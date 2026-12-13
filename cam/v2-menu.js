@@ -22,7 +22,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.01',BUILD='20261210.0300';
+const VER='1.02',BUILD='20261213.0225';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -44,7 +44,10 @@ const T={
  'Επεξεργασία πιάτων':'Edit dishes','Λήψη σελίδας (HTML)':'Download page (HTML)','Κοινοποίηση':'Share','Προεπισκόπηση':'Preview',
  'Σημαντικό: το QR δουλεύει μόνο αφού ανεβάσεις αυτό το αρχείο κάπου στο ίντερνετ, π.χ. στην ιστοσελίδα σου. Το Foodfoto Cam δεν το ανεβάζει για σένα.':'Important: the QR code only works after you upload this file somewhere on the internet, e.g. to your website. Foodfoto Cam does not upload it for you.',
  'Η διεύθυνση όπου θα ανεβάσεις τη σελίδα':'The address where you will upload the page',
- 'Λήψη QR (PNG)':'Download QR (PNG)','Καρτελάκι τραπεζιού A6 (PDF)':'A6 table card (PDF)',
+ 'Λήψη QR (PNG)':'Download QR (PNG)','Φτιάξε το μενού σου':'Build your menu','τίτλοι, περιγραφές, τιμές, κατηγορίες':'titles, descriptions, prices, categories',
+ 'Διάλεξε πρότυπο':'Pick a template','5 στυλ, ακριβώς από κάτω':'5 styles, right below','Βάλε το QR στα τραπέζια':'Put the QR on the tables','ο πελάτης βλέπει το μενού στο κινητό':'guests see the menu on their phone',
+ 'Διόρθωσε όποτε θέλεις':'Edit any time','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο':'prices, photos, dishes, style · the QR stays the same','Πρότυπο':'Template','Λευκό':'White','Μαύρο':'Black','Ταβέρνα':'Taverna','Μοντέρνο':'Modern',
+ 'Χρώμα μαγαζιού':'Shop colour','Δες όλα τα πρότυπα ↗':'See all templates ↗','Καρτελάκι τραπεζιού A6 (PDF)':'A6 table card (PDF)',
  'Γράψε μια διεύθυνση σαν https://www.to-magazi-sou.gr/menu.html':'Enter an address like https://www.your-shop.com/menu.html',
  'Σκάναρε το QR με το κινητό σου για να ελέγξεις ότι ανοίγει τη σελίδα, πριν το τυπώσεις.':'Scan the QR code with your phone to check that it opens the page before you print it.',
  'Ετοιμάζω τη σελίδα…':'Preparing the page…','Έτοιμη η σελίδα: {f} · {s}':'Page ready: {f} · {s}',
@@ -215,14 +218,24 @@ async function compress(url,max,q,bg){const im=await loadImg(url);if(!im)return 
   c=mk(Math.max(1,Math.round(im.naturalWidth*s)),Math.max(1,Math.round(im.naturalHeight*s))),x=c.getContext('2d');
   if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   return {src:bg?c.toDataURL('image/jpeg',q):c.toDataURL('image/png'),w:c.width,h:c.height}}
-/* o: {shop, sub, items:[{title|name, price, desc, url}], logo (data URL) } → HTML string */
+/* menu themes (same names as the hosted viewer at foodfoto.gr/m/) */
+const THEMES=[['blanc','Λευκό'],['noir','Μαύρο'],['taverna','Ταβέρνα'],['cafe','Café'],['modern','Μοντέρνο']];
+function themeCss(th,col){col=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#1f6f5c';
+  const T={noir:{bg:'#0b0a09',card:'#1a1714',ink:'#f5efe4',mut:'#b3a998',acc:'#c9a86a',h:'italic 500 clamp(30px,8vw,44px)/1.15 Georgia,"Times New Roman",serif',body:'background-image:radial-gradient(120% 50% at 50% -10%,#221d17 0,#0b0a09 60%);background-attachment:fixed',art:'background:linear-gradient(180deg,#1d1a16,#141210);border:1px solid #2a2622;box-shadow:0 18px 40px -24px #000'},
+   blanc:{bg:'#ffffff',card:'#ffffff',ink:'#1b1b1b',mut:'#7a7a7a',acc:'#1b1b1b',h:'400 clamp(26px,7vw,38px)/1.15 Didot,"Bodoni 72",Georgia,serif;letter-spacing:.06em;text-transform:uppercase',body:'',art:'border:0;box-shadow:none;text-align:center',extra:'.row{flex-direction:column;align-items:center;gap:4px}h2{flex:none;font:500 19px Georgia,serif}.pr{color:#777;font-weight:400}'},
+   taverna:{bg:'#f5ecd9',card:'#fbf6ea',ink:'#3b2a1e',mut:'#7a5a43',acc:'#b5523b',h:'700 clamp(28px,7vw,40px)/1.15 Georgia,"Times New Roman",serif;color:#b5523b',body:'',art:'border:1px solid #e2cfb2;box-shadow:0 10px 24px -18px rgba(80,50,20,.5)',extra:'h2{font-family:Georgia,serif}.rule{background:#b5523b;height:3px;width:120px}'},
+   cafe:{bg:'#f3efe9',card:'#ffffff',ink:'#2c2620',mut:'#6b5d50',acc:'#a0643a',h:'600 clamp(28px,7vw,40px)/1.1 "Avenir Next",Avenir,-apple-system,sans-serif;letter-spacing:-.02em',body:'',art:'border:0;box-shadow:0 8px 22px -14px rgba(60,40,20,.45)',extra:'main{grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){main{grid-template-columns:repeat(3,1fr)}}h2{font-size:15px}.pr{font-size:15px}.row{flex-direction:column;align-items:flex-start;gap:2px}.tx p{font-size:13px}'},
+   modern:{bg:'#ffffff',card:'#f5f5f5',ink:'#1a1a1a',mut:'#666',acc:col,h:'800 clamp(30px,8vw,42px)/1.05 -apple-system,"Helvetica Neue",sans-serif;letter-spacing:-.03em',body:'',art:'border:0;box-shadow:none',extra:`header{background:${col};color:#fff;text-align:left;border-radius:0 0 28px 28px;margin-bottom:12px}header img{margin:0 0 14px}.sub{color:rgba(255,255,255,.8)}.rule{display:none}`}}[th]||null;
+  return T}
+/* o: {shop, sub, items:[{title|name, price, desc, url}], logo (data URL), theme, color } → HTML string */
 async function buildMenuHtml(o,onStep){
   const en=EN(),lang=en?'en':'el',shop=(o.shop||'').trim(),sub=(o.sub||'').trim(),items=(o.items||[]).filter(m=>m&&m.url);
+  const TH=themeCss(o.theme||'noir',o.color)||themeCss('noir');
   const out=[];for(let i=0;i<items.length;i++){if(onStep)onStep(i,items.length);
-    const im=await compress(items[i].url,960,.72,'#1a1714');if(im)out.push({im,t:titleOf(items[i]),p:price(items[i].price),d:(items[i].desc||'').trim()});await sleep(0)}
+    const im=await compress(items[i].url,960,.72,TH.card);if(im)out.push({im,t:titleOf(items[i]),p:price(items[i].price),d:(items[i].desc||'').trim()});await sleep(0)}
   let logo=null;if(o.logo){const l=await compress(o.logo,360,.9,null);if(l)logo=l}
   const title=(shop?shop+' · ':'')+tr('Μενού');
-  const css=`*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#0b0a09;color:#f5efe4;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  let css=`*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#0b0a09;color:#f5efe4;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 background-image:radial-gradient(120% 50% at 50% -10%,#221d17 0,#0b0a09 60%);background-attachment:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{text-align:center;padding:36px 20px 18px}header img{display:block;margin:0 auto 14px;max-width:150px;max-height:86px;object-fit:contain}
 h1{margin:0;font:italic 500 clamp(30px,8vw,44px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:.01em}
@@ -234,10 +247,11 @@ article img{display:block;width:100%;height:auto;background:#1a1714}.tx{padding:
 .pr{flex:none;color:#c9a86a;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tx p{margin:6px 0 0;color:#b3a998;font-size:15px}
 footer{text-align:center;padding:10px 20px 34px;color:#7d7466;font-size:12px;letter-spacing:.04em}footer a{color:#c9a86a;text-decoration:none}`;
+  if(TH.acc!=='#c9a86a'||TH.bg!=='#0b0a09'){css+=`body{background:${TH.bg};color:${TH.ink};${TH.body?TH.body+';':'background-image:none'}}h1{font:${TH.h}}.sub,.tx p{color:${TH.mut}}.pr,footer a{color:${TH.acc}}.rule{background:${TH.acc}}article{background:${TH.card};${TH.art}}article img{background:${TH.card}}footer{color:${TH.mut}}`+(TH.extra||'')}
   const art=out.map(d=>`<article><img src="${d.im.src}" width="${d.im.w}" height="${d.im.h}" alt="${esc(d.t)}" loading="lazy"><div class="tx"><div class="row"><h2>${esc(d.t)}</h2>${d.p?`<span class="pr">${esc(d.p)}</span>`:''}</div>${d.d?`<p>${esc(d.d)}</p>`:''}</div></article>`).join('\n');
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
-<title>${esc(title)}</title><meta name="theme-color" content="#0b0a09"><meta name="generator" content="Foodfoto Cam v${VER} (build ${BUILD}) · foodfoto.gr">
+<title>${esc(title)}</title><meta name="theme-color" content="${o.theme==='modern'?TH.acc:TH.bg}"><meta name="generator" content="Foodfoto Cam v${VER} (build ${BUILD}) · foodfoto.gr">
 <style>${css}</style></head><body>
 <header>${logo?`<img src="${logo.src}" alt="${esc(shop||'Logo')}">`:''}<h1>${esc(shop||tr('Μενού'))}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="rule"></div></header>
 <main>
@@ -298,8 +312,19 @@ function openQR(){const items=menu().map(ensureMeta);
   const cv=el('canvas',{cls:'ffm-qrc',width:'10',height:'10','aria-label':'QR'});const qrBox=el('div',{cls:'ffm-qrbox',hidden:true},[cv]);
   const pngB=el('button',{type:'button',cls:'btnR',text:tr('Λήψη QR (PNG)'),disabled:true}),pdfB=el('button',{type:'button',text:tr('Καρτελάκι τραπεζιού A6 (PDF)'),disabled:true});
   const st2=el('p',{cls:'ffm-st',role:'status','aria-live':'polite'});
+  let theme=THEMES.some(t=>t[0]===pref.theme)?pref.theme:'noir',color=pref.color||'#1f6f5c';
+  const steps=el('ol',{cls:'ffm-steps'},[
+    ['Φτιάξε το μενού σου','τίτλοι, περιγραφές, τιμές, κατηγορίες'],['Διάλεξε πρότυπο','5 στυλ, ακριβώς από κάτω'],
+    ['Βάλε το QR στα τραπέζια','ο πελάτης βλέπει το μενού στο κινητό'],['Διόρθωσε όποτε θέλεις','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο']
+  ].map(([a,b])=>el('li',{},[el('b',{text:tr(a)}),el('span',{text:tr(b)})])));
+  const thRow=el('div',{cls:'ffm-themes',role:'radiogroup','aria-label':tr('Πρότυπο')},THEMES.map(([k,l])=>el('button',{type:'button',cls:'ffm-th th-'+k,'data-k':k,role:'radio'},[el('i'),el('span',{text:tr(l)})])));
+  const colI=el('input',{type:'color',value:color,'aria-label':tr('Χρώμα μαγαζιού'),cls:'ffm-col'});
+  const thSee=el('a',{cls:'ffm-a',target:'_blank',rel:'noopener',href:'https://www.foodfoto.gr/m/protypa/',text:tr('Δες όλα τα πρότυπα ↗')});
+  const paintTh=()=>{[...thRow.children].forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===theme)));colI.hidden=theme!=='modern'};paintTh();
   m.body.append(
     el('p',{cls:'ffm-note',text:tr('Μια σελίδα μενού για κινητά, με τις φωτογραφίες, τις τιμές και τις περιγραφές σου, και ένα QR για τα τραπέζια.')}),
+    steps,
+    el('h3',{text:tr('Πρότυπο')}),thRow,el('div',{cls:'ffm-row ffm-thx'},[colI,thSee]),
     el('label',{cls:'ffm-f',for:'ffmShop'},[el('span',{text:tr('Όνομα καταστήματος')}),shop]),
     el('label',{cls:'ffm-f',for:'ffmSub'},[el('span',{text:tr('Δεύτερη γραμμή')}),sub]),
     el('h3',{text:tr('1. Η σελίδα του μενού')}),thumbs,el('div',{cls:'ffm-row'},[editB]),
@@ -309,17 +334,19 @@ function openQR(){const items=menu().map(ensureMeta);
     el('label',{cls:'ffm-f',for:'ffmUrl'},[el('span',{text:tr('Η διεύθυνση όπου θα ανεβάσεις τη σελίδα')}),url]),
     qrBox,el('div',{cls:'ffm-row'},[pngB,pdfB]),st2,
     el('p',{cls:'ffm-note',text:tr('Σκάναρε το QR με το κινητό σου για να ελέγξεις ότι ανοίγει τη σελίδα, πριν το τυπώσεις.')}));
-  const save=()=>lsSet(QKEY,{shop:shop.value.trim(),sub:sub.value.trim(),url:url.value.trim()});
+  const save=()=>lsSet(QKEY,{shop:shop.value.trim(),sub:sub.value.trim(),url:url.value.trim(),theme,color});
   let page=null,pvUrl=null,q=null,qUrl='';
   m.cleanup.push(()=>{if(pvUrl)URL.revokeObjectURL(pvUrl)});
   const stale=()=>{page=null;shB.hidden=true;pvB.hidden=true;status(st1,'')};
   [shop,sub].forEach(i=>i.addEventListener('input',()=>{save();stale()}));
+  thRow.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;theme=b.dataset.k;paintTh();save();stale();track('qr-theme-'+theme)});
+  colI.addEventListener('input',()=>{color=colI.value;save();stale()});
   const ed=i=>{closeModal();openEdit(i)};
   thumbs.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)ed(+b.dataset.i)});editB.addEventListener('click',()=>ed(0));
   editB.disabled=!items.length;
   async function make(){if(!menu().length){status(st1,tr('Πρόσθεσε πρώτα πιάτα στο «Το μενού μου».'),true);return null}
     status(st1,tr('Ετοιμάζω τη σελίδα…'));htmlB.disabled=true;
-    try{const html=await buildMenuHtml({shop:shop.value,sub:sub.value,items:menu(),logo:logoSrc()});
+    try{const html=await buildMenuHtml({shop:shop.value,sub:sub.value,items:menu(),logo:logoSrc(),theme,color});
       const blob=new Blob([html],{type:'text/html'}),f=(fslug(shop.value)||'menu')+'-menu.html';
       page={blob,f};if(pvUrl)URL.revokeObjectURL(pvUrl);pvUrl=URL.createObjectURL(blob);pvB.href=pvUrl;pvB.hidden=false;
       shB.hidden=!canShareType('text/html');status(st1,tr('Έτοιμη η σελίδα: {f} · {s}',{f,s:fmtSize(blob.size)}));return page}

@@ -91,7 +91,7 @@ const slug=s=>{const g='αάβγδεέζηήθιίϊΐκλμνξοόπρσςτυ
 function msg(t){const m=$('ffmsMsg')||$('harmSt');if(m)m.textContent=t}
 async function exportProject(){if(!n()){msg(tr('Το μενού είναι άδειο.'));return}
   const shop=shopName(),d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  const data={ffcam:'menu-project',v:1,app:'Foodfoto Cam',by:'Lambros Kazan',saved:d.toISOString(),shop,items:S.menu.map(pick)};
+  const data={ffcam:'menu-project',v:1,app:'Foodfoto Cam',by:'Lambros Kazan',saved:d.toISOString(),shop,...(()=>{try{const q=JSON.parse(localStorage.getItem('ffcam_qr')||'{}');return q.theme?{theme:q.theme,color:q.color||''}:{}}catch(e){return {}}})(),items:S.menu.map(pick)};
   const name=(slug(shop)||'foodfoto')+'-menu-'+stamp+'.json';
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
