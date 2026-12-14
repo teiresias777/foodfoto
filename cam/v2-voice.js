@@ -5,7 +5,8 @@
 (function(){
   const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const syn=window.speechSynthesis; if(!syn) return;
-  const st={on:LS('ffv_on')!=='0', fun:LS('ffv_fun')==='1', last:{}, lastAny:0, betas:[], ok:0, angOk:false};
+  const FUN_ENABLED=false; /* v1.01: the fun style is kept for later, not offered yet */
+  const st={on:LS('ffv_on')!=='0', fun:FUN_ENABLED&&LS('ffv_fun')==='1', last:{}, lastAny:0, betas:[], ok:0, angOk:false};
   const L=()=>document.documentElement.lang==='en'?'en':'el';
   const P={
     el:{
@@ -86,7 +87,7 @@
     const show=()=>{d.hidden=hud.hidden};new MutationObserver(show).observe(hud,{attributes:true,attributeFilter:['hidden']});show()}
   function label(){const a=document.getElementById('ffvOn'),b=document.getElementById('ffvFun');if(!a)return;const en=L()==='en';
     a.textContent=(st.on?'🔊 ':'🔇 ')+(en?'Voice':'Φωνή');a.setAttribute('aria-pressed',st.on);
-    b.textContent='😄 '+(en?'Fun':'Αστεία');b.setAttribute('aria-pressed',st.fun);b.hidden=!st.on}
+    b.textContent='😄 '+(en?'Fun':'Αστεία');b.setAttribute('aria-pressed',st.fun);b.hidden=!st.on||!FUN_ENABLED}
   /* iPhone: speech must start inside a tap → unlock on the camera button */
   const cam=document.getElementById('camBtn');
   if(cam) cam.addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch(e){}
