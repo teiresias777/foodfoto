@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Voice coach · v1.03 · build 20261214.2055 · by Lambros Kazan
+/* Foodfoto Cam · Voice coach · v1.04 · build 20261214.2100 · by Lambros Kazan
    A photographer-teacher in your ear, using the phone's own voice (speechSynthesis), Greek or English with the page.
    Live: angle in degrees, light level and direction, colour cast (warm, cool, green, magenta), the dish's colours,
    contrast, burnt highlights, framing, steadiness. Teacher mode adds the next step, what the app can do, and short lessons.
@@ -16,6 +16,8 @@
              en:{red:'red',orange:'orange',yellow:'yellow',green:'green',teal:'teal',blue:'blue',purple:'purple',pink:'pink',brown:'brown',white:'white',black:'black',grey:'grey',beige:'beige'}};
   const T={
    el:{
+    welcome:'Καλωσόρισες στο Foodfoto Cam. Διάλεξε τι θα φωτογραφίσεις, και μετά πάτα «Άνοιξε την κάμερα».',
+    welcomeShort:'Καλωσόρισες στο Foodfoto Cam.',
     start:'Γεια σου, είμαι ο φωτογράφος σου. Θα σου λέω τι βλέπω και τι να διορθώσεις. Πρώτα, βάλε το πιάτο κοντά σε παράθυρο, με το φως από το πλάι.',
     angNow:'Είσαι στις {a} μοίρες. Θέλουμε {t}.',
     up:['Σήκωσε λίγο το κινητό, να δει πιο πολύ από πάνω.','Λίγο πιο ψηλά.'], down:['Χαμήλωσε λίγο το κινητό, πιο κοντά στο ύψος του πιάτου.','Λίγο πιο χαμηλά.'],
@@ -69,6 +71,8 @@
     on:'Η φωνή είναι ανοιχτή.', teachOn:'Λειτουργία δασκάλου. Θα σου λέω περισσότερα.', teachOff:'Θα μιλάω μόνο για διορθώσεις.'
    },
    en:{
+    welcome:'Welcome to Foodfoto Cam. Pick what you\u2019re shooting, then tap Open camera.',
+    welcomeShort:'Welcome to Foodfoto Cam.',
     start:'Hi, I\u2019m your photographer. I\u2019ll tell you what I see and what to fix. First, put the dish near a window, with light from the side.',
     angNow:'You are at {a} degrees. We want {t}.',
     up:['Tilt the phone up a little, to see more from above.','A little higher.'], down:['Lower the phone a little, closer to plate height.','A little lower.'],
@@ -168,8 +172,14 @@
   /* iPhone: speech must start inside a tap */
   const unlock=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch(e){}};
   ui();
+  /* welcome: phones only allow speech after a tap, so it is said on the first tap of the visit */
+  const SSG=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},SSS=k=>{try{sessionStorage.setItem(k,'1')}catch(e){}};
+  let welcomed=SSG('ffv_welcome')==='1';
+  document.addEventListener('pointerdown',e=>{if(welcomed||!st.on)return;if(e.target.closest('#camBtn,#ffv,#ffvSee'))return;
+    welcomed=true;SSS('ffv_welcome');unlock();setTimeout(()=>speak(tx('welcome'),true),150)},true);
   const cam=$('camBtn');if(cam)cam.addEventListener('click',()=>{unlock();ui();st.ok=0;st.angOk=false;st.hist=[];
-    setTimeout(()=>{if(st.on){speak(tx('start'),true);setTimeout(dishTips,5000)}},1600)},true);
+    const w=welcomed?'':tx('welcomeShort')+' ';welcomed=true;SSS('ffv_welcome');
+    setTimeout(()=>{if(st.on){speak(w+tx('start'),true);setTimeout(dishTips,6000)}},1600)},true);
   const sh=$('shutter');if(sh)sh.addEventListener('click',()=>setTimeout(()=>say('shot',tx('shot'),{cool:0,teach:true}),700));
   function dishTips(){let d;try{d=S.dish}catch(e){return}if(!d)return;st.dishK=d.k;
     if(EN()){const e=EN_DISH[d.k]||['this dish',''];say('dish',tx('dishSel',{n:e[0],tips:e[1]}),{cool:0,teach:true})}
