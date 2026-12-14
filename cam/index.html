@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #9
 <header class="top"><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f0e0d"/><circle cx="32.00" cy="32.00" r="18.90" fill="none" stroke="#c9a86a" stroke-width="3.2"/><g stroke="#c9a86a" stroke-width="1.9" stroke-linecap="round"><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(0)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(60)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(120)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(180)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(240)"/><path d="M-5.67 -16.82L9.83 -7.75" transform="translate(32.00 32.00) rotate(300)"/></g></svg></div>
   <div><h1>foodfoto.gr</h1><div style="font-size:13px;opacity:.8">Foodfoto Cam · by Lambros Kazan</div></div>
-  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.38 · build 20261214.2125</span>
+  <a href="https://www.foodfoto.gr/" class="morelink">← foodfoto.gr</a><span class="ver">v2.39 · build 20261214.2140</span>
 </div></header>
 <div class="wrap" hidden><nav class="steps" aria-label="Βήματα"><span id="st1" class="on">1 · Λήψη</span><span id="st2">2 · Βελτίωση</span><span id="st3">3 · Εξαγωγή</span></nav></div>
 
@@ -464,7 +464,7 @@ footer{padding:26px 0 80px;color:var(--mut);font-size:13px;text-align:center}
 
 <footer><div id="installTip">Βάλ' το στην αρχική οθόνη σαν εφαρμογή:
   <span style="display:inline-flex;gap:6px;vertical-align:middle;margin-left:4px"><button class="mini" id="insIos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg> iPhone</button><button class="mini" id="insAnd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Android</button></span>
-  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.38 · build 20261214.2125 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
+  <p id="insHelp" hidden style="margin:10px auto 0;max-width:420px;text-align:left;font-size:14px;line-height:1.5;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px"></p></div><br>© 2026 Lambros Kazan · All rights reserved<br>Foodfoto Cam v2.39 · build 20261214.2140 · <a href="help.html" style="color:inherit">Οδηγίες (Help)</a> · <a href="https://www.foodfoto.gr/#epikoinonia" style="color:inherit">Επαγγελματική φωτογράφιση: foodfoto.gr</a></footer>
 </main>
 
 <div class="coach" id="coach" hidden role="dialog" aria-label="Οδηγός εγκατάστασης"></div>
@@ -1302,7 +1302,8 @@ $('insAnd').addEventListener('click',async()=>{track('install-android');
   if(instEv){try{instEv.prompt();await instEv.userChoice}catch(e){}instEv=null;return}
   insHelp('<b>Android (Chrome)</b><br>1. Πάτα το μενού <b>⋮</b> πάνω δεξιά.<br>2. Πάτα <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>.<br>3. Επιβεβαίωσε. Το εικονίδιο του Foodfoto Cam εμφανίζεται στην οθόνη σου.')});
 /* plate circle selection (v1.18): manual ellipse instead of the automatic cut-out */
-S.sel=(()=>{try{return localStorage.getItem('ffcam_ai')==='1'?'ai':'auto'}catch(e){return 'auto'}})();S.el={x:.5,y:.55,s:60,r:62};
+/* v2.39: AI cut-out is the default (the colour-only cut fails when dish and table have similar colours); 'Χωρίς AI' is remembered if chosen */
+S.sel=(()=>{try{return localStorage.getItem('ffcam_ai')==='0'?'auto':'ai'}catch(e){return 'ai'}})();S.el={x:.5,y:.55,s:60,r:62};
 const MOBILE=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(navigator.deviceMemory&&navigator.deviceMemory<=4);
 const SEL=[['ai','✨ AI · καλύτερο'],['auto','Γρήγορο (πάτημα)'],['ell','Σχήμα με το χέρι']];
 function selUi(){$('bgMode').innerHTML=[['auto','Χωρίς AI'],['ai','✨ Με AI · καλύτερο']].map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');$('selMode').innerHTML=SEL.map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===S.sel}">${n}</button>`).join('');
@@ -1312,7 +1313,7 @@ function selUi(){$('bgMode').innerHTML=[['auto','Χωρίς AI'],['ai','✨ Με
    w.hidden=S.sel!=='auto';w.innerHTML=[['1','Όλο το πιάτο'],['0','Μόνο το φαγητό']].map(([k,n])=>`<button class="chip" data-w="${k}" aria-pressed="${(k==='1')===(S.whole!==false)}">${n}</button>`).join('')}
   $('ellRow').hidden=S.sel!=='ell';setRange('esz',S.el.s,S.el.s+'%');setRange('eh',S.el.r,S.el.r+'%');outC.style.touchAction=S.sel==='ell'&&S.bg!=='none'?'none':''}
 function setSel(k){
-  if(k==='ai'){try{localStorage.setItem('ffcam_ai','1')}catch(e){}}
+  try{if(k==='ai')localStorage.setItem('ffcam_ai','1');else if(k==='auto')localStorage.setItem('ffcam_ai','0')}catch(e){}
   $('aiAsk').hidden=true;S.sel=k;selUi();if(k==='ai'){if(S.bg!=='none'){S.conf=null;segment()}return}if(k==='ell'){if(S.view==='top'&&S.el.r===62)S.el.r=100;ellConf();buildMask();render()}else if(S.bg!=='none'){S.conf=null;segment()}}
 function ellConf(){if(!S.orig)return;const M=768,sc=Math.min(1,M/Math.max(work.width,work.height)),w=Math.round(work.width*sc),h=Math.round(work.height*sc);
   const rx=S.el.s/100*w/2,ry=Math.max(2,rx*S.el.r/100),cx=S.el.x*w,cy=S.el.y*h,d=new Float32Array(w*h);
