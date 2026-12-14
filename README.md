@@ -2,6 +2,7 @@
 foodfoto
 
 ## Foodfoto Cam · changelog
+- **v2.40 · build 20261214.2335** — Voice guide removed from the app (the code is kept in cam/v2-voice.js for later).
 - **v2.39 · build 20261214.2140** — The AI cut-out is now the default when changing the background (the colour-only cut lost parts of a dish whose colour is close to the table, e.g. a yellow bowl on wood). «Χωρίς AI» stays available and is remembered if chosen.
 - **v2.38 · build 20261214.2125** — Better dish recognition: MobileCLIP-S1 (Apple, fp16, ~43 MB, on the phone) compared with 90 dish and product names, incl. Greek dishes (freddo, frappé, souvlaki, gyros, moussaka, bougatsa, loukoumades). Labels and precomputed text embeddings in dish-clip.js. Replaces the Food-101 model.
 - **v2.37 · build 20261214.2100** — The voice says «Καλωσόρισες στο Foodfoto Cam» at the start of each visit (on the first tap, as phones require), voice coach v1.04.
