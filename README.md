@@ -2,5 +2,6 @@
 foodfoto
 
 ## Foodfoto Cam · changelog
+- **v2.36 · build 20261214.2055** — The 👁 "what do you see?" button is now separate, larger, gold-ringed and blinks (voice coach v1.03).
 - **v2.35 · build 20261214.2050** — Voice teacher (voice coach v1.02): reads light level and direction, colour cast (warm, cool, green, magenta), the dish's main colours and colour contrast, burnt highlights and black shadows, framing and busy backgrounds; teacher mode explains the next step, the app's features and short lessons; 👁 button for a full spoken reading. Buttons moved to the top centre of the camera view, between Light and Colour.
 - **v2.34 · build 20261214.2030** — Voice coach: spoken guidance while the camera is open (angle from the phone's tilt, light, shaking, "take the shot", a cheer after each photo). Uses the phone's own voice, Greek or English. 🔊 Voice button on the camera to turn it on/off. Help pages updated. A "fun" style is in the code but switched off for now.

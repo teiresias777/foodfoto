@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Voice coach · v1.02 · build 20261214.2105 · by Lambros Kazan
+/* Foodfoto Cam · Voice coach · v1.03 · build 20261214.2055 · by Lambros Kazan
    A photographer-teacher in your ear, using the phone's own voice (speechSynthesis), Greek or English with the page.
    Live: angle in degrees, light level and direction, colour cast (warm, cool, green, magenta), the dish's colours,
    contrast, burnt highlights, framing, steadiness. Teacher mode adds the next step, what the app can do, and short lessons.
@@ -146,10 +146,15 @@
   /* ---------- buttons: middle of the camera view, between Light and Colour ---------- */
   const css=document.createElement('style');css.textContent=`#ffv{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:2px;z-index:2}#pLight,#pCol{max-width:30%!important;font-size:12px}
   #ffv button{border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:1;padding:6px 5px;cursor:pointer}
-  #ffv button[aria-pressed="true"]{background:#c9a24a;color:#0f0e0d}#ffv button[hidden]{display:none}`;document.head.appendChild(css);
+  #ffv button[aria-pressed="true"]{background:#c9a24a;color:#0f0e0d}#ffv button[hidden]{display:none}
+  #ffvSee{position:absolute;top:40px;left:50%;transform:translateX(-50%);z-index:2;border:0;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:30px;line-height:1;padding:8px 12px;cursor:pointer;box-shadow:0 0 0 2px rgba(201,162,74,.75)}
+  #ffvSee[hidden]{display:none}#ffvSee span{display:inline-block;animation:ffvBlink 4.5s infinite;transform-origin:50% 55%}
+  @keyframes ffvBlink{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}96%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+  @media (prefers-reduced-motion:reduce){#ffvSee span{animation:none}}`;document.head.appendChild(css);
   function ui(){const hud=$('hud');if(!hud||$('ffv'))return;const d=document.createElement('div');d.id='ffv';
-    d.innerHTML='<button id="ffvOn"></button><button id="ffvTeach">🎓</button><button id="ffvSee">👁</button><button id="ffvSex"></button>';
-    const col=$('pCol');hud.insertBefore(d,col||null);label();
+    d.innerHTML='<button id="ffvOn"></button><button id="ffvTeach">🎓</button><button id="ffvSex"></button>';
+    const col=$('pCol');hud.insertBefore(d,col||null);
+    const eye=document.createElement('button');eye.id='ffvSee';eye.innerHTML='<span>👁</span>';hud.insertBefore(eye,col||null);label();
     $('ffvOn').onclick=()=>{st.on=!st.on;SS('ffv_on',st.on?'1':'0');label();if(st.on)say('on',tx('on'),{force:true});else{st.q=[];syn.cancel()}};
     $('ffvTeach').onclick=()=>{st.teach=!st.teach;SS('ffv_teach',st.teach?'1':'0');label();st.q=[];say('tm',tx(st.teach?'teachOn':'teachOff'),{force:true})};
     $('ffvSee').onclick=()=>{st.q=[];speak(report(),true)};
