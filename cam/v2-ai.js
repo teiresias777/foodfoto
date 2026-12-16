@@ -28,39 +28,66 @@
     [t('Θάλασσα', 'By the sea'), 'table by the sea in Greece, white and blue, bright summer light, sea softly visible in the background']
   ];
   const ASPECTS = [['1:1', 1], ['4:5', .8], ['5:4', 1.25], ['3:4', .75], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 1.5], ['9:16', 9 / 16], ['16:9', 16 / 9]];
+const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara', 'ff_lowkey_studio', 'ff_greek_white_table'];
   const FMTS = [['photo', t('Όπως η φωτό', 'As photo'), null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', t('Τετράγωνο', 'Square'), 1]];
-  const st = { credits: null, fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
+  const st = { use: 'menu', ready: 0, credits: null, fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
   const sets = () => { try { return JSON.parse(get(LS.sets) || '[]') } catch (e) { return [] } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- UI ---------- */
   const box = document.createElement('div'); box.id = 'xsBox';
   box.style.cssText = 'margin:22px 0 8px;padding:14px;border:1px solid #c9a86a;border-radius:14px;background:rgba(201,168,106,.06)';
+  /* v2.47: three clear steps; technical options live under «Για προχωρημένους» */
   box.innerHTML = `
-  <h3 style="font-size:18px;margin:0 0 4px">✨ AI Studio <small style="font-size:11px;opacity:.7">${t('δοκιμή · μόνο για σένα', 'test · only for you')}</small></h3>
-  <p class="note" style="text-align:left;margin:0 0 10px">${t('Το πιάτο σου σε σκηνή που περιγράφεις. Κράτα ένα αποτέλεσμα που σου αρέσει ως <b>setup</b> και τα επόμενα πιάτα βγαίνουν στο ίδιο στήσιμο.', 'Your dish in a scene you describe. Keep a result you like as a <b>setup</b> and your next dishes come out in the same set-up.')}</p>
-  <div id="xsKeyRow" class="row" style="gap:6px;flex-wrap:wrap"></div>
-  <div class="chips" id="xsMode" style="margin-top:8px"></div>
-  <p class="note" id="xsModeTxt" style="text-align:left;margin:4px 0 8px"></p>
-  <div class="chips" id="xsFmt" style="margin-top:6px"></div>
-  <div id="xsSetups"></div>
-  <div class="chips" id="xsReady" style="margin-top:6px"></div>
-  <textarea id="xsPrompt" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
-  <div class="row" style="justify-content:center;gap:8px;margin-top:8px">
-    <button class="btnR" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
-    <select id="xsModel" style="border-radius:10px;padding:6px"></select>
-  </div>
-  <p class="note" id="xsSt" aria-live="polite" style="text-align:left"></p>
-  <div id="xsRes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-  <div id="xsAfter" hidden style="margin-top:10px">
-    <div class="sl" id="xsRealRow"><label for="r_aireal">${t('Αληθινό πιάτο', 'Real dish')}</label><input type="range" id="r_aireal" min="0" max="100" value="100"><output id="o_aireal">100%</output></div>
-    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">
-      <button class="btnR" id="xsUse">${t('Χρήση ως τελική', 'Use as final')}</button>
-      <button id="xsKeep">${t('⭐ Κράτα αυτό το setup', '⭐ Keep this setup')}</button>
-      <button id="xsSave">${t('Αποθήκευση', 'Save')}</button>
+  <style>
+  #xsBox .xsH{display:flex;align-items:center;gap:8px;font-size:15px;margin:16px 0 8px}
+  #xsBox .xsH b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9a86a;color:#14110d;font-size:13px}
+  #xsBox .xsUse{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #xsBox .xsUse button{display:grid;gap:4px;justify-items:center;padding:12px 6px;border-radius:14px;font-size:13px;line-height:1.2;min-height:76px}
+  #xsBox .xsUse button span{font-size:24px}
+  #xsBox .xsUse button[aria-pressed=true],#xsBox .xsTiles button[aria-pressed=true]{outline:2px solid #c9a86a;background:#221d17}
+  #xsBox .xsTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #xsBox .xsTiles button{padding:6px;border-radius:14px;display:grid;gap:4px;font-size:12px;line-height:1.2}
+  #xsBox .xsTiles i{display:block;aspect-ratio:4/3;border-radius:10px;background-size:cover;background-position:center;font-style:normal;display:grid;place-items:center;font-size:22px}
+  #xsBox .xsGo{width:100%;font-size:17px;padding:14px}
+  #xsBox .xsMain{width:100%;font-size:16px;padding:12px;margin-top:8px}
+  #xsBox .xsSub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  #xsBox .xsSub button{font-size:13px;padding:10px 6px}
+  #xsBox details.xsAdv{margin-top:16px;font-size:13px}#xsBox details.xsAdv summary{opacity:.75;cursor:pointer}
+  </style>
+  <div style="display:flex;justify-content:flex-end"><span id="xsBadge" class="note" style="margin:0;font-size:13px"></span></div>
+  <div id="xsKeyRow" class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+  <div id="xsSteps">
+    <h4 class="xsH"><b>1</b>${t('Πού θα τη χρησιμοποιήσεις;', 'Where will you use it?')}</h4>
+    <div class="xsUse" id="xsUseFor"></div>
+    <h4 class="xsH"><b>2</b>${t('Διάλεξε στυλ', 'Pick a style')}</h4>
+    <div id="xsSetups"></div>
+    <div class="xsTiles" id="xsReady"></div>
+    <textarea id="xsPrompt" rows="3" hidden style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
+    <h4 class="xsH"><b>3</b>${t('Φτιάξε', 'Create')}</h4>
+    <button class="btnR xsGo" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
+    <p class="note" id="xsSt" aria-live="polite" style="text-align:left"></p>
+    <div id="xsRes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <div id="xsAfter" hidden>
+      <p class="note" style="text-align:left;margin:6px 0 0">${t('Πάτα αυτή που σου αρέσει, μετά:', 'Tap the one you like, then:')}</p>
+      <button class="btnR xsMain" id="xsSave">${t('⬇ Αποθήκευση', '⬇ Save')}</button>
+      <div class="xsSub">
+        <button id="xsKeep">${t('⭐ Ίδιο στυλ για όλα τα πιάτα', '⭐ Same style for all dishes')}</button>
+        <button id="xsUse">${t('📋 Βάλ’ τη στο μενού', '📋 Add to my menu')}</button>
+        <button id="xsSocB" style="grid-column:1/-1">${t('🏷️ Όνομα, τιμή & λεζάντα για social', '🏷️ Name, price & caption for social')}</button>
+      </div>
     </div>
   </div>
-  <p class="note" id="xsCost" style="text-align:right;font-size:11px;opacity:.7;margin-top:8px"></p>`;
+  <details class="xsAdv" id="xsAdv"><summary>${t('⚙️ Για προχωρημένους', '⚙️ Advanced')}</summary>
+    <div class="chips" id="xsMode" style="margin-top:8px"></div>
+    <p class="note" id="xsModeTxt" style="text-align:left;margin:4px 0 8px"></p>
+    <div class="chips" id="xsFmt" style="margin-top:6px"></div>
+    <div class="sl" id="xsRealRow"><label for="r_aireal">${t('Αληθινό πιάτο', 'Real dish')}</label><input type="range" id="r_aireal" min="0" max="100" value="100"><output id="o_aireal">100%</output></div>
+    <div class="row" style="gap:8px;margin-top:6px"><select id="xsModel" style="border-radius:10px;padding:6px"></select></div>
+    <div id="xsAcct" class="row" style="gap:6px;margin-top:8px"></div>
+    <p class="note" id="xsCost" style="font-size:11px;opacity:.7;margin-top:8px"></p>
+  </details>`;
+  box.id = 'xsBox';
   /* its own section, just before «Εξαγωγή» */
   const exp = $('aExp'); if (!exp) return;
   const acc = document.createElement('details'); acc.className = 'acc'; acc.name = 'acc'; acc.id = 'xsAI';
@@ -76,14 +103,17 @@
   function keyUi() {
     const R = $('xsKeyRow');
     if (own()) {
-      R.innerHTML = `<span class="note" style="margin:0">${t('🔑 Δικό σου κλειδί Gemini (δοκιμή)', '🔑 Your own Gemini key (test)')}</span><button id="xsKeyX" style="font-size:12px">${t('Αφαίρεση', 'Remove')}</button>`;
+      R.innerHTML = ''; R.hidden = true; $('xsSteps').hidden = false; $('xsAdv').hidden = false; $('xsBadge').textContent = t('🔑 δικό σου κλειδί', '🔑 own key');
+      $('xsAcct').innerHTML = `<button id="xsKeyX" style="font-size:12px">${t('Αφαίρεση δικού μου κλειδιού', 'Remove my own key')}</button>`;
       $('xsKeyX').onclick = () => { put(LS.key, null); keyUi() }; return;
     }
     if (tok()) {
-      R.innerHTML = `<span class="note" style="margin:0">✨ <b>${st.credits == null ? '…' : st.credits}</b> ${t('εικόνες AI διαθέσιμες', 'AI images left')}</span><button id="xsTokX" style="font-size:12px">${t('Αποσύνδεση', 'Sign out')}</button>`;
+      R.innerHTML = ''; R.hidden = true; $('xsSteps').hidden = false; $('xsAdv').hidden = false; $('xsBadge').innerHTML = `✨ <b>${st.credits == null ? '…' : st.credits}</b> ${t('εικόνες', 'images')}`;
+      $('xsAcct').innerHTML = `<button id="xsTokX" style="font-size:12px">${t('Αποσύνδεση', 'Sign out')}</button>`;
       $('xsTokX').onclick = () => { if (confirm(t('Να αποσυνδεθεί αυτή η συσκευή; Κράτα τον κωδικό σου για να ξαναμπείς.', 'Sign this device out? Keep your code to sign in again.'))) { put(LS.tok, null); st.credits = null; keyUi() } };
       if (st.credits == null) balance(); return;
     }
+    R.hidden = false; $('xsSteps').hidden = true; $('xsAdv').hidden = true; $('xsBadge').textContent = ''; $('xsAcct').innerHTML = '';
     R.innerHTML = `<div style="width:100%"><p class="note" style="text-align:left;margin:0 0 6px">${t('🎁 <b>20 δωρεάν εικόνες AI</b> — γράψε το email σου:', '🎁 <b>20 free AI images</b> — enter your email:')}</p>
       <div class="row" style="gap:6px;margin:0"><input id="xsMail" type="email" autocomplete="email" placeholder="email" style="flex:1;min-width:180px;border-radius:10px;padding:8px"><button class="btnR" id="xsTrial">${t('Ξεκίνα', 'Start')}</button></div>
       <p class="note" style="text-align:left;margin:6px 0 0;font-size:12px"><a href="#" id="xsHaveTok" style="color:inherit">${t('Έχω κωδικό', 'I have a code')}</a> · <a href="#" id="xsHaveKey" style="color:inherit;opacity:.6">${t('Έχω δικό μου κλειδί Gemini', 'I have my own Gemini key')}</a></p></div>`;
@@ -124,7 +154,7 @@
   function setupsUi() {
     const L = sets();
     $('xsSetups').innerHTML = !L.length ? '' :
-      `<p class="note" style="text-align:left;margin:4px 0">${t('⭐ Τα setup μου (πάτα για να το χρησιμοποιήσεις):', '⭐ My setups (tap one to use it):')}</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">` +
+      `<p class="note" style="text-align:left;margin:4px 0">${t('⭐ Τα στυλ μου:', '⭐ My styles:')}</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">` +
       L.map((s, i) => `<div style="flex:0 0 auto;text-align:center;width:92px"><img src="${s.ref}" data-i="${i}" style="width:92px;height:92px;object-fit:cover;border-radius:10px;cursor:pointer;outline:${st.setup === i ? '3px solid #c9a86a' : 'none'}" alt="${esc(s.name)}"><div style="font-size:11px;line-height:1.2">${esc(s.name)} <a href="#" data-x="${i}" style="color:inherit;opacity:.6">✕</a></div></div>`).join('') + '</div>';
   }
   function fmtUi() { $('xsFmt').innerHTML = FMTS.map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === st.fmt}">${n}</button>`).join('') }
@@ -138,18 +168,27 @@
     x.filter = 'blur(40px)'; x.drawImage(src, -cw * .1, -ch * .1, cw * 1.2, ch * 1.2); x.filter = 'none'; x.drawImage(src, ox, oy);
     return { c, x: ox, y: oy, w: W, h: H };
   }
-  function readyUi() { $('xsReady').innerHTML = READY.map(([n], i) => `<button class="chip" data-r="${i}">${n}</button>`).join('') }
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.45 · by Lambros Kazan` }
+  function readyUi() {
+    $('xsReady').innerHTML = READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
+      `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button>`;
+    $('xsPrompt').hidden = st.ready !== 'c';
+  }
+  const USES = [['menu', '📋', t('Μενού / Wolt', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
+  function useUi() { $('xsUseFor').innerHTML = USES.map(([k, ic, n]) => `<button data-u="${k}" aria-pressed="${st.use === k}"><span>${ic}</span>${n}</button>`).join('') }
+  $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
+  $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };
+  (function hideSoc(n) { const s = $('xsSoc'); if (s) { if (!s.dataset.shown) s.hidden = true } else if (n < 50) setTimeout(() => hideSoc(n + 1), 100) })(0);
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.47 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
   $('xsMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; modeUi(); showPick() };
-  $('xsReady').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('xsPrompt').value = READY[+b.dataset.r][1] };
+  $('xsReady').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.setup = null; st.ready = b.dataset.r === 'c' ? 'c' : +b.dataset.r; if (st.ready !== 'c') $('xsPrompt').value = READY[st.ready][1]; else { $('xsPrompt').value = ''; setTimeout(() => $('xsPrompt').focus(), 30) } readyUi(); setupsUi() };
   $('xsSetups').onclick = e => {
     const x = e.target.closest('[data-x]'); if (x) { e.preventDefault(); const L = sets(); L.splice(+x.dataset.x, 1); put(LS.sets, JSON.stringify(L)); st.setup = null; setupsUi(); return }
     const im = e.target.closest('img[data-i]'); if (!im) return; const i = +im.dataset.i; st.setup = st.setup === i ? null : i;
     if (st.setup != null) { const s = sets()[i]; $('xsPrompt').value = s.prompt; st.mode = s.mode || st.mode; modeUi() }
-    setupsUi();
+    if (st.setup != null) st.ready = null; readyUi(); setupsUi();
   };
   $('r_aireal').oninput = e => { st.real = +e.target.value; $('o_aireal').textContent = st.real + '%'; showPick() };
 
@@ -245,7 +284,7 @@
   }
   if (window.FFApp) window.FFApp.post.push(() => { if (!st.keepPrev) prevOff() });
   ['fCam', 'fLib', 'fMulti'].forEach(id => { const f = $(id); if (f) f.addEventListener('change', prevOff) });
-  $('xsUse').onclick = () => { if (st.pick < 0) return; const u = view.toDataURL('image/jpeg', .92); prevOn(u); $('fin').src = u; acc.open = true; $('xsSt').textContent = t('Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.', 'Set as final — find it in Export, for your menu or sharing.') };
+  $('xsUse').onclick = () => { if (st.pick < 0) return; const u = view.toDataURL('image/jpeg', .92); prevOn(u); $('fin').src = u; acc.open = true; try { window.FFApp.addToMenu() } catch (e) {} $('xsSt').textContent = t('📋 Μπήκε στο μενού σου (θα το βρεις στην «Εξαγωγή»).', '📋 Added to your menu (you will find it in Export).') };
   /* v2.42: iPhone ignores download links in the app — use the share sheet («Αποθήκευση εικόνας»), else a download, else long-press */
   function blobOf(u) { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }) }
   $('xsSave').onclick = () => {
@@ -260,12 +299,12 @@
   };
   function longPress(u) { const el = $('xsRes').children[st.pick]; if (el) { el.src = u; el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } $('xsSt').textContent = t('Πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση εικόνας».', 'Press and hold the image and choose “Save Image”.') }
   $('xsKeep').onclick = () => {
-    if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt(t('Όνομα για το setup (π.χ. «Κυρίως · μαύρο»):', 'Name for this setup (e.g. “Mains · black”):'), 'Setup ' + (sets().length + 1)));
+    if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt(t('Όνομα για το στυλ (π.χ. «Κυρίως · μαύρο»):', 'Name for this style (e.g. “Mains · black”):'), t('Στυλ ', 'Style ') + (sets().length + 1)));
     if (!name) return; const L = sets(); L.unshift({ name, prompt: $('xsPrompt').value.trim(), mode: st.mode, ref: scaled(view, 768, 'image/jpeg', .85) });
     while (L.length > 8) L.pop();
     try { localStorage.setItem(LS.sets, JSON.stringify(L)) } catch (e) { L.pop(); put(LS.sets, JSON.stringify(L)) }
-    st.setup = 0; setupsUi(); $('xsSt').textContent = t(`⭐ Κράτησα το setup «${name}». Στο επόμενο πιάτο είναι ήδη επιλεγμένο.`, `⭐ Saved setup “${name}”. It is already selected for your next dish.`);
+    st.setup = 0; setupsUi(); $('xsSt').textContent = t(`⭐ Κράτησα το στυλ «${name}». Φωτογράφισε το επόμενο πιάτο — θα βγει στο ίδιο στήσιμο.`, `⭐ Saved style “${name}”. Shoot your next dish — it will come out in the same set-up.`);
   };
 
-  keyUi(); modeUi(); fmtUi(); setupsUi(); readyUi(); costUi();
+  keyUi(); modeUi(); fmtUi(); useUi(); setupsUi(); readyUi(); costUi(); if (!$('xsPrompt').value) $('xsPrompt').value = READY[0][1];
 })();
