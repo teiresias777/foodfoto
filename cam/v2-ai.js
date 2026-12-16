@@ -114,20 +114,14 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
       if (st.credits == null) balance(); return;
     }
     R.hidden = false; $('xsSteps').hidden = true; $('xsAdv').hidden = true; $('xsBadge').textContent = ''; $('xsAcct').innerHTML = '';
-    R.innerHTML = `<div style="width:100%"><p class="note" style="text-align:left;margin:0 0 6px">${t('🎁 <b>20 δωρεάν εικόνες AI</b> — γράψε το email σου:', '🎁 <b>20 free AI images</b> — enter your email:')}</p>
-      <div class="row" style="gap:6px;margin:0"><input id="xsMail" type="email" autocomplete="email" placeholder="email" style="flex:1;min-width:180px;border-radius:10px;padding:8px"><button class="btnR" id="xsTrial">${t('Ξεκίνα', 'Start')}</button></div>
-      <p class="note" style="text-align:left;margin:6px 0 0;font-size:12px"><a href="#" id="xsHaveTok" style="color:inherit">${t('Έχω κωδικό', 'I have a code')}</a> · <a href="#" id="xsHaveKey" style="color:inherit;opacity:.6">${t('Έχω δικό μου κλειδί Gemini', 'I have my own Gemini key')}</a></p></div>`;
-    $('xsTrial').onclick = async () => {
-      const m = $('xsMail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $('xsSt').textContent = t('Γράψε ένα σωστό email.', 'Enter a valid email.'); return }
-      const btn = $('xsTrial'); btn.disabled = true;
-      try { const r = await fetch(WORKER + '/ai/trial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m }) }); const j = await r.json().catch(() => ({}));
-        if (r.ok && j.token) { put(LS.tok, j.token); st.credits = j.credits; keyUi(); $('xsSt').textContent = t('🎉 Έτοιμο! Ο κωδικός σου: ', '🎉 Ready! Your code: ') + j.token + t(' — κράτα τον για άλλη συσκευή.', ' — keep it for another device.') }
-        else $('xsSt').textContent = r.status === 409 ? t('Αυτό το email έχει ήδη πάρει τις δωρεάν εικόνες. Αν έχεις τον κωδικό, πάτα «Έχω κωδικό».', 'This email already used the free images. If you have your code, tap «I have a code».') : t('Σφάλμα: ', 'Error: ') + (j.error || r.status);
-      } catch (e) { $('xsSt').textContent = t('Δεν υπάρχει σύνδεση.', 'No connection.') }
-      if (document.body.contains(btn)) btn.disabled = false;
+    /* v2.48: closed for now — no free sign-ups; only with an access code (Lambros's own Gemini key or a code he made) */
+    R.innerHTML = `<div style="width:100%"><p class="note" style="text-align:left;margin:0 0 6px">${t('🔒 Το AI Studio είναι προς το παρόν κλειστό. Μόνο με κωδικό πρόσβασης:', '🔒 AI Studio is closed for now. Access code only:')}</p>
+      <div class="row" style="gap:6px;margin:0"><input id="xsCode" type="password" autocomplete="off" placeholder="${t('κωδικός πρόσβασης', 'access code')}" style="flex:1;min-width:180px;border-radius:10px;padding:8px"><button class="btnR" id="xsCodeOk">OK</button></div></div>`;
+    $('xsCodeOk').onclick = () => {
+      const v = $('xsCode').value.trim(); if (v.length < 10) return;
+      if (/^AIza/.test(v)) put(LS.key, v); else { put(LS.tok, v); st.credits = null }
+      keyUi();
     };
-    $('xsHaveTok').onclick = e => { e.preventDefault(); const v = (prompt(t('Ο κωδικός σου:', 'Your code:')) || '').trim(); if (v.length > 10) { put(LS.tok, v); st.credits = null; keyUi() } };
-    $('xsHaveKey').onclick = e => { e.preventDefault(); const v = (prompt(t('Κλειδί Gemini API (μένει μόνο σε αυτή τη συσκευή):', 'Gemini API key (stays on this device):')) || '').trim(); if (v.length > 20) { put(LS.key, v); keyUi() } };
   }
   /* one door to Gemini for AI Studio and Social: own key → Google; otherwise → Foodfoto server with credits */
   async function callGemini(model, body) {
@@ -138,7 +132,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
       const left = r.headers.get('X-Credits-Left'); if (left != null) { st.credits = +left; keyUi() }
       if (r.status === 402) { st.credits = 0; keyUi(); throw new Error(t('Τελείωσαν οι εικόνες AI σου. Για περισσότερες: foodfoto.gr', 'You are out of AI images. For more: foodfoto.gr')) }
       if (r.status === 429) throw new Error(t('Πολλά αιτήματα μαζί — περίμενε ένα λεπτό.', 'Too many requests — wait a minute.'));
-    } else throw new Error(t('Γράψε πρώτα το email σου για τις δωρεάν εικόνες.', 'Enter your email first for the free images.'));
+    } else throw new Error(t('Βάλε πρώτα τον κωδικό πρόσβασης.', 'Enter the access code first.'));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
     return j;
@@ -178,7 +172,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
   $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };
   (function hideSoc(n) { const s = $('xsSoc'); if (s) { if (!s.dataset.shown) s.hidden = true } else if (n < 50) setTimeout(() => hideSoc(n + 1), 100) })(0);
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.47 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.48 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
@@ -233,7 +227,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
 
   /* ---------- run ---------- */
   $('xsGo').onclick = async () => {
-    if (st.busy) return; if (!window.FFAI.ready()) { $('xsSt').textContent = t('Γράψε πρώτα το email σου για τις δωρεάν εικόνες.', 'Enter your email first for the free images.'); return }
+    if (st.busy) return; if (!window.FFAI.ready()) { $('xsSt').textContent = t('Βάλε πρώτα τον κωδικό πρόσβασης.', 'Enter the access code first.'); return }
     if (!own() && $('xsModel').value === 'gemini-3-pro-image') $('xsModel').value = MODELS[0]; const key = null;
     const A = window.FFApp; if (!A || !A.S.orig || !A.outC.width) { $('xsSt').textContent = t('Βγάλε ή άνοιξε πρώτα μια φωτογραφία πιάτου.', 'Take or open a dish photo first.'); return }
     st.busy = true; $('xsGo').disabled = true; st.results = []; st.pick = -1; $('xsRes').innerHTML = ''; $('xsAfter').hidden = true;

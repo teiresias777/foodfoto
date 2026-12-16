@@ -163,7 +163,7 @@
     const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim(); if (!t) throw new Error('Κενή απάντηση'); return t;
   }
   $('scCapB').onclick = async () => {
-    const key = null; if (!(window.FFAI && window.FFAI.ready())) { $('scSt').textContent = 'Γράψε πρώτα το email σου στο ✨ AI Studio (20 δωρεάν εικόνες).'; return }
+    const key = null; if (!(window.FFAI && window.FFAI.ready())) { $('scSt').textContent = 'Βάλε πρώτα τον κωδικό πρόσβασης στο ✨ AI Studio.'; return }
     const src = $('fin') && $('fin').src; if (!src) { $('scSt').textContent = 'Βγάλε πρώτα μια φωτογραφία.'; return }
     const shop = $('scShop').value.trim(), city = $('scCity').value.trim(), dish = $('scDish').value.trim(), price = $('scPrice').value.trim();
     let small = src; try { const im = await load(src), k = Math.min(1, 768 / Math.max(im.width, im.height)), c = mk(Math.round(im.width * k), Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); small = c.toDataURL('image/jpeg', .85) } catch (e) {}
