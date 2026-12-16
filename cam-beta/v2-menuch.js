@@ -1,0 +1,215 @@
+/* Foodfoto Cam · MENU chapter · v1.01 · build 20261217.0150 · by Lambros Kazan
+   A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
+   the dishes (order ↑/↓, name/price/description ✎, category, remove), and big tiles for
+   Κατάλογος PDF, Περιοδικό (catalogue straight in magazine style), QR μενού, Ενιαίο ύφος σε όλα,
+   Ιστορικό and «+ Πρόσθεσε πιάτο». The old buttons in Export stay; this is the menu's home.
+   Load at the end of <body>, after v2-ui.js (bottom bar), catalog.js, v2-menu.js, v2-menustore.js, v2-live.js. */
+(()=>{
+'use strict';
+const A=window.FFApp;if(!A||window.FFMenuCh)return;
+const VER='1.01',BUILD='20261217.0150';
+const $=id=>document.getElementById(id);
+const EN=()=>document.documentElement.lang==='en';
+const T={
+ 'Το μενού μου':'My menu','Κλείσιμο':'Close','πιάτα':'dishes','πιάτο':'dish',
+ 'Κατάλογος PDF':'PDF catalogue','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες':'Grid, Classic, Mosaic, Cards',
+ 'Περιοδικό':'Magazine','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο':'Cover, contents, back cover',
+ 'QR μενού':'QR menu','Το μενού στο κινητό του πελάτη':'The menu on the customer’s phone',
+ 'Ενιαίο ύφος σε όλα':'One look for all','Ίδιο φως και χρώμα σε όλα τα πιάτα':'Same light and colour on every dish',
+ 'Ιστορικό':'History','Οι τελευταίες φωτογραφίες σου':'Your latest photos',
+ '+ Πρόσθεσε πιάτο':'+ Add a dish','Πίσω στην κάμερα':'Back to the camera',
+ 'Τα πιάτα σου':'Your dishes','Πάτα τη φωτογραφία για όνομα, τιμή και περιγραφή.':'Tap the photo for name, price and description.',
+ 'Κατηγορία':'Category','π.χ. Ορεκτικά':'e.g. Starters','Χωρίς όνομα':'No name',
+ 'Πάνω':'Up','Κάτω':'Down','Επεξεργασία':'Edit','Αφαίρεση':'Remove','Σίγουρα;':'Sure?',
+ 'Αποθήκευση όλων':'Save all','Αρχείο μενού':'Menu file','Άδειασμα':'Empty the menu','Σίγουρα; Πάτα ξανά':'Sure? Tap again',
+ 'Το μενού σου είναι άδειο':'Your menu is empty',
+ 'Φωτογράφισε ένα πιάτο και βελτίωσέ το.':'Photograph a dish and improve it.',
+ 'Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».':'In Export, tap “Add to menu”.',
+ 'Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.':'Add name and price: you get a catalogue, a magazine and a QR menu.',
+ 'Χρειάζονται τουλάχιστον 2 πιάτα.':'At least 2 dishes are needed.','Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.':'The catalogue is loading, try again in a moment.',
+ 'Άνοιγμα MENU':'Open MENU'
+};
+const tr=s=>EN()&&T[s]?T[s]:s;
+const menu=()=>Array.isArray(A.S.menu)?A.S.menu:[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const name=m=>{const t=m&&m.title!=null&&String(m.title).trim();if(t)return String(m.title);
+  try{if(window.FFCatalog&&FFCatalog._dishName)return FFCatalog._dishName(m.name)}catch(e){}return String((m&&m.name)||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ')};
+const price=p=>{try{return window.FFCatalog&&FFCatalog.niceprice?FFCatalog.niceprice(p):String(p||'')}catch(e){return String(p||'')}};
+function track(ev){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'cam-'+ev,title:ev,event:true})}catch(e){}}
+
+const IC={
+ book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 10.5h6"/></svg>',
+ mag:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><path d="M7 6h10M7 9h6"/><rect x="7" y="12" width="10" height="6.5" rx="1"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+ harm:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>',
+ add:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>',
+ plate:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><circle cx="12" cy="13" r="4"/><path d="M3 3v6M3 6h2M21 3v18"/></svg>'
+};
+
+/* ---------- styles ---------- */
+const css=document.createElement('style');css.id='mnuCss';css.textContent=`
+.tbar .mnu{flex:0 0 64px!important;width:64px;margin:0 0 0 4px;position:relative;align-self:center;min-height:54px!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#dcc088,#c9a86a)!important;color:#0f0e0d!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em;
+  box-shadow:0 4px 18px rgba(201,168,106,.35),inset 0 1px 0 rgba(255,255,255,.35);padding:0!important;display:grid!important;justify-items:center;align-content:center;gap:2px!important}
+.tbar .mnu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin:0}
+.tbar .mnu .n{position:absolute;top:-7px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0f0e0d;color:#d8bb80;border:1.5px solid #c9a86a;
+  font-size:11px;font-weight:700;letter-spacing:0;line-height:17px;text-align:center}
+.tbar .mnu .n[hidden]{display:none}
+.tbar .mnu.on{outline:2px solid #f4efe6;outline-offset:2px}
+#mnuCh{position:fixed;inset:0;z-index:66;background:var(--bg,#0f0e0d);color:var(--ink,#f4efe6);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:0 max(14px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-family:Commissioner,Jost,system-ui,sans-serif}
+#mnuCh[hidden]{display:none}
+#mnuCh .in{max-width:760px;margin:0 auto}
+#mnuCh .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 0 12px;background:linear-gradient(var(--bg,#0f0e0d) 82%,rgba(15,14,13,0))}
+#mnuCh .hd h2{flex:1;margin:0;font:600 13px/1.2 Commissioner,system-ui,sans-serif;letter-spacing:.2em;color:#c9a86a}
+#mnuCh .hd h2 b{display:block;font:italic 500 25px/1.15 "Noto Serif Display","Playfair Display",Georgia,serif;letter-spacing:0;color:var(--ink,#f4efe6);margin-top:3px}
+#mnuCh .hd .cnt{color:var(--mut,#a39a8c);font:500 14px Commissioner,system-ui,sans-serif;letter-spacing:0}
+#mnuCh .x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line,#302b25);background:var(--card,#1c1a17);color:inherit;font-size:18px;cursor:pointer}
+#mnuCh .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 18px}
+@media(min-width:640px){#mnuCh .tiles{grid-template-columns:repeat(3,1fr)}}
+#mnuCh .tile{display:grid;align-content:start;gap:6px;text-align:left;min-height:104px;padding:14px;border-radius:18px;border:1px solid var(--line,#302b25);
+  background:var(--card,#1c1a17);color:inherit;font:inherit;cursor:pointer}
+#mnuCh .tile svg{width:28px;height:28px;fill:none;stroke:#c9a86a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#mnuCh .tile b{font-size:16px;font-weight:600}#mnuCh .tile small{color:var(--mut,#a39a8c);font-size:12.5px;line-height:1.35}
+#mnuCh .tile.main{border-color:#c9a86a;background:linear-gradient(160deg,rgba(201,168,106,.16),rgba(201,168,106,.04))}
+#mnuCh .tile.add{border-style:dashed;border-color:#c9a86a}
+#mnuCh .tile[aria-disabled="true"]{opacity:.42}
+#mnuCh .st{min-height:1.2em;margin:-8px 0 12px;font-size:13px;color:var(--mut,#a39a8c)}
+#mnuCh h3{margin:6px 0 4px;font:600 12px Commissioner,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9a86a}
+#mnuCh .hint{margin:0 0 10px;font-size:13px;color:var(--mut,#a39a8c)}
+#mnuCh .list{display:grid;gap:8px}
+#mnuCh .dish{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:var(--card,#1c1a17);border:1px solid var(--line,#302b25)}
+#mnuCh .dish .ph{width:64px;height:64px;border-radius:10px;overflow:hidden;border:0;padding:0;background:#faf7f1;cursor:pointer}
+#mnuCh .dish .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#mnuCh .dish .tx{min-width:0;display:grid;gap:4px}
+#mnuCh .dish .nm{display:flex;gap:8px;align-items:baseline;min-width:0;font-weight:600;font-size:15px}
+#mnuCh .dish .nm .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mnuCh .dish .nm .pr{flex:none;color:#c9a86a;font-weight:600}
+#mnuCh .dish input{width:100%;min-height:34px;border-radius:9px;border:1px solid var(--line,#302b25);background:var(--bg,#0f0e0d);color:inherit;padding:0 9px;font:14px Commissioner,system-ui,sans-serif}
+#mnuCh .dish .bt{display:grid;grid-template-columns:repeat(2,40px);gap:4px}
+#mnuCh .dish .bt button{width:40px;height:34px;border-radius:9px;border:1px solid var(--line,#302b25);background:var(--bg,#0f0e0d);color:inherit;font-size:15px;cursor:pointer;padding:0}
+#mnuCh .dish .bt button:disabled{opacity:.3}
+#mnuCh .dish .bt .rm.warn{background:#7a2a1f;border-color:#b8432f;font-size:11px}
+#mnuCh .sec{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+#mnuCh .sec button{flex:1 1 130px;min-height:44px;border-radius:12px;border:1px solid var(--line,#302b25);background:var(--card,#1c1a17);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+#mnuCh .sec .clr.warn{background:#7a2a1f;border-color:#b8432f}
+#mnuCh .empty{padding:18px;border-radius:18px;border:1px dashed #c9a86a;background:rgba(201,168,106,.05);margin:4px 0 16px}
+#mnuCh .empty b{display:block;font:italic 500 21px/1.2 "Noto Serif Display",Georgia,serif;margin-bottom:10px}
+#mnuCh .empty ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45}
+#mnuCh .ft{margin:22px 0 0;text-align:center;font-size:11px;color:var(--mut,#a39a8c);opacity:.8}
+#menuBox .mnuOpen{margin:0 0 8px;min-height:40px;border-radius:12px;border:1px solid #c9a86a;background:transparent;color:#c9a86a;font-weight:600;letter-spacing:.08em;padding:0 14px;cursor:pointer}
+`;
+document.head.appendChild(css);
+
+/* ---------- the MENU button in the bottom bar ---------- */
+let btn=null;
+function mountBtn(){
+  const inn=document.querySelector('.tbar .in');if(!inn)return false;
+  if($('mnuB'))return true;
+  btn=document.createElement('button');btn.type='button';btn.id='mnuB';btn.className='mnu';btn.setAttribute('aria-haspopup','dialog');
+  btn.innerHTML=IC.book+'<span>MENU</span><span class="n" hidden></span>';
+  btn.addEventListener('click',e=>{e.stopPropagation();ch&&!ch.hidden?close():open()});
+  inn.appendChild(btn);badge();return true}
+function badge(){if(!btn)return;const n=menu().length,b=btn.querySelector('.n');b.hidden=!n;b.textContent=n>99?'99+':String(n);
+  btn.setAttribute('aria-label','MENU · '+tr('Το μενού μου')+(n?' · '+n+' '+tr(n===1?'πιάτο':'πιάτα'):''))}
+
+/* ---------- the chapter ---------- */
+let ch=null,pushed=false,lastSig='',clrT=0,rmArm=-1,rmT=0,harmObs=null;
+const sig=()=>menu().map(m=>(m.url||'').length+':'+(m.url||'').slice(-24)+':'+(m.title||'')+':'+(m.price||'')+':'+(m.cat||'')+':'+(m.desc||'').length).join('|');
+function build(){
+  ch=document.createElement('section');ch.id='mnuCh';ch.hidden=true;ch.setAttribute('role','dialog');ch.setAttribute('aria-modal','true');ch.setAttribute('aria-labelledby','mnuT');
+  document.body.appendChild(ch);
+  ch.addEventListener('click',onClick);
+  ch.addEventListener('change',onChange);
+  ch.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-cat]'))e.target.blur()})}
+function tile(act,ic,t,s,cls,dis){return `<button type="button" class="tile ${cls||''}" data-a="${act}"${dis?' aria-disabled="true"':''}>${IC[ic]}<b>${esc(tr(t))}</b><small>${esc(tr(s))}</small></button>`}
+function render(){
+  if(!ch)build();
+  const M=menu(),n=M.length,cats=[...new Set(M.map(m=>(m.cat||'').trim()).filter(Boolean))];
+  lastSig=sig();
+  let h=`<div class="in"><div class="hd"><h2 id="mnuT">MENU<b>${esc(tr('Το μενού μου'))} <span class="cnt">· ${n} ${esc(tr(n===1?'πιάτο':'πιάτα'))}</span></b></h2>
+    <button type="button" class="x" data-a="close" aria-label="${esc(tr('Κλείσιμο'))}">✕</button></div>`;
+  if(!n)h+=`<div class="empty"><b>${esc(tr('Το μενού σου είναι άδειο'))}</b><ol>
+    <li>${esc(tr('Φωτογράφισε ένα πιάτο και βελτίωσέ το.'))}</li><li>${esc(tr('Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».'))}</li>
+    <li>${esc(tr('Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.'))}</li></ol></div>`;
+  h+=`<div class="tiles">`+
+    tile('cat','book','Κατάλογος PDF','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες','main',!n)+
+    tile('mag','mag','Περιοδικό','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο','main',!n)+
+    tile('qr','qr','QR μενού','Το μενού στο κινητό του πελάτη','',!n)+
+    tile('harm','harm','Ενιαίο ύφος σε όλα','Ίδιο φως και χρώμα σε όλα τα πιάτα','',n<2)+
+    tile('hist','hist','Ιστορικό','Οι τελευταίες φωτογραφίες σου','')+
+    tile('add','add','+ Πρόσθεσε πιάτο','Πίσω στην κάμερα','add')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
+  if(n){
+    h+=`<h3>${esc(tr('Τα πιάτα σου'))}</h3><p class="hint">${esc(tr('Πάτα τη φωτογραφία για όνομα, τιμή και περιγραφή.'))}</p><datalist id="mnuCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><div class="list">`;
+    M.forEach((m,i)=>{const nm=name(m)||tr('Χωρίς όνομα'),pr=m.price?price(m.price):'';
+      h+=`<div class="dish" data-i="${i}"><button type="button" class="ph" data-a="edit" aria-label="${esc(tr('Επεξεργασία'))}: ${esc(nm)}"><img src="${esc(m.url)}" alt=""></button>
+        <div class="tx"><div class="nm"><span class="t">${esc(nm)}</span>${pr?`<span class="pr">${esc(pr)}</span>`:''}</div>
+        <input type="text" data-cat="${i}" list="mnuCats" maxlength="40" value="${esc(m.cat||'')}" placeholder="${esc(tr('Κατηγορία'))}" title="${esc(tr('Κατηγορία'))}: ${esc(tr('π.χ. Ορεκτικά'))}" aria-label="${esc(tr('Κατηγορία'))}"></div>
+        <div class="bt"><button type="button" data-a="up" aria-label="${esc(tr('Πάνω'))}"${i?'':' disabled'}>↑</button><button type="button" data-a="edit" aria-label="${esc(tr('Επεξεργασία'))}">✎</button>
+        <button type="button" data-a="down" aria-label="${esc(tr('Κάτω'))}"${i<n-1?'':' disabled'}>↓</button><button type="button" class="rm" data-a="rm" aria-label="${esc(tr('Αφαίρεση'))}">✕</button></div></div>`});
+    h+=`</div><div class="sec"><button type="button" data-a="saveall">⬇ ${esc(tr('Αποθήκευση όλων'))}</button>`+
+      (window.FFMenuStore&&FFMenuStore.openPanel?`<button type="button" data-a="file">📁 ${esc(tr('Αρχείο μενού'))}</button>`:'')+
+      `<button type="button" class="clr" data-a="clear">${esc(tr('Άδειασμα'))}</button></div>`}
+  h+=`<p class="ft">MENU v${VER} · build ${BUILD} · by Lambros Kazan</p></div>`;
+  const y=ch.scrollTop;ch.innerHTML=h;ch.scrollTop=y;rmArm=-1;clrT=0;
+  const hs=$('harmSt');if(hs&&hs.textContent)$('mnuSt').textContent=hs.textContent;
+  badge()}
+function status(t){const s=$('mnuSt');if(s)s.textContent=t||''}
+function logo(){try{return A.L&&A.L.img||null}catch(e){return null}}
+function openCat(style){if(!menu().length)return;if(!window.FFCatalog){status(tr('Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.'));return}
+  const o={logo:logo()};if(style)o.style=style;FFCatalog.open(menu(),o);track(style==='mag'?'menu-magazine':'menu-catalog')}
+function swap(i,j){const M=menu();if(j<0||j>=M.length)return;const t=M[i];M[i]=M[j];M[j]=t;try{A.renderMenu()}catch(e){}render();
+  const b=ch.querySelector(`.dish[data-i="${j}"] [data-a="${j<i?'up':'down'}"]`)||ch.querySelector(`.dish[data-i="${j}"] .ph`);if(b)try{b.focus({preventScroll:true})}catch(e){}}
+function onClick(e){
+  const b=e.target.closest('[data-a]');if(!b||!ch.contains(b))return;
+  if(b.getAttribute('aria-disabled')==='true'){if(b.dataset.a==='harm')status(tr('Χρειάζονται τουλάχιστον 2 πιάτα.'));return}
+  const d=b.closest('.dish'),i=d?+d.dataset.i:-1,a=b.dataset.a;
+  if(a==='close')return close();
+  if(a==='cat')return openCat(null);
+  if(a==='mag')return openCat('mag');
+  if(a==='qr'){if(window.FFMenu&&FFMenu.openQR){FFMenu.openQR();track('menu-qr')}return}
+  if(a==='hist'){if(window.FFMenu&&FFMenu.openHistory)FFMenu.openHistory();return}
+  if(a==='harm'){const h=$('harmB');if(h){h.click();track('menu-harm')}return}
+  if(a==='add'){close();const c=document.querySelector('.tbar button[data-i="0"]');if(c)c.click();else{const s=$('s1');if(s)s.scrollIntoView({behavior:'smooth'})}return}
+  if(a==='edit'){if(window.FFMenu&&FFMenu.openEdit)FFMenu.openEdit(i);return}
+  if(a==='up')return swap(i,i-1);
+  if(a==='down')return swap(i,i+1);
+  if(a==='rm'){if(rmArm!==i){rmArm=i;ch.querySelectorAll('.rm.warn').forEach(x=>{x.classList.remove('warn');x.textContent='✕'});b.classList.add('warn');b.textContent=tr('Σίγουρα;');
+      clearTimeout(rmT);rmT=setTimeout(()=>{rmArm=-1;b.classList.remove('warn');b.textContent='✕'},3500);return}
+    clearTimeout(rmT);menu().splice(i,1);try{A.renderMenu()}catch(e){}render();return}
+  if(a==='saveall'){const s=$('saveAll');if(s)s.click();return}
+  if(a==='file'){if(window.FFMenuStore&&FFMenuStore.openPanel)FFMenuStore.openPanel();return}
+  if(a==='clear'){if(!clrT){clrT=1;b.classList.add('warn');b.textContent=tr('Σίγουρα; Πάτα ξανά');setTimeout(()=>{if(!ch||!b.isConnected)return;clrT=0;b.classList.remove('warn');b.textContent=tr('Άδειασμα')},3500);return}
+    const c=$('clearMenu');if(c)c.click();render();return}
+}
+function onChange(e){const inp=e.target.closest('input[data-cat]');if(!inp)return;const m=menu()[+inp.dataset.cat];if(!m)return;
+  m.cat=inp.value.trim();try{document.dispatchEvent(new CustomEvent('ffc-meta',{detail:{item:m}}))}catch(x){}lastSig=sig()}
+let opener=null;
+function open(){if(!ch)build();opener=document.activeElement;render();ch.hidden=false;ch.scrollTop=0;
+  document.documentElement.style.overflow='hidden';if(btn)btn.classList.add('on');
+  try{if(!(history.state&&history.state.mnu)){history.pushState({mnu:1},'');pushed=true}}catch(e){}
+  const hs=$('harmSt');if(hs&&!harmObs){harmObs=new MutationObserver(()=>{if(ch&&!ch.hidden)status(hs.textContent)});harmObs.observe(hs,{childList:true,characterData:true,subtree:true})}
+  setTimeout(()=>{const x=ch.querySelector('.x');if(x)try{x.focus({preventScroll:true})}catch(e){}},40);track('menu-open')}
+function close(fromPop){if(!ch||ch.hidden)return;ch.hidden=true;document.documentElement.style.overflow='';if(btn)btn.classList.remove('on');
+  if(pushed&&!fromPop){pushed=false;try{if(history.state&&history.state.mnu)history.back()}catch(e){}}pushed=false;
+  if(opener&&opener.focus&&opener.isConnected)try{opener.focus({preventScroll:true})}catch(e){}}
+addEventListener('popstate',()=>{if(ch&&!ch.hidden){pushed=false;close(true)}});
+/* Escape closes the chapter only when nothing sits on top of it (window capture runs before the dialogs' own handlers) */
+let escTop=false;const TOP='.ffm-ov,.ffc-ov,#ffmsPanel,.ffl-ov,.ffd';
+addEventListener('keydown',e=>{if(e.key==='Escape')escTop=!!document.querySelector(TOP)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!ch||ch.hidden)return;if(escTop||document.querySelector(TOP))return;close()});
+/* a photo re-edit from the live catalogue goes to the editor: the chapter steps aside */
+new MutationObserver(()=>{if(ch&&!ch.hidden&&document.querySelector('.ffl-bar'))close()}).observe(document.body,{childList:true});
+/* the start-screen «Το μενού μου» card opens the chapter */
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#ffmsCard');if(!c)return;e.stopImmediatePropagation();e.preventDefault();open()},true);
+/* a small «MENU ›» link above the old menu grid in Export */
+function linkOld(){const mb=$('menuBox');if(!mb||mb.querySelector('.mnuOpen'))return;const h=mb.querySelector('h3');if(!h)return;
+  const b=document.createElement('button');b.type='button';b.className='mnuOpen';b.textContent='MENU ›';b.setAttribute('aria-label',tr('Άνοιγμα MENU'));b.addEventListener('click',open);h.after(b)}
+
+/* keep the badge and an open chapter in step with the menu (dishes are added, edited and restored elsewhere) */
+function tick(){if(!btn)mountBtn();else badge();linkOld();if(ch&&!ch.hidden&&sig()!==lastSig&&!ch.contains(document.activeElement&&document.activeElement.matches('input')?document.activeElement:null))render()}
+mountBtn();linkOld();setInterval(tick,800);
+document.addEventListener('ffc-meta',()=>{if(ch&&!ch.hidden&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#mnuCh input')))setTimeout(render,0)});
+window.FFMenuCh={version:VER,build:BUILD,open,close,render,get isOpen(){return !!(ch&&!ch.hidden)}};
+})();

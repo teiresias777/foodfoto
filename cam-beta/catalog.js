@@ -1,4 +1,5 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.05 · build 20261217.0200 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.06 · build 20261217.0150 · by Lambros Kazan
+   v1.06: FFCatalog.open(items,{style:'mag'|'plain'}) opens straight in that catalogue style.
    v1.05: page layouts Πλέγμα 6/9/12/15/18/21, Κλασικό (one under the other, 5–20), Μωσαϊκό (hero + mosaic, 3–9), Κάρτες (2–6);
           every page can have its own count (− / + / ↺ under the page), keeping the style; old «big» → grid 6.
           Catalogue style «Περιοδικό»: cover (hero photo, masthead, issue, cover lines), welcome page, contents by category,
@@ -23,7 +24,7 @@
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.05';
+var VER='1.06';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -445,6 +446,8 @@ function open(items,opts){
     items:(items||[]).filter(function(m){return m&&m.url}).map(function(m){
       return {url:m.url,name:m.title!=null&&String(m.title).trim()?String(m.title):dishName(m.name),desc:m.desc||'',price:m.price||'',cat:m.cat||'',src:m}}),
     blob:null,file:null,busy:false,sel:null};
+  if(opts.style==='mag'||opts.style==='plain'){st.magOn=opts.style==='mag';   /* v1.06: open straight in a style (the MENU chapter's «Περιοδικό» tile) */
+    if(st.magOn&&st.layout==='grid'){var c3=normCfg(Object.assign({},pref,{layout:'mag'}));st.layout='mag';st.count=c3.count;st.pages=c3.pages.slice()}}
   var srcArr=Array.isArray(items)?items:null; /* v1.03: the menu itself — dish order is written back to it */
   var opener=document.activeElement;
 
