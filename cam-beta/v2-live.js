@@ -1,4 +1,5 @@
-/* Foodfoto Cam · live catalogue · v1.01 · build 20261217.0100 · by Lambros Kazan
+/* Foodfoto Cam · live catalogue · v1.02 · build 20261217.0200 · by Lambros Kazan
+   v1.02: «Δες στον κατάλογο» offers the v1.05 layouts (Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες) with the saved count per page and the magazine style.
    Load last, after catalog.js (≥ 1.03) and v2-menu.js (≥ 1.04):  <script src="v2-live.js?v=101"></script>
    (a) «Κατάλογος PDF» opens with live pages; «📷 Επεξεργασία φωτογραφίας» on a dish loads that photo back into
        the editor. A bar at the bottom then offers «✓ Βάλ' την στον κατάλογο» (replaces the dish photo, keeps its
@@ -9,7 +10,7 @@
 (()=>{
 'use strict';
 if(window.FFLive)return;
-const VER='1.01',BUILD='20261217.0100';
+const VER='1.02',BUILD='20261217.0200';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const EN=()=>document.documentElement.lang==='en';
@@ -24,7 +25,7 @@ const TX={
   editing:['Αλλάζεις τη φωτογραφία του πιάτου','You are changing the photo of'],
   put:['✓ Βάλ’ την στον κατάλογο','✓ Put it in the catalogue'],cancel:['Άκυρο','Cancel'],
   working:['Σχεδίαση…','Drawing…'],dish:['Πιάτο','Dish'],
-  layout:['Διάταξη','Layout'],big:['Μεγάλες','Large'],grid:['Πλέγμα','Grid']
+  layout:['Διάταξη','Layout'],grid:['Πλέγμα','Grid'],list:['Κλασικό','Classic'],mag:['Μωσαϊκό','Mosaic'],cards:['Κάρτες','Cards']
 };
 const tr=k=>(TX[k]||[k,k])[EN()?1:0];
 function el(tag,a,kids){const e=document.createElement(tag);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;
@@ -107,8 +108,8 @@ function draft(){const fin=$('fin'),src=fin&&fin.getAttribute('src');if(!src||!/
 async function openSee(){injectCss();if(pv)closePv();
   const d=draft();const A=APP();
   const tabPdf=el('button',{type:'button','aria-pressed':'true',text:tr('pdf')}),tabQr=el('button',{type:'button','aria-pressed':'false',text:tr('qr')});
-  const bBig=el('button',{type:'button',text:tr('big')}),bGrid=el('button',{type:'button',text:tr('grid')});
-  const lay=el('div',{cls:'ffl-lay'},[el('span',{text:tr('layout')}),bBig,bGrid]);
+  const LB=['grid','list','mag','cards'].map(k=>el('button',{type:'button','data-l':k,text:tr(k)}));
+  const lay=el('div',{cls:'ffl-lay'},[el('span',{text:tr('layout')})].concat(LB));
   const note=el('p',{cls:'ffl-note','aria-live':'polite'}),stage=el('div',{cls:'ffl-pg'});
   const x=el('button',{type:'button','aria-label':tr('close'),text:'✕'});
   const ov=el('div',{cls:'ffl-ov',role:'dialog','aria-modal':'true','aria-label':tr('seeT')},[el('div',{cls:'in'},[
@@ -120,14 +121,17 @@ async function openSee(){injectCss();if(pv)closePv();
   document.body.appendChild(ov);pv={ov,onKey,opener:document.activeElement};x.addEventListener('click',closePv);x.focus({preventScroll:true});
   if(!d){note.textContent=tr('noPhoto');tabPdf.disabled=tabQr.disabled=true;lay.hidden=true;return}
   const cp=(window.FFCatalog&&FFCatalog.prefs?FFCatalog.prefs():lsGet('ffcam_catalog',{}))||{},bk=brandKit();
-  let layout=cp.layout==='grid'?'grid':'big',mode='pdf',gen=0;
-  const paintLay=()=>{bBig.setAttribute('aria-pressed',String(layout==='big'));bGrid.setAttribute('aria-pressed',String(layout==='grid'))};
+  const C0=FFCatalog.normCfg?FFCatalog.normCfg(cp):{layout:'grid'};
+  let layout=C0.layout,mode='pdf',gen=0;
+  const magOf=()=>{const m=cp.mag;return m&&m.on?{title:m.title||'',issue:m.issue||'',lines:m.lines||'',welcome:m.welcome||'',hours:m.hours||'',qr:m.qr||''}:null};
+  const paintLay=()=>LB.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===layout)));
   async function draw(){const my=++gen;note.textContent=tr('working');
     tabPdf.setAttribute('aria-pressed',String(mode==='pdf'));tabQr.setAttribute('aria-pressed',String(mode==='qr'));lay.hidden=mode!=='pdf';paintLay();
     const lead=d.isNew?tr('newDish'):tr('thisDish');
     if(mode==='pdf'){
       const items=d.items.map(m=>({url:m.url,name:titleOf(m),desc:m.desc||'',price:m.price||''}));
-      const r=await FFCatalog.renderFocusPage({shop:cp.shop||(bk&&bk.name)||'',sub:cp.sub||'',layout,logo:logoImg(),items,focus:d.f});
+      const items2=d.items.map((m,i)=>Object.assign(items[i],{cat:m.cat||''}));
+      const r=await FFCatalog.renderFocusPage({shop:cp.shop||(bk&&bk.name)||'',sub:cp.sub||'',layout,count:cp.count,pages:cp.pages,mag:magOf(),logo:logoImg(),items:items2,focus:d.f});
       if(my!==gen||pv===null)return;r.canvas.setAttribute('role','img');r.canvas.setAttribute('aria-label',tr('pdf'));
       stage.textContent='';stage.appendChild(r.canvas);note.textContent=lead+' · '+(EN()?'Page ':'Σελίδα ')+(r.page+1)+' / '+r.pages}
     else{
@@ -140,7 +144,7 @@ async function openSee(){injectCss();if(pv)closePv();
         a.scrollIntoView({block:'center'})}}catch(e){}});
       fr.srcdoc=html;stage.textContent='';stage.appendChild(el('div',{cls:'ffl-ph'},[fr]));note.textContent=lead}}
   tabPdf.addEventListener('click',()=>{mode='pdf';draw()});tabQr.addEventListener('click',()=>{mode='qr';draw()});
-  bBig.addEventListener('click',()=>{layout='big';draw()});bGrid.addEventListener('click',()=>{layout='grid';draw()});
+  LB.forEach(b=>b.addEventListener('click',()=>{layout=b.dataset.l;draw()}));
   track('live-see');try{await draw()}catch(e){console.warn('see in catalogue',e);note.textContent='—'}}
 function mount(){const add=$('addMenu');if(!add||$('fflSee'))return;
   const b=el('button',{type:'button',id:'fflSee',cls:'ffl-b'},['👁 ',el('span',{text:tr('see')})]);

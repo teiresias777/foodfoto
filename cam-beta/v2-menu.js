@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.04 · build 20261217.0100 · by Lambros Kazan
+/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.05 · build 20261217.0200 · by Lambros Kazan
    v1.04: QR menu shows a live preview of the page the customer will see (redrawn ~400 ms after a change); photo compression cached.
    Load at the end of <body>, after the inline app script, i18n.js, catalog.js and v2-pro.js:
      <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>
@@ -158,11 +158,11 @@ const MKEY='ffcam_menu_meta';
 let META=lsGet(MKEY,{});if(!META||typeof META!=='object')META={};
 function ensureMeta(m){if(!m||!m.url)return m;
   if(!m._k){try{Object.defineProperty(m,'_k',{value:hashStr(m.url),writable:true,enumerable:false})}catch(e){m._k=hashStr(m.url)}
-    const r=META[m._k];if(r){if(m.title==null&&r.t)m.title=r.t;if(m.price==null&&r.p)m.price=r.p;if(m.desc==null&&r.d)m.desc=r.d}}
+    const r=META[m._k];if(r){if(m.title==null&&r.t)m.title=r.t;if(m.price==null&&r.p)m.price=r.p;if(m.desc==null&&r.d)m.desc=r.d;if(m.cat==null&&r.c)m.cat=r.c}}
   return m}
 let mT=0;
 function putMeta(m){ensureMeta(m);if(!m||!m._k)return;
-  if(!(m.title||m.price||m.desc)){delete META[m._k]}else META[m._k]={t:m.title||'',p:m.price||'',d:m.desc||'',ts:Date.now()};
+  if(!(m.title||m.price||m.desc||m.cat)){delete META[m._k]}else META[m._k]={t:m.title||'',p:m.price||'',d:m.desc||'',c:m.cat||'',ts:Date.now()};
   clearTimeout(mT);mT=setTimeout(()=>{const ks=Object.keys(META);if(ks.length>300)ks.sort((a,b)=>META[a].ts-META[b].ts).slice(0,ks.length-300).forEach(k=>delete META[k]);lsSet(MKEY,META)},150)}
 const menu=()=>{const s=ST();return s&&Array.isArray(s.menu)?s.menu:[]};
 
