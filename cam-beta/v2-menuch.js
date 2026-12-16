@@ -1,4 +1,4 @@
-/* Foodfoto Cam · MENU chapter · v1.01 · build 20261217.0150 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.02 · build 20261217.0215 · by Lambros Kazan
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
    the dishes (order ↑/↓, name/price/description ✎, category, remove), and big tiles for
    Κατάλογος PDF, Περιοδικό (catalogue straight in magazine style), QR μενού, Ενιαίο ύφος σε όλα,
@@ -7,7 +7,7 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.01',BUILD='20261217.0150';
+const VER='1.02',BUILD='20261217.0215';
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
 const T={
@@ -22,7 +22,8 @@ const T={
  'Κατηγορία':'Category','π.χ. Ορεκτικά':'e.g. Starters','Χωρίς όνομα':'No name',
  'Πάνω':'Up','Κάτω':'Down','Επεξεργασία':'Edit','Αφαίρεση':'Remove','Σίγουρα;':'Sure?',
  'Αποθήκευση όλων':'Save all','Αρχείο μενού':'Menu file','Άδειασμα':'Empty the menu','Σίγουρα; Πάτα ξανά':'Sure? Tap again',
- 'Το μενού σου είναι άδειο':'Your menu is empty',
+ 'Το μενού σου είναι άδειο':'Your menu is empty','Δες δείγμα':'See a sample','👁 Δείγμα: Ταβέρνα Δείγμα':'👁 Sample menu','12 πιάτα, για να το δείξεις σε μαγαζί':'12 dishes, to show a restaurant',
+ 'Έξοδος από το δείγμα':'Exit the sample','Πίσω στο δικό σου μενού':'Back to your own menu','Το δείγμα δεν φόρτωσε. Έλεγξε τη σύνδεση.':'The sample did not load. Check the connection.',
  'Φωτογράφισε ένα πιάτο και βελτίωσέ το.':'Photograph a dish and improve it.',
  'Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».':'In Export, tap “Add to menu”.',
  'Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.':'Add name and price: you get a catalogue, a magazine and a QR menu.',
@@ -44,6 +45,7 @@ const IC={
  harm:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
  hist:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>',
  add:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  plate:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><circle cx="12" cy="13" r="4"/><path d="M3 3v6M3 6h2M21 3v18"/></svg>'
 };
 
@@ -73,6 +75,8 @@ const css=document.createElement('style');css.id='mnuCss';css.textContent=`
 #mnuCh .tile svg{width:28px;height:28px;fill:none;stroke:#c9a86a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #mnuCh .tile b{font-size:16px;font-weight:600}#mnuCh .tile small{color:var(--mut,#a39a8c);font-size:12.5px;line-height:1.35}
 #mnuCh .tile.main{border-color:#c9a86a;background:linear-gradient(160deg,rgba(201,168,106,.16),rgba(201,168,106,.04))}
+#mnuCh .tile.demo{border-color:#c9a86a;background:rgba(201,168,106,.12)}
+#mnuCh .lnk{background:none;border:0;padding:6px 0;color:#c9a86a;font:600 15px Commissioner,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #mnuCh .tile.add{border-style:dashed;border-color:#c9a86a}
 #mnuCh .tile[aria-disabled="true"]{opacity:.42}
 #mnuCh .st{min-height:1.2em;margin:-8px 0 12px;font-size:13px;color:var(--mut,#a39a8c)}
@@ -132,14 +136,15 @@ function render(){
     <button type="button" class="x" data-a="close" aria-label="${esc(tr('Κλείσιμο'))}">✕</button></div>`;
   if(!n)h+=`<div class="empty"><b>${esc(tr('Το μενού σου είναι άδειο'))}</b><ol>
     <li>${esc(tr('Φωτογράφισε ένα πιάτο και βελτίωσέ το.'))}</li><li>${esc(tr('Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».'))}</li>
-    <li>${esc(tr('Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.'))}</li></ol></div>`;
+    <li>${esc(tr('Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.'))}</li></ol>${window.FFDemo?`<p style="margin:12px 0 0"><button type="button" class="lnk" data-a="demo">${esc(tr('Δες δείγμα'))} ›</button></p>`:''}</div>`;
   h+=`<div class="tiles">`+
     tile('cat','book','Κατάλογος PDF','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες','main',!n)+
     tile('mag','mag','Περιοδικό','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο','main',!n)+
     tile('qr','qr','QR μενού','Το μενού στο κινητό του πελάτη','',!n)+
     tile('harm','harm','Ενιαίο ύφος σε όλα','Ίδιο φως και χρώμα σε όλα τα πιάτα','',n<2)+
     tile('hist','hist','Ιστορικό','Οι τελευταίες φωτογραφίες σου','')+
-    tile('add','add','+ Πρόσθεσε πιάτο','Πίσω στην κάμερα','add')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
+    tile('add','add','+ Πρόσθεσε πιάτο','Πίσω στην κάμερα','add')+
+    (window.FFDemo?(FFDemo.on?tile('demox','eye','Έξοδος από το δείγμα','Πίσω στο δικό σου μενού','demo'):tile('demo','eye','👁 Δείγμα: Ταβέρνα Δείγμα','12 πιάτα, για να το δείξεις σε μαγαζί','demo')):'')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
   if(n){
     h+=`<h3>${esc(tr('Τα πιάτα σου'))}</h3><p class="hint">${esc(tr('Πάτα τη φωτογραφία για όνομα, τιμή και περιγραφή.'))}</p><datalist id="mnuCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><div class="list">`;
     M.forEach((m,i)=>{const nm=name(m)||tr('Χωρίς όνομα'),pr=m.price?price(m.price):'';
@@ -166,6 +171,8 @@ function onClick(e){
   if(b.getAttribute('aria-disabled')==='true'){if(b.dataset.a==='harm')status(tr('Χρειάζονται τουλάχιστον 2 πιάτα.'));return}
   const d=b.closest('.dish'),i=d?+d.dataset.i:-1,a=b.dataset.a;
   if(a==='close')return close();
+  if(a==='demo'){if(window.FFDemo)FFDemo.enter().then(()=>render()).catch(()=>status(tr('Το δείγμα δεν φόρτωσε. Έλεγξε τη σύνδεση.')));return}
+  if(a==='demox'){if(window.FFDemo){FFDemo.exit();render()}return}
   if(a==='cat')return openCat(null);
   if(a==='mag')return openCat('mag');
   if(a==='qr'){if(window.FFMenu&&FFMenu.openQR){FFMenu.openQR();track('menu-qr')}return}
