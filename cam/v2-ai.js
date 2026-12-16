@@ -24,7 +24,8 @@
     ['Θάλασσα', 'table by the sea in Greece, white and blue, bright summer light, sea softly visible in the background']
   ];
   const ASPECTS = [['1:1', 1], ['4:5', .8], ['5:4', 1.25], ['3:4', .75], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 1.5], ['9:16', 9 / 16], ['16:9', 16 / 9]];
-  const st = { mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
+  const FMTS = [['photo', 'Όπως η φωτό', null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', 'Τετράγωνο', 1]];
+  const st = { fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
   const sets = () => { try { return JSON.parse(get(LS.sets) || '[]') } catch (e) { return [] } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -37,6 +38,7 @@
   <div id="xsKeyRow" class="row" style="gap:6px;flex-wrap:wrap"></div>
   <div class="chips" id="xsMode" style="margin-top:8px"></div>
   <p class="note" id="xsModeTxt" style="text-align:left;margin:4px 0 8px"></p>
+  <div class="chips" id="xsFmt" style="margin-top:6px"></div>
   <div id="xsSetups"></div>
   <div class="chips" id="xsReady" style="margin-top:6px"></div>
   <textarea id="xsPrompt" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…"></textarea>
@@ -82,8 +84,19 @@
       `<p class="note" style="text-align:left;margin:4px 0">⭐ Τα setup μου (πάτα για να το χρησιμοποιήσεις):</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">` +
       L.map((s, i) => `<div style="flex:0 0 auto;text-align:center;width:92px"><img src="${s.ref}" data-i="${i}" style="width:92px;height:92px;object-fit:cover;border-radius:10px;cursor:pointer;outline:${st.setup === i ? '3px solid #c9a86a' : 'none'}" alt="${esc(s.name)}"><div style="font-size:11px;line-height:1.2">${esc(s.name)} <a href="#" data-x="${i}" style="color:inherit;opacity:.6">✕</a></div></div>`).join('') + '</div>';
   }
+  function fmtUi() { $('xsFmt').innerHTML = FMTS.map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === st.fmt}">${n}</button>`).join('') }
+  $('xsFmt').onclick = e => { const b = e.target.closest('button'); if (b) { st.fmt = b.dataset.f; fmtUi() } };
+  /* v2.43: vertical/square for social — the photo is placed on a canvas of that shape (the empty part softly filled),
+     Gemini extends the scene, and the real dish goes back in exactly the same place */
+  function onShape(src, ratio) {
+    const W = src.width, H = src.height, r = W / H; if (!ratio || Math.abs(Math.log(ratio / r)) < .03) return { c: src, x: 0, y: 0, w: W, h: H };
+    let cw, ch; if (ratio < r) { cw = W; ch = Math.round(W / ratio) } else { ch = H; cw = Math.round(H * ratio) }
+    const c = mk(cw, ch), x = c.getContext('2d'), ox = Math.round((cw - W) / 2), oy = Math.round((ch - H) * (ratio < r ? .55 : .5));
+    x.filter = 'blur(40px)'; x.drawImage(src, -cw * .1, -ch * .1, cw * 1.2, ch * 1.2); x.filter = 'none'; x.drawImage(src, ox, oy);
+    return { c, x: ox, y: oy, w: W, h: H };
+  }
   function readyUi() { $('xsReady').innerHTML = READY.map(([n], i) => `<button class="chip" data-r="${i}">${n}</button>`).join('') }
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} εικόνες AI σε αυτή τη συσκευή · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.42 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} εικόνες AI σε αυτή τη συσκευή · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.43 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
@@ -144,12 +157,15 @@
     const A = window.FFApp; if (!A || !A.S.orig || !A.outC.width) { $('xsSt').textContent = 'Βγάλε ή άνοιξε πρώτα μια φωτογραφία πιάτου.'; return }
     st.busy = true; $('xsGo').disabled = true; st.results = []; st.pick = -1; $('xsRes').innerHTML = ''; $('xsAfter').hidden = true;
     try {
-      const outC = A.outC, model = $('xsModel').value, aspect = aspectOf(outC.width, outC.height);
+      const outC = A.outC, model = $('xsModel').value, F = FMTS.find(f => f[0] === st.fmt);
       $('xsSt').textContent = 'Ετοιμάζω το πιάτο…';
       st.cut = st.mode === 'exact' ? await cutout() : null;
       if (st.mode === 'exact' && !st.cut) $('xsSt').textContent = 'Δεν βρήκα το περίγραμμα του πιάτου — θα βγει χωρίς το αληθινό πιάτο από πάνω.';
       const src = (() => { const S = A.S; if (S.out) { const t = mk(S.out.width, S.out.height); t.getContext('2d').putImageData(S.out, 0, 0); return t } return outC })();
-      const parts = [{ text: prompt($('xsPrompt').value.trim(), st.setup != null) }, { inlineData: { mimeType: 'image/jpeg', data: b64(scaled(src, 1536)) } }];
+      const P = onShape(src, F[2]), aspect = F[2] ? F[0] : aspectOf(src.width, src.height);
+      if (st.cut && P.c !== src) { const c2 = mk(P.c.width, P.c.height); c2.getContext('2d').drawImage(st.cut, P.x, P.y, P.w, P.h); st.cut = c2 }
+      const extend = P.c !== src ? ' The first image was placed on a taller/wider canvas: extend the table and the scene naturally to fill the WHOLE frame edge to edge (no blur, no borders), and keep the plate exactly where and how big it is.' : '';
+      const parts = [{ text: prompt($('xsPrompt').value.trim(), st.setup != null) + extend }, { inlineData: { mimeType: 'image/jpeg', data: b64(scaled(P.c, 1536)) } }];
       if (st.setup != null && sets()[st.setup]) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64(sets()[st.setup].ref) } });
       $('xsSt').textContent = '✨ Φτιάχνω 2 προτάσεις… (15–40 δευτερόλεπτα)';
       const t0 = performance.now();
@@ -176,7 +192,7 @@
     if (st.mode === 'exact' && st.cut && st.real > 0) { x.globalAlpha = st.real / 100; x.imageSmoothingQuality = 'high'; x.drawImage(st.cut, 0, 0, W, H); x.globalAlpha = 1 }
     const el = $('xsRes').children[st.pick]; if (el) el.src = view.toDataURL('image/jpeg', .92);
   }
-  $('xsUse').onclick = () => { if (st.pick < 0) return; $('fin').src = view.toDataURL('image/jpeg', .92); $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' }); const ex = $('aExp'); if (ex) ex.open = true; $('xsSt').textContent = 'Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.' };
+  $('xsUse').onclick = () => { if (st.pick < 0) return; $('fin').src = view.toDataURL('image/jpeg', .92); $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('xsSt').textContent = 'Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.' };
   /* v2.42: iPhone ignores download links in the app — use the share sheet («Αποθήκευση εικόνας»), else a download, else long-press */
   function blobOf(u) { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }) }
   $('xsSave').onclick = () => {
@@ -198,5 +214,5 @@
     st.setup = 0; setupsUi(); $('xsSt').textContent = `⭐ Κράτησα το setup «${name}». Στο επόμενο πιάτο είναι ήδη επιλεγμένο.`;
   };
 
-  keyUi(); modeUi(); setupsUi(); readyUi(); costUi();
+  keyUi(); modeUi(); fmtUi(); setupsUi(); readyUi(); costUi();
 })();
