@@ -83,7 +83,7 @@
       L.map((s, i) => `<div style="flex:0 0 auto;text-align:center;width:92px"><img src="${s.ref}" data-i="${i}" style="width:92px;height:92px;object-fit:cover;border-radius:10px;cursor:pointer;outline:${st.setup === i ? '3px solid #c9a86a' : 'none'}" alt="${esc(s.name)}"><div style="font-size:11px;line-height:1.2">${esc(s.name)} <a href="#" data-x="${i}" style="color:inherit;opacity:.6">✕</a></div></div>`).join('') + '</div>';
   }
   function readyUi() { $('xsReady').innerHTML = READY.map(([n], i) => `<button class="chip" data-r="${i}">${n}</button>`).join('') }
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} εικόνες AI σε αυτή τη συσκευή · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.41 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} εικόνες AI σε αυτή τη συσκευή · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.42 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
@@ -176,8 +176,20 @@
     if (st.mode === 'exact' && st.cut && st.real > 0) { x.globalAlpha = st.real / 100; x.imageSmoothingQuality = 'high'; x.drawImage(st.cut, 0, 0, W, H); x.globalAlpha = 1 }
     const el = $('xsRes').children[st.pick]; if (el) el.src = view.toDataURL('image/jpeg', .92);
   }
-  $('xsUse').onclick = () => { if (st.pick < 0) return; $('fin').src = view.toDataURL('image/jpeg', .92); $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('xsSt').textContent = 'Μπήκε ως τελική φωτογραφία — μπορείς να την αποθηκεύσεις ή να την προσθέσεις στο μενού.' };
-  $('xsSave').onclick = () => { if (st.pick < 0) return; const a = document.createElement('a'); a.href = view.toDataURL('image/jpeg', .92); a.download = (($('dname') && $('dname').value) || 'piato').trim().replace(/[^\p{L}\p{N}]+/gu, '-') + '_ai.jpg'; document.body.appendChild(a); a.click(); a.remove() };
+  $('xsUse').onclick = () => { if (st.pick < 0) return; $('fin').src = view.toDataURL('image/jpeg', .92); $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' }); const ex = $('aExp'); if (ex) ex.open = true; $('xsSt').textContent = 'Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.' };
+  /* v2.42: iPhone ignores download links in the app — use the share sheet («Αποθήκευση εικόνας»), else a download, else long-press */
+  function blobOf(u) { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }) }
+  $('xsSave').onclick = () => {
+    if (st.pick < 0) return; const u = view.toDataURL('image/jpeg', .92);
+    const name = (($('dname') && $('dname').value) || 'piato').trim().replace(/[^\p{L}\p{N}]+/gu, '-') + '_ai.jpg';
+    const f = new File([blobOf(u)], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: name }).then(() => { $('xsSt').textContent = '✓ Έτοιμο.' }).catch(e => { if (e && e.name !== 'AbortError') longPress(u) });
+      $('xsSt').textContent = 'Στο μενού που άνοιξε πάτα «Αποθήκευση εικόνας».'; return;
+    }
+    try { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('xsSt').textContent = '✓ Αποθηκεύτηκε στις λήψεις.' } catch (e) { longPress(u) }
+  };
+  function longPress(u) { const el = $('xsRes').children[st.pick]; if (el) { el.src = u; el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } $('xsSt').textContent = 'Πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση εικόνας».' }
   $('xsKeep').onclick = () => {
     if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt('Όνομα για το setup (π.χ. «Κυρίως · μαύρο»):', 'Setup ' + (sets().length + 1)));
     if (!name) return; const L = sets(); L.unshift({ name, prompt: $('xsPrompt').value.trim(), mode: st.mode, ref: scaled(view, 768, 'image/jpeg', .85) });
