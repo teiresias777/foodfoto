@@ -1,0 +1,56 @@
+/* Foodfoto Cam · shooting aids (auto capture, level, ghost) · v1.01 · build 20261210.0300 · by Lambros Kazan
+   Load at the end of <body>, after v2-cam.css. Pairs with v2-shoot.js. Changes no existing file. */
+
+/* ---------- toggle pills (AUTO / Φάντασμα) ---------- */
+.ffsT{display:none;align-items:center;gap:6px}
+html.ffslive .ffsT{display:flex}
+#ffsNorm{justify-content:center;width:100%;order:-1;margin:-4px 0 2px}
+html.fscam #ffsNorm{display:none}
+#ffsFs{margin-left:4px}
+button.pill.ffsP{border:1px solid rgba(255,255,255,.14);font:600 11px Commissioner,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  min-height:32px;padding:0 12px;color:#f5efe4;cursor:pointer;display:inline-flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+button.pill.ffsP i{flex:none;width:7px;height:7px;margin:0;background:rgba(255,255,255,.35);transition:background .15s,box-shadow .15s}
+button.pill.ffsP[aria-pressed=true]{color:#c9a86a;border-color:rgba(201,168,106,.6);background:rgba(201,168,106,.12)}
+button.pill.ffsP[aria-pressed=true] i{background:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.22)}
+button.pill.ffsP[hidden]{display:none}
+#ffsFs{flex:none;gap:5px}
+#ffsFs button.pill.ffsP{min-height:34px;padding:0 10px;font-size:10px;letter-spacing:.09em;gap:5px}
+/* the byline keeps its full text next to the pills: it may wrap to two short lines */
+html.ffslive #fsTop .fsby{white-space:normal;text-align:right;line-height:1.35;min-width:0}
+
+/* ---------- countdown ring around the shutter ---------- */
+#shutter{position:relative}
+#ffsRing{position:absolute;left:50%;top:50%;width:122px;height:122px;margin:-61px 0 0 -61px;pointer-events:none;overflow:visible;opacity:0;transition:opacity .12s}
+#ffsRing circle{fill:none;stroke-width:4;stroke-linecap:round}
+#ffsRing .bg{stroke:rgba(201,168,106,.22)}
+#ffsRing .fg{stroke:#c9a86a;stroke-dasharray:364.4;stroke-dashoffset:364.4;transform:rotate(-90deg);transform-origin:61px 61px}
+#shutter.ffsCount #ffsRing{opacity:1}
+#shutter.ffsCount #ffsRing .fg{animation:ffsFill var(--ffs-ms,1000ms) linear forwards}
+@keyframes ffsFill{from{stroke-dashoffset:364.4}to{stroke-dashoffset:0}}
+/* small "armed" dot on the shutter while auto capture waits */
+#shutter.ffsArmed::after{content:'';position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#c9a86a;border:2px solid #0b0a09}
+
+/* ---------- ghost of the previous shot ---------- */
+#ffsGhost{position:absolute;pointer-events:none;opacity:.25;display:none;z-index:0;image-rendering:auto}
+html.ffslive #ffsGhost.on{display:block}
+
+/* ---------- level line / bubble level ---------- */
+#ffsLvl{position:absolute;inset:0;pointer-events:none;display:none}
+html.ffslive #ffsLvl.on{display:block}
+#ffsLvl .ln,#ffsLvl .rf{position:absolute;left:50%;top:50%;height:2px;border-radius:2px}
+#ffsLvl .ln{width:46%;margin:-1px 0 0 -23%;background:rgba(255,255,255,.85);box-shadow:0 0 4px rgba(0,0,0,.6);transition:background .15s}
+#ffsLvl .rf{width:62%;margin:-1px 0 0 -31%;background:linear-gradient(90deg,rgba(255,255,255,.7) 0 12%,transparent 12% 88%,rgba(255,255,255,.7) 88%)}
+#ffsLvl .ring,#ffsLvl .bub{position:absolute;left:50%;top:50%;border-radius:50%}
+#ffsLvl .ring{width:46px;height:46px;margin:-23px 0 0 -23px;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 4px rgba(0,0,0,.5)}
+#ffsLvl .ring::before,#ffsLvl .ring::after{content:'';position:absolute;background:rgba(255,255,255,.8)}
+#ffsLvl .ring::before{left:50%;top:-9px;bottom:-9px;width:1.5px;margin-left:-.75px}
+#ffsLvl .ring::after{top:50%;left:-9px;right:-9px;height:1.5px;margin-top:-.75px}
+#ffsLvl .bub{width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.12)}
+#ffsLvl.top .ln,#ffsLvl.top .rf{display:none}
+#ffsLvl:not(.top) .ring,#ffsLvl:not(.top) .bub{display:none}
+#ffsLvl.ok .ln{background:#3ecf6e}
+#ffsLvl.ok .ring{border-color:#3ecf6e}
+#ffsLvl.ok .ring::before,#ffsLvl.ok .ring::after{background:#3ecf6e}
+#ffsLvl.ok .bub{border-color:#3ecf6e;background:rgba(62,207,110,.25)}
+
+@media (prefers-reduced-motion:reduce){#ffsRing,#ffsLvl .ln,button.pill.ffsP i{transition:none}}
