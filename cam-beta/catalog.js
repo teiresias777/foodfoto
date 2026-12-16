@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.03 · build 20261217.0100 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.04 · build 20261217.0112 · by Lambros Kazan
    v1.03: live preview — the real A4 pages (same drawing as the PDF) are shown and redrawn ~250 ms after any change;
           tap a dish on a page → a small editor (name, price, description, ↑/↓, remove, edit photo);
           the dish order is written back to the menu (S.menu); opts.onEditPhoto(item,index) re-opens a photo in the editor;
@@ -18,7 +18,7 @@
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.03';
+var VER='1.04';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -60,10 +60,10 @@ function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
 /* ---------- CSS (injected once) ---------- */
 var CSS=[
 '.ffc-ov{position:fixed;inset:0;z-index:70;background:var(--bg,#0f0e0d);color:var(--ink,#f4efe6);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;',
-'padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));font:16px/1.5 Jost,system-ui,sans-serif}',
+'padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));font:16px/1.5 Commissioner,Jost,system-ui,sans-serif}',
 '.ffc-in{max-width:760px;margin:0 auto}',
 '.ffc-hd{display:flex;align-items:center;gap:10px;padding:6px 0 4px}',
-'.ffc-hd h2{flex:1;margin:0;font:italic 500 24px/1.15 "Playfair Display",Georgia,serif}',
+'.ffc-hd h2{flex:1;margin:0;font:italic 500 24px/1.15 "Noto Serif Display","Playfair Display",Georgia,serif}',
 '.ffc-ov button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line,#302b25);background:var(--card,#1c1a17);color:var(--ink,#f4efe6);padding:0 16px;font:inherit;cursor:pointer}',
 '.ffc-ov button.btnR{background:var(--red,#c9a86a);color:#0f0e0d;border:0;font-weight:600}',
 '.ffc-ov button:disabled{opacity:.5;cursor:default}',
@@ -72,7 +72,7 @@ var CSS=[
 '.ffc-note{margin:4px 0 14px;color:var(--mut,#a59b8c);font-size:14px}',
 '.ffc-f{display:block;margin:0 0 12px}',
 '.ffc-f>span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}',
-'.ffc-ov input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line,#302b25);background:var(--card,#1c1a17);color:var(--ink,#f4efe6);padding:0 12px;font:16px Jost,system-ui,sans-serif}',
+'.ffc-ov input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line,#302b25);background:var(--card,#1c1a17);color:var(--ink,#f4efe6);padding:0 12px;font:16px Commissioner,Jost,system-ui,sans-serif}',
 '.ffc-ov input::placeholder{color:var(--mut,#a59b8c);opacity:1}',
 '.ffc-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
 '.ffc-lay{margin:4px 0 16px}.ffc-lay>span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}',
@@ -144,7 +144,7 @@ function loadJsPDF(){
 /* ---------- page drawing (A4 at 150 dpi) ---------- */
 var PW=1240,PH=1754,M=96,CT=292,CB=PH-140;
 var PAPER='#faf7f1',INK='#1d1a16',MUT='#655d52',GOLD='#c9a86a',GOLDT='#86662c',LINE='#e2d9c8';
-var F_BODY='Jost, system-ui, sans-serif',F_TITLE='"Playfair Display", Georgia, serif';
+var F_BODY='Commissioner, Jost, system-ui, sans-serif',F_TITLE='"Noto Serif Display", "Playfair Display", Georgia, serif';  /* v1.04: Greek-capable fonts first */
 
 function ellipsis(x,s,w){if(x.measureText(s).width<=w)return s;while(s.length&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s.replace(/\s+$/,'')+'…'}
 /* wrap text to at most maxLines lines of width w; long words are broken; overflow ends in … */
@@ -224,7 +224,7 @@ function drawPage(c,d,pi,n){
   footer(x,pi+1,n)}
 function pageCount(d){return Math.max(1,Math.ceil(d.items.length/PER[d.layout]))}
 async function fontsReady(){
-  try{await Promise.all([document.fonts.load('400 40px Jost'),document.fonts.load('500 40px Jost'),document.fonts.load('600 40px Jost'),document.fonts.load('italic 500 60px "Playfair Display"')]);await document.fonts.ready}catch(e){}}
+  try{await Promise.all([document.fonts.load('400 40px Commissioner','Αα'),document.fonts.load('500 40px Commissioner','Αα'),document.fonts.load('600 40px Commissioner','Αα'),document.fonts.load('italic 500 60px "Noto Serif Display"','Αα')]);await document.fonts.ready}catch(e){}}
 /* d: {shop, sub, layout:'big'|'grid', logo, items:[{name,desc,price,url}]}; returns canvases (for tests / previews) */
 /* o (optional): {scale: 0.3–1 for screen previews, page: draw only this page index} */
 async function renderPages(d,onPage,o){
