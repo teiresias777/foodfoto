@@ -13,18 +13,21 @@
   if (/[?&]noai\b/.test(location.search)) put(LS.on, null);
   if (get(LS.on) !== '1') return;
 
+  /* v2.44: follows the app language (i18n.js: FFI18N.lang, saved 'ffcam_lang', default English) */
+  const EN = ((window.FFI18N && window.FFI18N.lang) || get('ffcam_lang') || (window.FF_LANG_DEFAULT === 'en' ? 'en' : 'el')) === 'en';
+  const t = (el, en) => EN ? en : el;
   const PRICE = { 'gemini-nano-banana-2.1': 0.05, 'gemini-3.1-flash-image-preview': 0.067, 'gemini-3-pro-image': 0.134 };
   const MODELS = Object.keys(PRICE);
   const READY = [
-    ['Κουζίνα σεφ', 'professional restaurant kitchen counter of brushed stainless steel, chef knife and fresh herbs nearby, warm practical lights blurred in the background, soft window light from the left'],
-    ['Fine dining μαύρο', 'fine dining, dark slate table, black background, one soft key light from the side, deep shadows, elegant silverware, low key, dramatic and minimal'],
-    ['Ταβέρνα ξύλο', 'rustic Greek taverna, old weathered wooden table, linen napkin, olive oil bottle and bread nearby, warm afternoon sunlight'],
-    ['Μάρμαρο φωτεινό', 'bright white Carrara marble table, airy natural daylight, light and fresh, minimal props, clean editorial look'],
-    ['Low key καλλιτεχνικό', 'fine-art low key food photography, black backdrop, single soft light from above-left, rich textures, painterly chiaroscuro mood like an old master still life'],
-    ['Θάλασσα', 'table by the sea in Greece, white and blue, bright summer light, sea softly visible in the background']
+    [t('Κουζίνα σεφ', 'Chef’s kitchen'), 'professional restaurant kitchen counter of brushed stainless steel, chef knife and fresh herbs nearby, warm practical lights blurred in the background, soft window light from the left'],
+    [t('Fine dining μαύρο', 'Fine dining black'), 'fine dining, dark slate table, black background, one soft key light from the side, deep shadows, elegant silverware, low key, dramatic and minimal'],
+    [t('Ταβέρνα ξύλο', 'Taverna wood'), 'rustic Greek taverna, old weathered wooden table, linen napkin, olive oil bottle and bread nearby, warm afternoon sunlight'],
+    [t('Μάρμαρο φωτεινό', 'Bright marble'), 'bright white Carrara marble table, airy natural daylight, light and fresh, minimal props, clean editorial look'],
+    [t('Low key καλλιτεχνικό', 'Low key fine art'), 'fine-art low key food photography, black backdrop, single soft light from above-left, rich textures, painterly chiaroscuro mood like an old master still life'],
+    [t('Θάλασσα', 'By the sea'), 'table by the sea in Greece, white and blue, bright summer light, sea softly visible in the background']
   ];
   const ASPECTS = [['1:1', 1], ['4:5', .8], ['5:4', 1.25], ['3:4', .75], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 1.5], ['9:16', 9 / 16], ['16:9', 16 / 9]];
-  const FMTS = [['photo', 'Όπως η φωτό', null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', 'Τετράγωνο', 1]];
+  const FMTS = [['photo', t('Όπως η φωτό', 'As photo'), null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', t('Τετράγωνο', 'Square'), 1]];
   const st = { fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
   const sets = () => { try { return JSON.parse(get(LS.sets) || '[]') } catch (e) { return [] } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,27 +36,27 @@
   const box = document.createElement('div'); box.id = 'xsBox';
   box.style.cssText = 'margin:22px 0 8px;padding:14px;border:1px solid #c9a86a;border-radius:14px;background:rgba(201,168,106,.06)';
   box.innerHTML = `
-  <h3 style="font-size:18px;margin:0 0 4px">✨ AI Studio <small style="font-size:11px;opacity:.7">δοκιμή · μόνο για σένα</small></h3>
-  <p class="note" style="text-align:left;margin:0 0 10px">Το πιάτο σου σε σκηνή που περιγράφεις. Κράτα ένα αποτέλεσμα που σου αρέσει ως <b>setup</b> και τα επόμενα πιάτα βγαίνουν στο ίδιο στήσιμο.</p>
+  <h3 style="font-size:18px;margin:0 0 4px">✨ AI Studio <small style="font-size:11px;opacity:.7">${t('δοκιμή · μόνο για σένα', 'test · only for you')}</small></h3>
+  <p class="note" style="text-align:left;margin:0 0 10px">${t('Το πιάτο σου σε σκηνή που περιγράφεις. Κράτα ένα αποτέλεσμα που σου αρέσει ως <b>setup</b> και τα επόμενα πιάτα βγαίνουν στο ίδιο στήσιμο.', 'Your dish in a scene you describe. Keep a result you like as a <b>setup</b> and your next dishes come out in the same set-up.')}</p>
   <div id="xsKeyRow" class="row" style="gap:6px;flex-wrap:wrap"></div>
   <div class="chips" id="xsMode" style="margin-top:8px"></div>
   <p class="note" id="xsModeTxt" style="text-align:left;margin:4px 0 8px"></p>
   <div class="chips" id="xsFmt" style="margin-top:6px"></div>
   <div id="xsSetups"></div>
   <div class="chips" id="xsReady" style="margin-top:6px"></div>
-  <textarea id="xsPrompt" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…"></textarea>
+  <textarea id="xsPrompt" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
   <div class="row" style="justify-content:center;gap:8px;margin-top:8px">
-    <button class="btnR" id="xsGo">✨ Φτιάξε 2 προτάσεις</button>
+    <button class="btnR" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
     <select id="xsModel" style="border-radius:10px;padding:6px"></select>
   </div>
   <p class="note" id="xsSt" aria-live="polite" style="text-align:left"></p>
   <div id="xsRes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
   <div id="xsAfter" hidden style="margin-top:10px">
-    <div class="sl" id="xsRealRow"><label for="r_aireal">Αληθινό πιάτο</label><input type="range" id="r_aireal" min="0" max="100" value="100"><output id="o_aireal">100%</output></div>
+    <div class="sl" id="xsRealRow"><label for="r_aireal">${t('Αληθινό πιάτο', 'Real dish')}</label><input type="range" id="r_aireal" min="0" max="100" value="100"><output id="o_aireal">100%</output></div>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">
-      <button class="btnR" id="xsUse">Χρήση ως τελική</button>
-      <button id="xsKeep">⭐ Κράτα αυτό το setup</button>
-      <button id="xsSave">Αποθήκευση</button>
+      <button class="btnR" id="xsUse">${t('Χρήση ως τελική', 'Use as final')}</button>
+      <button id="xsKeep">${t('⭐ Κράτα αυτό το setup', '⭐ Keep this setup')}</button>
+      <button id="xsSave">${t('Αποθήκευση', 'Save')}</button>
     </div>
   </div>
   <p class="note" id="xsCost" style="text-align:right;font-size:11px;opacity:.7;margin-top:8px"></p>`;
@@ -66,22 +69,22 @@
   function keyUi() {
     const k = get(LS.key);
     $('xsKeyRow').innerHTML = k
-      ? `<span class="note" style="margin:0">🔑 Κλειδί Gemini αποθηκευμένο σε αυτή τη συσκευή</span><button id="xsKeyX" style="font-size:12px">Αλλαγή</button>`
-      : `<input id="xsKeyIn" type="password" autocomplete="off" placeholder="Κλειδί Gemini API (μένει μόνο εδώ)" style="flex:1;min-width:200px;border-radius:10px;padding:8px"><button id="xsKeyOk">OK</button>`;
+      ? `<span class="note" style="margin:0">${t('🔑 Κλειδί Gemini αποθηκευμένο σε αυτή τη συσκευή', '🔑 Gemini key saved on this device')}</span><button id="xsKeyX" style="font-size:12px">${t('Αλλαγή', 'Change')}</button>`
+      : `<input id="xsKeyIn" type="password" autocomplete="off" placeholder="${t('Κλειδί Gemini API (μένει μόνο εδώ)', 'Gemini API key (stays on this device)')}" style="flex:1;min-width:200px;border-radius:10px;padding:8px"><button id="xsKeyOk">OK</button>`;
     if (k) $('xsKeyX').onclick = () => { put(LS.key, null); keyUi() };
     else $('xsKeyOk').onclick = () => { const v = $('xsKeyIn').value.trim(); if (v.length > 20) { put(LS.key, v); keyUi() } };
   }
   function modeUi() {
-    $('xsMode').innerHTML = [['exact', 'Ακριβές πιάτο · για μενού'], ['art', 'Καλλιτεχνικό · για social']].map(([k, n]) => `<button class="chip" data-m="${k}" aria-pressed="${k === st.mode}">${n}</button>`).join('');
+    $('xsMode').innerHTML = [['exact', t('Ακριβές πιάτο · για μενού', 'Exact dish · for menus')], ['art', t('Καλλιτεχνικό · για social', 'Artistic · for social')]].map(([k, n]) => `<button class="chip" data-m="${k}" aria-pressed="${k === st.mode}">${n}</button>`).join('');
     $('xsModeTxt').textContent = st.mode === 'exact'
-      ? 'Αλλάζει μόνο τραπέζι, φόντο, φως και props. Το αληθινό πιάτο μπαίνει από πάνω — σωστό για Wolt, efood και μενού.'
-      : 'Το AI μπορεί να «ομορφύνει» λίγο και το ίδιο το πιάτο. Μόνο για Instagram και διαφήμιση, όχι για μενού παράδοσης.';
+      ? t('Αλλάζει μόνο τραπέζι, φόντο, φως και props. Το αληθινό πιάτο μπαίνει από πάνω — σωστό για Wolt, efood και μενού.', 'Only the table, background, light and props change. The real dish goes on top — right for Wolt, delivery apps and menus.')
+      : t('Το AI μπορεί να «ομορφύνει» λίγο και το ίδιο το πιάτο. Μόνο για Instagram και διαφήμιση, όχι για μενού παράδοσης.', 'The AI may also style the dish itself a little. Only for Instagram and ads, not for delivery menus.');
     $('xsRealRow').hidden = st.mode !== 'exact';
   }
   function setupsUi() {
     const L = sets();
     $('xsSetups').innerHTML = !L.length ? '' :
-      `<p class="note" style="text-align:left;margin:4px 0">⭐ Τα setup μου (πάτα για να το χρησιμοποιήσεις):</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">` +
+      `<p class="note" style="text-align:left;margin:4px 0">${t('⭐ Τα setup μου (πάτα για να το χρησιμοποιήσεις):', '⭐ My setups (tap one to use it):')}</p><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">` +
       L.map((s, i) => `<div style="flex:0 0 auto;text-align:center;width:92px"><img src="${s.ref}" data-i="${i}" style="width:92px;height:92px;object-fit:cover;border-radius:10px;cursor:pointer;outline:${st.setup === i ? '3px solid #c9a86a' : 'none'}" alt="${esc(s.name)}"><div style="font-size:11px;line-height:1.2">${esc(s.name)} <a href="#" data-x="${i}" style="color:inherit;opacity:.6">✕</a></div></div>`).join('') + '</div>';
   }
   function fmtUi() { $('xsFmt').innerHTML = FMTS.map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === st.fmt}">${n}</button>`).join('') }
@@ -96,7 +99,7 @@
     return { c, x: ox, y: oy, w: W, h: H };
   }
   function readyUi() { $('xsReady').innerHTML = READY.map(([n], i) => `<button class="chip" data-r="${i}">${n}</button>`).join('') }
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} εικόνες AI σε αυτή τη συσκευή · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.43 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.44 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
@@ -148,37 +151,37 @@
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
     for (const c of j.candidates || []) for (const p of (c.content && c.content.parts) || []) { const d = p.inlineData || p.inline_data; if (d && d.data) return 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data }
-    throw new Error('Το Gemini δεν έστειλε εικόνα (ίσως φίλτρο ασφαλείας). Δοκίμασε άλλη περιγραφή.');
+    throw new Error(t('Το Gemini δεν έστειλε εικόνα (ίσως φίλτρο ασφαλείας). Δοκίμασε άλλη περιγραφή.', 'Gemini sent no image (maybe a safety filter). Try another description.'));
   }
 
   /* ---------- run ---------- */
   $('xsGo').onclick = async () => {
-    if (st.busy) return; const key = get(LS.key); if (!key) { $('xsSt').textContent = 'Βάλε πρώτα το κλειδί Gemini.'; return }
-    const A = window.FFApp; if (!A || !A.S.orig || !A.outC.width) { $('xsSt').textContent = 'Βγάλε ή άνοιξε πρώτα μια φωτογραφία πιάτου.'; return }
+    if (st.busy) return; const key = get(LS.key); if (!key) { $('xsSt').textContent = t('Βάλε πρώτα το κλειδί Gemini.', 'Enter your Gemini key first.'); return }
+    const A = window.FFApp; if (!A || !A.S.orig || !A.outC.width) { $('xsSt').textContent = t('Βγάλε ή άνοιξε πρώτα μια φωτογραφία πιάτου.', 'Take or open a dish photo first.'); return }
     st.busy = true; $('xsGo').disabled = true; st.results = []; st.pick = -1; $('xsRes').innerHTML = ''; $('xsAfter').hidden = true;
     try {
       const outC = A.outC, model = $('xsModel').value, F = FMTS.find(f => f[0] === st.fmt);
-      $('xsSt').textContent = 'Ετοιμάζω το πιάτο…';
+      $('xsSt').textContent = t('Ετοιμάζω το πιάτο…', 'Preparing the dish…');
       st.cut = st.mode === 'exact' ? await cutout() : null;
-      if (st.mode === 'exact' && !st.cut) $('xsSt').textContent = 'Δεν βρήκα το περίγραμμα του πιάτου — θα βγει χωρίς το αληθινό πιάτο από πάνω.';
+      if (st.mode === 'exact' && !st.cut) $('xsSt').textContent = t('Δεν βρήκα το περίγραμμα του πιάτου — θα βγει χωρίς το αληθινό πιάτο από πάνω.', 'Could not find the dish outline — the result will not have the real dish on top.');
       const src = (() => { const S = A.S; if (S.out) { const t = mk(S.out.width, S.out.height); t.getContext('2d').putImageData(S.out, 0, 0); return t } return outC })();
       const P = onShape(src, F[2]), aspect = F[2] ? F[0] : aspectOf(src.width, src.height);
       if (st.cut && P.c !== src) { const c2 = mk(P.c.width, P.c.height); c2.getContext('2d').drawImage(st.cut, P.x, P.y, P.w, P.h); st.cut = c2 }
       const extend = P.c !== src ? ' The first image was placed on a taller/wider canvas: extend the table and the scene naturally to fill the WHOLE frame edge to edge (no blur, no borders), and keep the plate exactly where and how big it is.' : '';
       const parts = [{ text: prompt($('xsPrompt').value.trim(), st.setup != null) + extend }, { inlineData: { mimeType: 'image/jpeg', data: b64(scaled(P.c, 1536)) } }];
       if (st.setup != null && sets()[st.setup]) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64(sets()[st.setup].ref) } });
-      $('xsSt').textContent = '✨ Φτιάχνω 2 προτάσεις… (15–40 δευτερόλεπτα)';
+      $('xsSt').textContent = t('✨ Φτιάχνω 2 προτάσεις… (15–40 δευτερόλεπτα)', '✨ Making 2 options… (15–40 seconds)');
       const t0 = performance.now();
       const R = await Promise.allSettled([gen(parts, aspect, model, key), gen(parts, aspect, model, key)]);
       const ok = R.filter(r => r.status === 'fulfilled').map(r => r.value);
       put(LS.n, String(+(get(LS.n) || 0) + ok.length)); costUi();
-      if (!ok.length) throw R[0].reason || new Error('Καμία εικόνα');
+      if (!ok.length) throw R[0].reason || new Error(t('Καμία εικόνα', 'No image'));
       st.results = []; for (const u of ok) st.results.push(await img(u));
-      $('xsRes').innerHTML = st.results.map((im, i) => `<img src="${im.src}" data-i="${i}" style="width:100%;border-radius:10px;cursor:pointer" alt="Πρόταση ${i + 1}">`).join('');
-      $('xsSt').textContent = `Έτοιμο σε ${Math.round((performance.now() - t0) / 1000)} δευτ. Πάτα μια πρόταση για να τη διαλέξεις.` + (R.some(r => r.status === 'rejected') ? ' (Η μία δεν βγήκε.)' : '');
+      $('xsRes').innerHTML = st.results.map((im, i) => `<img src="${im.src}" data-i="${i}" style="width:100%;border-radius:10px;cursor:pointer" alt="${t('Πρόταση', 'Option')} ${i + 1}">`).join('');
+      $('xsSt').textContent = t(`Έτοιμο σε ${Math.round((performance.now() - t0) / 1000)} δευτ. Πάτα μια πρόταση για να τη διαλέξεις.`, `Done in ${Math.round((performance.now() - t0) / 1000)} s. Tap an option to choose it.`) + (R.some(r => r.status === 'rejected') ? t(' (Η μία δεν βγήκε.)', ' (One failed.)') : '');
       pick(0);
-    } catch (e) { $('xsSt').textContent = 'Σφάλμα: ' + e.message }
-    st.busy = false; $('xsGo').disabled = false;
+    } catch (e) { $('xsSt').textContent = t('Σφάλμα: ', 'Error: ') + e.message }
+    st.busy = false; $('xsGo').disabled = false; acc.open = true;
   };
   $('xsRes').onclick = e => { const im = e.target.closest('img[data-i]'); if (im) pick(+im.dataset.i) };
   const view = mk(1, 1);
@@ -192,7 +195,18 @@
     if (st.mode === 'exact' && st.cut && st.real > 0) { x.globalAlpha = st.real / 100; x.imageSmoothingQuality = 'high'; x.drawImage(st.cut, 0, 0, W, H); x.globalAlpha = 1 }
     const el = $('xsRes').children[st.pick]; if (el) el.src = view.toDataURL('image/jpeg', .92);
   }
-  $('xsUse').onclick = () => { if (st.pick < 0) return; $('fin').src = view.toDataURL('image/jpeg', .92); $('fin').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('xsSt').textContent = 'Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.' };
+  /* v2.44: show the chosen AI image in the big preview on top — as an overlay, so the app's own rendering is untouched;
+     it goes away as soon as anything is re-rendered (any change, another photo, back to the original) */
+  function prevOff() { const o = $('xsPrev'); if (o) o.remove(); const b = $('badge'); if (b && b.dataset.xs) { b.textContent = b.dataset.xs; delete b.dataset.xs } }
+  function prevOn(u) {
+    const outC = window.FFApp && window.FFApp.outC, box = outC && outC.parentNode; if (!box) return;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    let o = $('xsPrev'); if (!o) { o = document.createElement('img'); o.id = 'xsPrev'; o.alt = 'AI'; o.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0c0b;border-radius:inherit;z-index:1;pointer-events:none'; box.insertBefore(o, outC.nextSibling) }
+    o.src = u; const b = $('badge'); if (b) { if (!b.dataset.xs) b.dataset.xs = b.textContent; b.textContent = '✨ AI'; b.style.zIndex = 2 }
+  }
+  if (window.FFApp) window.FFApp.post.push(() => { if (!st.keepPrev) prevOff() });
+  ['fCam', 'fLib', 'fMulti'].forEach(id => { const f = $(id); if (f) f.addEventListener('change', prevOff) });
+  $('xsUse').onclick = () => { if (st.pick < 0) return; const u = view.toDataURL('image/jpeg', .92); prevOn(u); $('fin').src = u; acc.open = true; $('xsSt').textContent = t('Μπήκε ως τελική — τη βρίσκεις στην «Εξαγωγή», για μενού ή κοινοποίηση.', 'Set as final — find it in Export, for your menu or sharing.') };
   /* v2.42: iPhone ignores download links in the app — use the share sheet («Αποθήκευση εικόνας»), else a download, else long-press */
   function blobOf(u) { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }) }
   $('xsSave').onclick = () => {
@@ -200,18 +214,18 @@
     const name = (($('dname') && $('dname').value) || 'piato').trim().replace(/[^\p{L}\p{N}]+/gu, '-') + '_ai.jpg';
     const f = new File([blobOf(u)], name, { type: 'image/jpeg' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: name }).then(() => { $('xsSt').textContent = '✓ Έτοιμο.' }).catch(e => { if (e && e.name !== 'AbortError') longPress(u) });
-      $('xsSt').textContent = 'Στο μενού που άνοιξε πάτα «Αποθήκευση εικόνας».'; return;
+      navigator.share({ files: [f], title: name }).then(() => { $('xsSt').textContent = t('✓ Έτοιμο.', '✓ Done.') }).catch(e => { if (e && e.name !== 'AbortError') longPress(u) });
+      $('xsSt').textContent = t('Στο μενού που άνοιξε πάτα «Αποθήκευση εικόνας».', 'In the menu that opened, tap “Save Image”.'); return;
     }
-    try { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('xsSt').textContent = '✓ Αποθηκεύτηκε στις λήψεις.' } catch (e) { longPress(u) }
+    try { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('xsSt').textContent = t('✓ Αποθηκεύτηκε στις λήψεις.', '✓ Saved to downloads.') } catch (e) { longPress(u) }
   };
-  function longPress(u) { const el = $('xsRes').children[st.pick]; if (el) { el.src = u; el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } $('xsSt').textContent = 'Πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση εικόνας».' }
+  function longPress(u) { const el = $('xsRes').children[st.pick]; if (el) { el.src = u; el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } $('xsSt').textContent = t('Πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση εικόνας».', 'Press and hold the image and choose “Save Image”.') }
   $('xsKeep').onclick = () => {
-    if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt('Όνομα για το setup (π.χ. «Κυρίως · μαύρο»):', 'Setup ' + (sets().length + 1)));
+    if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt(t('Όνομα για το setup (π.χ. «Κυρίως · μαύρο»):', 'Name for this setup (e.g. “Mains · black”):'), 'Setup ' + (sets().length + 1)));
     if (!name) return; const L = sets(); L.unshift({ name, prompt: $('xsPrompt').value.trim(), mode: st.mode, ref: scaled(view, 768, 'image/jpeg', .85) });
     while (L.length > 8) L.pop();
     try { localStorage.setItem(LS.sets, JSON.stringify(L)) } catch (e) { L.pop(); put(LS.sets, JSON.stringify(L)) }
-    st.setup = 0; setupsUi(); $('xsSt').textContent = `⭐ Κράτησα το setup «${name}». Στο επόμενο πιάτο είναι ήδη επιλεγμένο.`;
+    st.setup = 0; setupsUi(); $('xsSt').textContent = t(`⭐ Κράτησα το setup «${name}». Στο επόμενο πιάτο είναι ήδη επιλεγμένο.`, `⭐ Saved setup “${name}”. It is already selected for your next dish.`);
   };
 
   keyUi(); modeUi(); fmtUi(); setupsUi(); readyUi(); costUi();
