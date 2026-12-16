@@ -159,12 +159,11 @@
 
   /* ---------- caption with Gemini ---------- */
   async function textGen(model, key, parts) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: .9 } }) });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    const j = await window.FFAI.call(model, { contents: [{ parts }], generationConfig: { temperature: .9 } });
     const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim(); if (!t) throw new Error('Κενή απάντηση'); return t;
   }
   $('scCapB').onclick = async () => {
-    const key = get('ffcam_gkey'); if (!key) { $('scSt').textContent = 'Βάλε πρώτα το κλειδί Gemini στο ✨ AI Studio.'; return }
+    const key = null; if (!(window.FFAI && window.FFAI.ready())) { $('scSt').textContent = 'Γράψε πρώτα το email σου στο ✨ AI Studio (20 δωρεάν εικόνες).'; return }
     const src = $('fin') && $('fin').src; if (!src) { $('scSt').textContent = 'Βγάλε πρώτα μια φωτογραφία.'; return }
     const shop = $('scShop').value.trim(), city = $('scCity').value.trim(), dish = $('scDish').value.trim(), price = $('scPrice').value.trim();
     let small = src; try { const im = await load(src), k = Math.min(1, 768 / Math.max(im.width, im.height)), c = mk(Math.round(im.width * k), Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); small = c.toDataURL('image/jpeg', .85) } catch (e) {}

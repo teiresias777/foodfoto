@@ -6,7 +6,8 @@
    the Gemini key is the owner's own and is kept only in this browser. */
 (function () {
   const $ = id => document.getElementById(id);
-  const LS = { key: 'ffcam_gkey', on: 'ffcam_ai', sets: 'ffcam_ai_setups', n: 'ffcam_ai_count', model: 'ffcam_ai_model' };
+  const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
+  const LS = { tok: 'ffcam_ai_tok', key: 'ffcam_gkey', on: 'ffcam_ai', sets: 'ffcam_ai_setups', n: 'ffcam_ai_count', model: 'ffcam_ai_model' };
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
   if (/[?&]ai\b/.test(location.search)) put(LS.on, '1');
@@ -28,7 +29,7 @@
   ];
   const ASPECTS = [['1:1', 1], ['4:5', .8], ['5:4', 1.25], ['3:4', .75], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 1.5], ['9:16', 9 / 16], ['16:9', 16 / 9]];
   const FMTS = [['photo', t('Όπως η φωτό', 'As photo'), null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', t('Τετράγωνο', 'Square'), 1]];
-  const st = { fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
+  const st = { credits: null, fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
   const sets = () => { try { return JSON.parse(get(LS.sets) || '[]') } catch (e) { return [] } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -66,14 +67,53 @@
   acc.innerHTML = '<summary>✨ AI Studio</summary>'; box.style.margin = '6px 0 8px'; acc.appendChild(box);
   exp.parentNode.insertBefore(acc, exp);
 
-  function keyUi() {
-    const k = get(LS.key);
-    $('xsKeyRow').innerHTML = k
-      ? `<span class="note" style="margin:0">${t('🔑 Κλειδί Gemini αποθηκευμένο σε αυτή τη συσκευή', '🔑 Gemini key saved on this device')}</span><button id="xsKeyX" style="font-size:12px">${t('Αλλαγή', 'Change')}</button>`
-      : `<input id="xsKeyIn" type="password" autocomplete="off" placeholder="${t('Κλειδί Gemini API (μένει μόνο εδώ)', 'Gemini API key (stays on this device)')}" style="flex:1;min-width:200px;border-radius:10px;padding:8px"><button id="xsKeyOk">OK</button>`;
-    if (k) $('xsKeyX').onclick = () => { put(LS.key, null); keyUi() };
-    else $('xsKeyOk').onclick = () => { const v = $('xsKeyIn').value.trim(); if (v.length > 20) { put(LS.key, v); keyUi() } };
+  /* v2.45: customers use credits through the Foodfoto server (the Gemini key stays hidden there);
+     the owner can still use his own key for tests */
+  const tok = () => get(LS.tok), own = () => get(LS.key);
+  async function balance() {
+    if (!tok()) return; try { const r = await fetch(WORKER + '/ai/balance?token=' + encodeURIComponent(tok())); const j = await r.json(); if (r.ok) { st.credits = j.credits; keyUi() } else if (r.status === 404) { put(LS.tok, null); keyUi() } } catch (e) {}
   }
+  function keyUi() {
+    const R = $('xsKeyRow');
+    if (own()) {
+      R.innerHTML = `<span class="note" style="margin:0">${t('🔑 Δικό σου κλειδί Gemini (δοκιμή)', '🔑 Your own Gemini key (test)')}</span><button id="xsKeyX" style="font-size:12px">${t('Αφαίρεση', 'Remove')}</button>`;
+      $('xsKeyX').onclick = () => { put(LS.key, null); keyUi() }; return;
+    }
+    if (tok()) {
+      R.innerHTML = `<span class="note" style="margin:0">✨ <b>${st.credits == null ? '…' : st.credits}</b> ${t('εικόνες AI διαθέσιμες', 'AI images left')}</span><button id="xsTokX" style="font-size:12px">${t('Αποσύνδεση', 'Sign out')}</button>`;
+      $('xsTokX').onclick = () => { if (confirm(t('Να αποσυνδεθεί αυτή η συσκευή; Κράτα τον κωδικό σου για να ξαναμπείς.', 'Sign this device out? Keep your code to sign in again.'))) { put(LS.tok, null); st.credits = null; keyUi() } };
+      if (st.credits == null) balance(); return;
+    }
+    R.innerHTML = `<div style="width:100%"><p class="note" style="text-align:left;margin:0 0 6px">${t('🎁 <b>20 δωρεάν εικόνες AI</b> — γράψε το email σου:', '🎁 <b>20 free AI images</b> — enter your email:')}</p>
+      <div class="row" style="gap:6px;margin:0"><input id="xsMail" type="email" autocomplete="email" placeholder="email" style="flex:1;min-width:180px;border-radius:10px;padding:8px"><button class="btnR" id="xsTrial">${t('Ξεκίνα', 'Start')}</button></div>
+      <p class="note" style="text-align:left;margin:6px 0 0;font-size:12px"><a href="#" id="xsHaveTok" style="color:inherit">${t('Έχω κωδικό', 'I have a code')}</a> · <a href="#" id="xsHaveKey" style="color:inherit;opacity:.6">${t('Έχω δικό μου κλειδί Gemini', 'I have my own Gemini key')}</a></p></div>`;
+    $('xsTrial').onclick = async () => {
+      const m = $('xsMail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $('xsSt').textContent = t('Γράψε ένα σωστό email.', 'Enter a valid email.'); return }
+      const btn = $('xsTrial'); btn.disabled = true;
+      try { const r = await fetch(WORKER + '/ai/trial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m }) }); const j = await r.json().catch(() => ({}));
+        if (r.ok && j.token) { put(LS.tok, j.token); st.credits = j.credits; keyUi(); $('xsSt').textContent = t('🎉 Έτοιμο! Ο κωδικός σου: ', '🎉 Ready! Your code: ') + j.token + t(' — κράτα τον για άλλη συσκευή.', ' — keep it for another device.') }
+        else $('xsSt').textContent = r.status === 409 ? t('Αυτό το email έχει ήδη πάρει τις δωρεάν εικόνες. Αν έχεις τον κωδικό, πάτα «Έχω κωδικό».', 'This email already used the free images. If you have your code, tap «I have a code».') : t('Σφάλμα: ', 'Error: ') + (j.error || r.status);
+      } catch (e) { $('xsSt').textContent = t('Δεν υπάρχει σύνδεση.', 'No connection.') }
+      if (document.body.contains(btn)) btn.disabled = false;
+    };
+    $('xsHaveTok').onclick = e => { e.preventDefault(); const v = (prompt(t('Ο κωδικός σου:', 'Your code:')) || '').trim(); if (v.length > 10) { put(LS.tok, v); st.credits = null; keyUi() } };
+    $('xsHaveKey').onclick = e => { e.preventDefault(); const v = (prompt(t('Κλειδί Gemini API (μένει μόνο σε αυτή τη συσκευή):', 'Gemini API key (stays on this device):')) || '').trim(); if (v.length > 20) { put(LS.key, v); keyUi() } };
+  }
+  /* one door to Gemini for AI Studio and Social: own key → Google; otherwise → Foodfoto server with credits */
+  async function callGemini(model, body) {
+    let r;
+    if (own()) r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': own() }, body: JSON.stringify(body) });
+    else if (tok()) {
+      r = await fetch(WORKER + '/ai/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: tok(), model }, body)) });
+      const left = r.headers.get('X-Credits-Left'); if (left != null) { st.credits = +left; keyUi() }
+      if (r.status === 402) { st.credits = 0; keyUi(); throw new Error(t('Τελείωσαν οι εικόνες AI σου. Για περισσότερες: foodfoto.gr', 'You are out of AI images. For more: foodfoto.gr')) }
+      if (r.status === 429) throw new Error(t('Πολλά αιτήματα μαζί — περίμενε ένα λεπτό.', 'Too many requests — wait a minute.'));
+    } else throw new Error(t('Γράψε πρώτα το email σου για τις δωρεάν εικόνες.', 'Enter your email first for the free images.'));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+    return j;
+  }
+  window.FFAI = { call: callGemini, ready: () => !!(own() || tok()), t };
   function modeUi() {
     $('xsMode').innerHTML = [['exact', t('Ακριβές πιάτο · για μενού', 'Exact dish · for menus')], ['art', t('Καλλιτεχνικό · για social', 'Artistic · for social')]].map(([k, n]) => `<button class="chip" data-m="${k}" aria-pressed="${k === st.mode}">${n}</button>`).join('');
     $('xsModeTxt').textContent = st.mode === 'exact'
@@ -99,7 +139,7 @@
     return { c, x: ox, y: oy, w: W, h: H };
   }
   function readyUi() { $('xsReady').innerHTML = READY.map(([n], i) => `<button class="chip" data-r="${i}">${n}</button>`).join('') }
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.44 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.45 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
@@ -147,16 +187,15 @@
 
   async function gen(parts, aspect, model, key) {
     const body = { contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspect, imageSize: '2K' } } };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    const j = await callGemini(model, body);
     for (const c of j.candidates || []) for (const p of (c.content && c.content.parts) || []) { const d = p.inlineData || p.inline_data; if (d && d.data) return 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data }
     throw new Error(t('Το Gemini δεν έστειλε εικόνα (ίσως φίλτρο ασφαλείας). Δοκίμασε άλλη περιγραφή.', 'Gemini sent no image (maybe a safety filter). Try another description.'));
   }
 
   /* ---------- run ---------- */
   $('xsGo').onclick = async () => {
-    if (st.busy) return; const key = get(LS.key); if (!key) { $('xsSt').textContent = t('Βάλε πρώτα το κλειδί Gemini.', 'Enter your Gemini key first.'); return }
+    if (st.busy) return; if (!window.FFAI.ready()) { $('xsSt').textContent = t('Γράψε πρώτα το email σου για τις δωρεάν εικόνες.', 'Enter your email first for the free images.'); return }
+    if (!own() && $('xsModel').value === 'gemini-3-pro-image') $('xsModel').value = MODELS[0]; const key = null;
     const A = window.FFApp; if (!A || !A.S.orig || !A.outC.width) { $('xsSt').textContent = t('Βγάλε ή άνοιξε πρώτα μια φωτογραφία πιάτου.', 'Take or open a dish photo first.'); return }
     st.busy = true; $('xsGo').disabled = true; st.results = []; st.pick = -1; $('xsRes').innerHTML = ''; $('xsAfter').hidden = true;
     try {
