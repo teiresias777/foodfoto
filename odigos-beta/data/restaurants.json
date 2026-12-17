@@ -89,7 +89,8 @@
      "d": "Φέτα ΠΟΠ, ελιές, ρίγανη",
      "de": "PDO feta, olives, oregano"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "almyra",
@@ -172,7 +173,8 @@
      "d": "Ασύρτικο",
      "de": "Assyrtiko"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "avli",
@@ -259,7 +261,8 @@
      "d": "Καρύδια, θυμαρίσιο μέλι",
      "de": "Walnuts, thyme honey"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "petrino",
@@ -350,7 +353,8 @@
      "d": "Ελληνικά τυριά, ξινόμαυρο",
      "de": "Greek cheeses, Xinomavro"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "zachari",
@@ -437,7 +441,8 @@
      "d": "Χαρμάνι της ημέρας",
      "de": "House blend"
     }
-   ]
+   ],
+   "verified": false
   },
   {
    "slug": "proino",
@@ -523,7 +528,8 @@
      "d": "Ή φυτικό γάλα",
      "de": "Or plant milk"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "thermaikos",
@@ -613,7 +619,8 @@
      "d": "Μασκαρπόνε, εσπρέσο",
      "de": "Mascarpone, espresso"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "prasino",
@@ -694,7 +701,8 @@
      "d": "Χωρίς ζάχαρη",
      "de": "No sugar"
     }
-   ]
+   ],
+   "verified": false
   },
   {
    "slug": "psaras",
@@ -781,7 +789,8 @@
      "d": "Φέτα, ελιές",
      "de": "Feta, olives"
     }
-   ]
+   ],
+   "verified": false
   },
   {
    "slug": "lachanagora",
@@ -868,7 +877,8 @@
      "d": "Σπιτική",
      "de": "Homemade"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "vathos",
@@ -953,7 +963,8 @@
      "d": "Νάουσα",
      "de": "Naoussa"
     }
-   ]
+   ],
+   "verified": true
   },
   {
    "slug": "lemonanthos",
@@ -1038,7 +1049,8 @@
      "d": "Με μαύρη σοκολάτα",
      "de": "With dark chocolate"
     }
-   ]
+   ],
+   "verified": false
   }
  ]
 }
