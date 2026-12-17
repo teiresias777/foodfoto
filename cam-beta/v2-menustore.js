@@ -1,4 +1,4 @@
-/* Foodfoto Cam · saved menu + menu project file · v1.01 · build 20261210.0335 · by Lambros Kazan
+/* Foodfoto Cam · saved menu + menu project file · v1.02 · build 20261217.0250 · by Lambros Kazan
    1) «Το μενού μου» is kept on this device (IndexedDB 'ffcam_menu'): photos, names, prices, descriptions.
       It comes back when the app is opened again, and a card on the start screen opens it straight away
       (edit, PDF catalogue, QR menu) without taking a new photo.
@@ -22,9 +22,9 @@ function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{if(!window.indexedDB
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
 async function put(v){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'menu');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function get(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get('menu');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
-const pick=m=>({name:m.name||'',url:m.url,title:m.title||'',price:m.price==null?'':m.price,desc:m.desc||''});
+const pick=m=>({name:m.name||'',url:m.url,title:m.title||'',price:m.price==null?'':m.price,desc:m.desc||'',cat:m.cat||'',alg:Array.isArray(m.alg)?m.alg.slice():[]});  /* v1.02: + category, allergens */
 const hash=u=>{let h=2166136261;const s=String(u||'');for(let i=0;i<s.length;i+=7){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
-const sig=()=>(S.menu||[]).map(m=>[hash(m.url),m.name,m.title,m.price,m.desc].join('|')).join('§');
+const sig=()=>(S.menu||[]).map(m=>[hash(m.url),m.name,m.title,m.price,m.desc,m.cat,(m.alg||[]).join(',')].join('|')).join('§');
 let last=null,ready=false,saveT=0;
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,500)}
 async function save(){if(!ready)return;const s=sig();if(s===last)return;last=s;
@@ -111,6 +111,6 @@ function mountIO(){const box=$('menuBox');if(!box||$('ffmsIO'))return;const d=do
   const hs=$('harmSt');(hs||box.lastElementChild).before(d);
   $('ffmsExp2').addEventListener('click',exportProject);$('ffmsImp2').addEventListener('change',importProject)}
 mountIO();
-window.FFMenuStore={version:'1.01',save,restore,exportProject,openPanel};
+window.FFMenuStore={version:'1.02',save,restore,exportProject,openPanel};
 restore();
 })();

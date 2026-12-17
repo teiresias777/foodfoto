@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.06 · build 20261217.0235 · by Lambros Kazan
+/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.07 · build 20261217.0250 · by Lambros Kazan
    v1.04: QR menu shows a live preview of the page the customer will see (redrawn ~400 ms after a change); photo compression cached.
    Load at the end of <body>, after the inline app script, i18n.js, catalog.js and v2-pro.js:
      <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>
@@ -23,7 +23,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.06',BUILD='20261217.0235';
+const VER='1.07',BUILD='20261217.0250';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -158,11 +158,12 @@ const MKEY='ffcam_menu_meta';
 let META=lsGet(MKEY,{});if(!META||typeof META!=='object')META={};
 function ensureMeta(m){if(!m||!m.url)return m;
   if(!m._k){try{Object.defineProperty(m,'_k',{value:hashStr(m.url),writable:true,enumerable:false})}catch(e){m._k=hashStr(m.url)}
-    const r=META[m._k];if(r){if(m.title==null&&r.t)m.title=r.t;if(m.price==null&&r.p)m.price=r.p;if(m.desc==null&&r.d)m.desc=r.d;if(m.cat==null&&r.c)m.cat=r.c}}
+    const r=META[m._k];if(r){if(m.title==null&&r.t)m.title=r.t;if(m.price==null&&r.p)m.price=r.p;if(m.desc==null&&r.d)m.desc=r.d;if(m.cat==null&&r.c)m.cat=r.c;if(m.alg==null&&Array.isArray(r.a))m.alg=r.a.slice()}}
   return m}
 let mT=0;
 function putMeta(m){ensureMeta(m);if(!m||!m._k)return;
-  if(!(m.title||m.price||m.desc||m.cat)){delete META[m._k]}else META[m._k]={t:m.title||'',p:m.price||'',d:m.desc||'',c:m.cat||'',ts:Date.now()};
+  const al=Array.isArray(m.alg)?m.alg.slice():[];
+  if(!(m.title||m.price||m.desc||m.cat||al.length)){delete META[m._k]}else META[m._k]={t:m.title||'',p:m.price||'',d:m.desc||'',c:m.cat||'',a:al,ts:Date.now()};
   clearTimeout(mT);mT=setTimeout(()=>{const ks=Object.keys(META);if(ks.length>300)ks.sort((a,b)=>META[a].ts-META[b].ts).slice(0,ks.length-300).forEach(k=>delete META[k]);lsSet(MKEY,META)},150)}
 const menu=()=>{const s=ST();return s&&Array.isArray(s.menu)?s.menu:[]};
 
@@ -192,16 +193,18 @@ function openEdit(i){const items=menu();if(!items.length)return;i=Math.max(0,Mat
   const ds=el('textarea',{id:'ffmDesc',maxlength:'140',rows:'2',placeholder:tr('π.χ. Με φρέσκια ντομάτα και βασιλικό')});
   const prev=el('button',{type:'button',cls:'ffm-nav','aria-label':tr('Προηγούμενο πιάτο'),text:'‹'}),next=el('button',{type:'button',cls:'ffm-nav','aria-label':tr('Επόμενο πιάτο'),text:'›'});
   const done=el('button',{type:'button',cls:'btnR',text:tr('Τέλος')});
+  const ach=window.FFCatalog&&FFCatalog.algChips?FFCatalog.algChips([],a=>upd('alg',a)):null;  /* v1.07: EU allergens */
   m.body.append(
     el('div',{cls:'ffm-ehd'},[prev,el('div',{cls:'ffm-eimg'},[img]),next]),cnt,
     el('label',{cls:'ffm-f',for:'ffmName'},[el('span',{text:tr('Όνομα πιάτου')}),nm]),
     el('label',{cls:'ffm-f',for:'ffmPrice'},[el('span',{text:tr('Τιμή (€)')}),pr]),
     el('label',{cls:'ffm-f',for:'ffmDesc'},[el('span',{text:tr('Σύντομη περιγραφή')}),ds]),
+    ach?ach.box:null,
     el('p',{cls:'ffm-note',text:tr('Τα στοιχεία μπαίνουν στον κατάλογο PDF και στο QR μενού.')}),
     el('div',{cls:'ffm-row'},[done]));
   let cur=i;
   function show(k){const it=menu();if(!it.length){closeModal();return}cur=Math.max(0,Math.min(it.length-1,k));const d=ensureMeta(it[cur]);
-    img.src=d.url;nm.value=titleOf(d);pr.value=d.price||'';ds.value=d.desc||'';
+    img.src=d.url;nm.value=titleOf(d);pr.value=d.price||'';ds.value=d.desc||'';if(ach)ach.set(d.alg);
     cnt.textContent=tr('Πιάτο {a} από {b}',{a:cur+1,b:it.length});prev.disabled=cur===0;next.disabled=cur===it.length-1}
   const upd=(k,v)=>{const d=menu()[cur];if(!d)return;d[k]=v;putMeta(d);decorate()};
   nm.addEventListener('input',()=>upd('title',nm.value));pr.addEventListener('input',()=>upd('price',pr.value));ds.addEventListener('input',()=>upd('desc',ds.value));
@@ -236,7 +239,7 @@ async function buildMenuHtml(o,onStep){
   const en=EN(),lang=en?'en':'el',shop=(o.shop||'').trim(),sub=(o.sub||'').trim(),items=(o.items||[]).filter(m=>m&&m.url);
   const TH=themeCss(o.theme||'noir',o.color)||themeCss('noir');
   const out=[];for(let i=0;i<items.length;i++){if(onStep)onStep(i,items.length);
-    const im=await compress(items[i].url,960,.72,TH.card);if(im)out.push({im,t:titleOf(items[i]),p:price(items[i].price),d:(items[i].desc||'').trim()});await sleep(0)}
+    const im=await compress(items[i].url,960,.72,TH.card);if(im)out.push({im,t:titleOf(items[i]),p:price(items[i].price),d:(items[i].desc||'').trim(),a:(window.FFCatalog?FFCatalog.algList(items[i].alg):[])});await sleep(0)}
   let logo=null;if(o.logo){const l=await compress(o.logo,360,.9,null);if(l)logo=l}
   const title=(shop?shop+' · ':'')+tr('Μενού');
   let css=`*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#0b0a09;color:#f5efe4;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -260,10 +263,15 @@ h2{font:500 19px/1.3 "Noto Serif Display",Georgia,serif!important;letter-spacing
 .pr{font:500 18px "Noto Serif Display",Georgia,serif!important;color:inherit!important;font-variant-numeric:lining-nums tabular-nums}
 .tx p{font:italic 400 15px/1.5 "Noto Serif Display",Georgia,serif!important}
 article{border-radius:3px!important;box-shadow:none!important}header{border-radius:0!important}
-footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}`;
+footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}
+.al{font:500 11px/1 -apple-system,"Segoe UI",sans-serif;vertical-align:super;opacity:.75;margin-left:4px;white-space:nowrap}.al abbr{text-decoration:none;border-bottom:1px dotted currentColor;cursor:help}
+.leg{max-width:980px;margin:6px auto 0;padding:14px 20px;font-size:14px;opacity:.85}.leg h3{margin:0 0 6px;font:500 13px "Noto Serif Display",Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.leg ol{margin:0;padding-left:22px;columns:2;column-gap:24px}.leg li{margin:0 0 2px}.leg p{margin:8px 0 0;font-style:italic}`;
   if(TH.acc!=='#c9a86a'||TH.bg!=='#0b0a09'){css+=`body{background:${TH.bg};color:${TH.ink};${TH.body?TH.body+';':'background-image:none'}}h1{font:${TH.h}}.sub,.tx p{color:${TH.mut}}.pr,footer a{color:${TH.acc}}.rule{background:${TH.acc}}article{background:${TH.card};${TH.art}}article img{background:${TH.card}}footer{color:${TH.mut}}`+(TH.extra||'')}
   css+=FORMAL;
-  const art=out.map(d=>`<article><img src="${d.im.src}" width="${d.im.w}" height="${d.im.h}" alt="${esc(d.t)}" loading="lazy"><div class="tx"><div class="row"><h2>${esc(d.t)}</h2>${d.p?`<span class="pr">${esc(d.p)}</span>`:''}</div>${d.d?`<p>${esc(d.d)}</p>`:''}</div></article>`).join('\n');
+  const AL=window.FFCatalog?FFCatalog.ALG[en?'en':'el']:null,algUsed=[...new Set(out.flatMap(d=>d.a))].sort((a,b)=>a-b);
+  const sup=a=>a.length&&AL?` <span class="al">${a.map(n=>`<abbr title="${esc(AL[n-1])}">${n}</abbr>`).join('·')}</span>`:'';
+  const art=out.map(d=>`<article><img src="${d.im.src}" width="${d.im.w}" height="${d.im.h}" alt="${esc(d.t)}" loading="lazy"><div class="tx"><div class="row"><h2>${esc(d.t)}${sup(d.a)}</h2>${d.p?`<span class="pr">${esc(d.p)}</span>`:''}</div>${d.d?`<p>${esc(d.d)}</p>`:''}</div></article>`).join('\n');
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
 <title>${esc(title)}</title><meta name="theme-color" content="${o.theme==='modern'?TH.acc:TH.bg}"><meta name="generator" content="Foodfoto Cam v${VER} (build ${BUILD}) · foodfoto.gr">
@@ -273,6 +281,7 @@ footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}`;
 <main>
 ${art}
 </main>
+${algUsed.length&&AL?`<section class="leg"><h3>${en?'Allergens':'Αλλεργιογόνα'}</h3><ol>${algUsed.map(n=>`<li value="${n}">${esc(AL[n-1])}</li>`).join('')}</ol><p>${esc(FFCatalog.ALG_NOTE[en?'en':'el'])}</p></section>`:''}
 <footer>Made with <a href="https://www.foodfoto.gr/?from=qrmenu">Foodfoto Cam · foodfoto.gr</a></footer>
 </body></html>`}
 

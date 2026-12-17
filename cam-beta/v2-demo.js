@@ -1,4 +1,4 @@
-/* Foodfoto Cam · sample menu «Ταβέρνα Δείγμα» · v1.01 · build 20261217.0215 · by Lambros Kazan
+/* Foodfoto Cam · sample menu «Ταβέρνα Δείγμα» · v1.02 · build 20261217.0250 · by Lambros Kazan
    Shows the catalogue, magazine and QR menu live with 12 sample dishes (demo/demo.json + photos), to show restaurant owners.
    The user's own menu is never touched: it is put aside while the sample is open (and its IndexedDB save is paused),
    the catalogue / QR settings are backed up and everything is restored on «Έξοδος» (also after a reload).
@@ -6,7 +6,7 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFDemo)return;
-const VER='1.01',BUILD='20261217.0215';
+const VER='1.02',BUILD='20261217.0250';
 const BASE=(()=>{try{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/[^/]*(\?.*)?$/,''):''}catch(e){return ''}})();
 const EN=()=>document.documentElement.lang==='en';
 const tr=(el,en)=>EN()?en:el;
@@ -39,7 +39,7 @@ async function enter(){
   saved={menu:A.S.menu,keys:{}};KEYS.forEach(k=>saved.keys[k]=ls(k));
   lsw(BK,JSON.stringify(saved.keys));
   on=true;
-  A.S.menu=d.dishes.map(x=>({name:x.file,url:BASE+'demo/'+x.file,title:x.name,price:x.price,desc:x.desc,cat:x.cat,_demo:1}));
+  A.S.menu=d.dishes.map(x=>({name:x.file,url:BASE+'demo/'+x.file,title:x.name,price:x.price,desc:x.desc,cat:x.cat,alg:(x.alg||[]).slice(),_demo:1}));
   lsw('ffcam_catalog',JSON.stringify({shop:d.shop,sub:d.sub,layout:'mag',count:5,pages:[],mag:d.mag}));
   lsw('ffcam_qr',JSON.stringify({shop:d.shop,sub:d.sub,url:'',theme:'taverna',color:'#1f6f5c'}));
   document.documentElement.classList.add('ff-demo');
