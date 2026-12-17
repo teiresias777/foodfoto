@@ -1,4 +1,5 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.10 · build 20261217.0240 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.11 · build 20261217.0330 · by Lambros Kazan
+   v1.11: Premium templates with their own design — Fine dining, Bistro Paris (chalkboard), Μεσόγειος (olive branch, arches), Νύχτα / Bar (two-column cocktail list); larger allergen legend; magazine legend only on the back cover.
    v1.10: Premium shown locked (magazine, Custom, premium templates) + «Θέλω Premium» contact; demo mode and ?pro unlock; free pages say «Φτιαγμένο με Foodfoto Cam».
    v1.09: one colour style for the whole menu (shared with the QR menu in ffcam_qr): Κρεμ, Λευκό, Σκοτεινό, Ταβέρνα, Café, Μοντέρνο; paper/phone view; QR menu from the same place.
    v1.06: FFCatalog.open(items,{style:'mag'|'plain'}) opens straight in that catalogue style.
@@ -26,7 +27,7 @@
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.10';
+var VER='1.11';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -200,9 +201,10 @@ var PAPER='#fbf9f4',INK='#1b1916',MUT='#6e665b',GOLD='#a8915f',GOLDT='#6e5b36',L
 var THEMES=[['ivory','Κρεμ','Cream'],['blanc','Λευκό','White'],['noir','Σκοτεινό','Dark'],['taverna','Ταβέρνα','Taverna'],['cafe','Café','Café'],['modern','Μοντέρνο','Modern']];
 var TKEY='ffcam_qr';
 function themeGet(){var o={};try{o=JSON.parse(localStorage.getItem(TKEY)||'null')||{}}catch(e){}
-  var th=THEMES.some(function(t){return t[0]===o.theme})?o.theme:'ivory',col=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#1f6f5c';return {theme:th,color:col}}
-function themeSet(th,col){var o={};try{o=JSON.parse(localStorage.getItem(TKEY)||'null')||{}}catch(e){}if(th)o.theme=th;if(col)o.color=col;
-  try{localStorage.setItem(TKEY,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new CustomEvent('ff-theme',{detail:{theme:o.theme,color:o.color}}))}catch(e){}}
+  var th=THEMES.some(function(t){return t[0]===o.theme})?o.theme:'ivory',col=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#1f6f5c';
+  return {theme:th,color:col,tpl:TPLS.indexOf(o.tpl)>=0&&isPro()?o.tpl:null}}   /* v1.11: a premium template is part of the one shared style */
+function themeSet(th,col,tpl){var o={};try{o=JSON.parse(localStorage.getItem(TKEY)||'null')||{}}catch(e){}if(th)o.theme=th;if(col)o.color=col;if(tpl!==undefined){if(tpl)o.tpl=tpl;else delete o.tpl}
+  try{localStorage.setItem(TKEY,JSON.stringify(o))}catch(e){}try{document.dispatchEvent(new CustomEvent('ff-theme',{detail:{theme:o.theme,color:o.color,tpl:o.tpl||null}}))}catch(e){}}
 function mixHex(a,b,k){var p=function(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})},A=p(a),B=p(b);return '#'+A.map(function(v,i){return ('0'+Math.round(v+(B[i]-v)*k).toString(16)).slice(-2)}).join('')}
 function setPal(th,col){col=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#1f6f5c';
   var P={ivory:['#fbf9f4','#1b1916','#6e665b','#a8915f','#6e5b36','#d9d0bf','#c4baa6','#3b342b','#1b1916'],
@@ -210,7 +212,7 @@ function setPal(th,col){col=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#1f6f5c';
     noir:['#141210','#f3ece0','#b3a998','#c9a86a','#c9a86a','#3a342d','#5c544a','#e4dbcb','#0b0a09'],
     taverna:['#f5ecd9','#3b2a1e','#7a5a43','#b5523b','#8f3f2c','#e0cdae','#cdb48f','#4a3526','#3b2a1e'],
     cafe:['#f6f2ec','#2c2620','#6b5d50','#a0643a','#7d4b29','#ddd2c4','#c9b9a5','#3a322a','#2c2620'],
-    modern:['#ffffff','#1a1a1a','#666666',col,mixHex(col,'#000000',.25),'#e2e2e2','#cfcfcf','#2a2a2a',mixHex(col,'#000000',.55)]}[th]||null;
+    modern:['#ffffff','#1a1a1a','#666666',col,mixHex(col,'#000000',.25),'#e2e2e2','#cfcfcf','#2a2a2a',mixHex(col,'#000000',.55)]}[th]||TPLPAL[th]||null;
   if(!P)P=[ '#fbf9f4','#1b1916','#6e665b','#a8915f','#6e5b36','#d9d0bf','#c4baa6','#3b342b','#1b1916'];
   PAPER=P[0];INK=P[1];MUT=P[2];GOLD=P[3];GOLDT=P[4];LINE=P[5];DOT=P[6];BODYC=P[7];BACK=P[8]}
 var F_BODY='Commissioner, Jost, system-ui, sans-serif',F_TITLE='"Noto Serif Display", "Playfair Display", Georgia, serif';  /* v1.04: Greek-capable fonts first */
@@ -276,7 +278,7 @@ function footer(x,i,n,short){
   x.fillStyle=LINE;x.fillRect(M,PH-112,PW-2*M,2);
   x.font='400 24px '+F_BODY;x.fillStyle=MUT;x.textBaseline='alphabetic';
   x.textAlign='left';x.fillText(i+' / '+n,M,PH-70);
-  x.textAlign='right';x.fillText(short?'foodfoto.gr':TXT[lang()].madeWith,PW-M,PH-70);x.textAlign='left'}   /* v1.10: free menus keep «Φτιαγμένο με Foodfoto Cam» */
+  x.textAlign='right';if(short!=='none')x.fillText(short?'foodfoto.gr':TXT[lang()].madeWith,PW-M,PH-70);x.textAlign='left'}   /* v1.11: premium templates carry no signature */   /* v1.10: free menus keep «Φτιαγμένο με Foodfoto Cam» */
 /* text block: name (+price on first line, right) and description; returns height or draws */
 function textBlock(x,it,X,Y,W,o,draw){
   x.font=NAME(o.pf);var price=it.priceTxt,pw=price?x.measureText(price).width+24:0;
@@ -310,13 +312,16 @@ function sections(items){var out=[];items.forEach(function(it,i){var c=String(it
    dp = dish-page number (its own count lives in cfg.pages[dp]); a magazine adds cover, welcome, contents, section openers and a back cover */
 function buildPlan(items,cfg,mag){var P=[],k=0,N=items.length;
   function capOf(){return cfg.pages[k]!=null?cfg.pages[k]:cfg.count}
-  if(!mag){var s=0;do{var cap=capOf();P.push({type:'dish',start:s,n:Math.max(0,Math.min(cap,N-s)),cap:cap,dp:k});s+=cap;k++}while(s<N&&k<400);return P}
+  if(!mag){var s=0;do{var cap=capOf();P.push({type:'dish',start:s,n:Math.max(0,Math.min(cap,N-s)),cap:cap,dp:k});s+=cap;k++}while(s<N&&k<400);P[P.length-1].lastDish=true;return P}
   P.push({type:'cover'});if(String(mag.welcome||'').trim())P.push({type:'welcome'});if(N)P.push({type:'contents'});
   sections(items).forEach(function(sc,si){var s2=0;while(s2<sc.n&&k<400){var cap2=capOf();P.push({type:'dish',start:sc.start+s2,n:Math.min(cap2,sc.n-s2),cap:cap2,dp:k,open:s2===0?(sc.cat||''):null,sec:si});s2+=cap2;k++}});
   P.push({type:'back'});return P}
 function planPageOf(P,dish){for(var i=0;i<P.length;i++){var p=P[i];if(p.type==='dish'&&dish>=p.start&&dish<p.start+p.n)return i}return 0}
 /* slot rectangles of one dish page in page pixels (area = the content box), kind tells how each slot is drawn */
 function geom(lay,cap,area){var X0=M,W=PW-2*M,Y0=area?area.y0:CT,H=(area?area.y1:CB)-Y0,out=[],i,j;lay=normLay(lay);cap=Math.max(1,cap);
+  if(TPL==='bistro'||TPL==='fine'){X0+=24;W-=48}
+  if(TPL==='bar'&&lay==='list'&&cap>=10){var rows=Math.ceil(cap/2),cg=64,cw2=(W-cg)/2,rh3=H/rows;   /* v1.11: cocktail list in two narrow columns */
+    for(i=0;i<cap;i++){var cc=i<rows?0:1,ri=i%rows;out.push({x:X0+cc*(cw2+cg),y:Y0+ri*rh3,w:cw2,h:rh3,kind:'row',last:ri===rows-1})}return out}
   if(lay==='grid'){var cols=cap<=6?2:3,rows=Math.ceil(cap/cols),G=cols===2?48:34,cw=(W-(cols-1)*G)/cols,rh=H/rows;
     for(i=0;i<cap;i++)out.push({x:X0+(i%cols)*(cw+G),y:Y0+Math.floor(i/cols)*rh,w:cw,h:rh,kind:'v'});return out}
   if(lay==='list'){var lh=H/cap;for(i=0;i<cap;i++)out.push({x:X0,y:Y0+i*lh,w:W,h:lh,kind:'row'});return out}
@@ -332,7 +337,8 @@ function pageArea(pg,magOn){if(!magOn)return {y0:CT,y1:CB};return {y0:pg.open!=n
 /* slots drawn: a page keeps its own count (a half-empty last page keeps the same sizes); a magazine mosaic re-balances */
 function pageGeom(d,pg){var L=normLay(d.layout),cap=pg.cap;
   if(pg.n<pg.cap&&(L==='mag'||d.mag))cap=Math.max(pg.n,L==='grid'?4:L==='list'?3:L==='cards'?2:1); /* short magazine sections: fewer, larger slots */
-  return geom(L,cap,pageArea(pg,!!d.mag))}
+  var ar=pageArea(pg,!!d.mag);if(pg.lastDish&&d.leg&&!d.mag)ar={y0:ar.y0,y1:ar.y1-96};   /* v1.11: room for a readable allergen legend above the footer */
+  return geom(L,cap,ar)}
 function hitSlot(d,pg,px,py){var g=pageGeom(d,pg);for(var k=0;k<Math.min(g.length,pg.n);k++){var r=g[k];if(px>=r.x-12&&px<=r.x+r.w+12&&py>=r.y&&py<=r.y+r.h)return k}return -1}
 function outline(x,r){if(!r)return;x.save();x.strokeStyle=GOLD;x.lineWidth=8;rr(x,r.x-14,r.y+2,r.w+28,r.h-4,24);x.stroke();x.restore()}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -460,23 +466,114 @@ function loadQR(){if(window.qrcode)return Promise.resolve(window.qrcode);if(qrP)
   qrP=new Promise(function(ok,no){var s=document.createElement('script');s.src=BASE+'qr.js?v=101';s.onload=function(){window.qrcode?ok(window.qrcode):no(new Error('qr'))};s.onerror=function(){s.remove();qrP=null;no(new Error('qr'))};document.head.appendChild(s)});return qrP}
 var QRC={};
 async function makeQR(text){if(QRC[text])return QRC[text];try{var Q=await loadQR();if(Q.stringToBytesFuncs&&Q.stringToBytesFuncs['UTF-8'])Q.stringToBytes=Q.stringToBytesFuncs['UTF-8'];var q=Q(0,'M');q.addData(text);q.make();QRC[text]=q;return q}catch(e){return null}}
+/* ---------- v1.11: Premium templates with their own design (not just colours): fine · bistro · med · bar ---------- */
+var TPLS=['fine','bistro','med','bar'],TPL=null;
+var TPLPAL={fine:['#fbf8f0','#1c1a17','#7a7062','#a8915f','#7a6338','#e3dac8','#cfc3ab','#3b342b','#1c1a17'],
+  bistro:['#22292b','#f3efe4','#c9c3b2','#f0d27a','#f0d27a','#4a5457','#8f978f','#e6e1d3','#151a1b'],
+  med:['#fbfbf8','#16324f','#5f7186','#1f5f9e','#1f5f9e','#d6e1ec','#a9bed3','#2c3e52','#123a63'],
+  bar:['#0b0b0d','#ece6da','#a59d8e','#e8c36a','#e8c36a','#2a2723','#4a453d','#d9d2c4','#050506']};
+function rnd(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
+/* page background and frame of a template page */
+function tplBg(x){if(TPL==='fine'){x.strokeStyle=GOLD;x.lineWidth=2;x.strokeRect(44,44,PW-88,PH-88);x.lineWidth=1;x.strokeRect(56,56,PW-112,PH-112);return}
+  if(TPL==='bistro'){var r=rnd(7);x.save();for(var i=0;i<2600;i++){x.fillStyle='rgba(255,255,255,'+(r()*.05).toFixed(3)+')';x.fillRect(r()*PW,r()*PH,1+r()*3,1+r()*2)}
+      var g=x.createRadialGradient(PW/2,PH*.35,100,PW/2,PH/2,PH*.8);g.addColorStop(0,'rgba(255,255,255,.04)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(0,0,PW,PH);
+      var w=30,gr=x.createLinearGradient(0,0,PW,PH);gr.addColorStop(0,'#7a5333');gr.addColorStop(.5,'#5a3b22');gr.addColorStop(1,'#7a5333');x.strokeStyle=gr;x.lineWidth=w;rr(x,w/2+8,w/2+8,PW-w-16,PH-w-16,18);x.stroke();
+      x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;rr(x,w+8,w+8,PW-2*w-16,PH-2*w-16,8);x.stroke();x.restore();return}
+  if(TPL==='med'){x.save();x.fillStyle='rgba(31,95,158,.06)';x.beginPath();x.moveTo(0,PH-120);for(var X=0;X<=PW;X+=20)x.lineTo(X,PH-120+Math.sin(X/70)*10);x.lineTo(PW,PH);x.lineTo(0,PH);x.closePath();x.fill();
+      x.strokeStyle='rgba(31,95,158,.35)';x.lineWidth=2;x.beginPath();for(var X2=M;X2<=PW-M;X2+=10)x[X2===M?'moveTo':'lineTo'](X2,PH-92+Math.sin(X2/28)*5);x.stroke();x.restore();return}
+  if(TPL==='bar'){var g2=x.createRadialGradient(PW/2,-200,50,PW/2,0,PH*.9);g2.addColorStop(0,'rgba(232,195,106,.16)');g2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g2;x.fillRect(0,0,PW,PH);
+      x.save();x.strokeStyle=GOLD;x.shadowColor=GOLD;x.shadowBlur=18;x.lineWidth=2;x.strokeRect(40,40,PW-80,PH-80);x.restore()}}
+/* olive branch ornament (Μεσόγειος) centred at cx,cy */
+function olive(x,cx,cy,len,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.lineCap='round';
+  [-1,1].forEach(function(s){x.beginPath();x.moveTo(cx+s*14,cy);x.quadraticCurveTo(cx+s*len*.5,cy-18,cx+s*len,cy-4);x.stroke();
+    for(var i=1;i<=5;i++){var t=i/6,px=cx+s*(14+(len-14)*t),py=cy-14*Math.sin(Math.PI*t)-2;[-1,1].forEach(function(u){x.save();x.translate(px,py);x.rotate(s*(.5+u*.9));x.beginPath();x.ellipse(s*13,0,15,5.5,0,0,6.3);x.globalAlpha=u>0?1:.75;x.fill();x.restore()})}
+    x.beginPath();x.ellipse(cx+s*len*.42,cy+12,6,8.5,s*.4,0,6.3);x.globalAlpha=.85;x.fill();x.globalAlpha=1});
+  x.beginPath();x.arc(cx,cy,5,0,6.3);x.fill();x.restore()}
+function tplHeader(x,d){var title=upper(d.shop||'Menu'),maxW=PW-2*M-40,f,sp;x.textAlign='left';x.textBaseline='alphabetic';
+  if(TPL==='fine'){f=50;do{x.font='400 '+f+'px '+F_TITLE;sp=Math.round(f*.32)}while(spacedW(x,title,sp)>maxW&&(f-=3)>30);x.fillStyle=INK;var tw=spacedW(x,title,sp);spaced(x,title,PW/2-tw/2,170,sp);
+    x.fillStyle=GOLD;x.fillRect(PW/2-160,200,120,1);x.fillRect(PW/2+40,200,120,1);x.font='400 22px '+F_TITLE;x.textAlign='center';x.fillText('✦',PW/2,208);
+    if(d.sub){x.font='italic 400 27px '+F_TITLE;x.fillStyle=MUT;x.fillText(ellipsis(x,d.sub,PW-2*M),PW/2,254)}x.textAlign='left';return}
+  if(TPL==='bistro'){f=96;x.textAlign='center';do{x.font='italic 500 '+f+'px '+F_TITLE}while(x.measureText(d.shop||'Menu').width>maxW&&(f-=6)>44);
+    x.save();x.fillStyle=INK;x.shadowColor='rgba(255,255,255,.25)';x.shadowBlur=6;x.fillText(ellipsis(x,d.shop||'Menu',maxW),PW/2,172);x.restore();
+    x.strokeStyle=GOLD;x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(PW/2-230,200);x.bezierCurveTo(PW/2-80,220,PW/2+80,180,PW/2+230,204);x.stroke();
+    if(d.sub){x.font='italic 400 30px '+F_TITLE;x.fillStyle=GOLD;x.fillText(ellipsis(x,d.sub,maxW),PW/2,252)}x.textAlign='left';return}
+  if(TPL==='med'){f=60;do{x.font='500 '+f+'px '+F_TITLE;sp=Math.round(f*.2)}while(spacedW(x,title,sp)>maxW&&(f-=4)>34);x.fillStyle=GOLD;var tw2=spacedW(x,title,sp);spaced(x,title,PW/2-tw2/2,150,sp);
+    olive(x,PW/2,196,170,GOLD);if(d.sub){x.font='italic 400 28px '+F_TITLE;x.fillStyle=MUT;x.textAlign='center';x.fillText(ellipsis(x,d.sub,maxW),PW/2,258);x.textAlign='left'}return}
+  /* bar */
+  f=58;do{x.font='600 '+f+'px '+F_BODY;sp=Math.round(f*.42)}while(spacedW(x,title,sp)>maxW&&(f-=4)>30);var tw3=spacedW(x,title,sp);
+  x.save();x.fillStyle=GOLD;x.shadowColor=GOLD;x.shadowBlur=26;spaced(x,title,PW/2-tw3/2,160,sp);x.shadowBlur=12;x.fillRect(PW/2-220,196,440,2);x.restore();
+  if(d.sub){x.font='500 22px '+F_BODY;x.fillStyle=MUT;var s2=upper(d.sub),w2=spacedW(x,s2,5);spaced(x,ellipsis(x,s2,maxW),PW/2-Math.min(w2,maxW)/2,248,5)}}
+/* a template dish in a slot: 'row' slots (list layouts) and cells (grid, mosaic, cards) */
+function tplArch(x,X,Y,W,H){var r=W/2;x.beginPath();x.moveTo(X,Y+H);x.lineTo(X,Y+r);x.arc(X+r,Y+r,r,Math.PI,0);x.lineTo(X+W,Y+H);x.closePath()}
+function tplPhoto(x,it,X,Y,W,H,shape){if(!it.img)return;x.save();
+  if(shape==='round'){x.beginPath();x.arc(X+W/2,Y+H/2,Math.min(W,H)/2,0,6.3);x.clip()}else if(shape==='arch'){tplArch(x,X,Y,W,H);x.clip()}else{rr(x,X,Y,W,H,shape==='soft'?10:2);x.clip()}
+  var iw=it.img.naturalWidth,ih=it.img.naturalHeight,s=Math.max(W/iw,H/ih),sw=W/s,sh=H/s;x.imageSmoothingQuality='high';x.drawImage(it.img,(iw-sw)/2,(ih-sh)/2,sw,sh,X,Y,W,H);
+  if(TPL==='bar'){var g=x.createLinearGradient(0,Y,0,Y+H);g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g;x.fillRect(X,Y,W,H)}
+  x.restore();x.save();
+  if(TPL==='bistro'){x.strokeStyle='#f3efe4';x.lineWidth=7;rr(x,X,Y,W,H,2);x.stroke()}
+  else if(TPL==='bar'){x.strokeStyle=GOLD;x.shadowColor=GOLD;x.shadowBlur=12;x.lineWidth=2;if(shape==='round'){x.beginPath();x.arc(X+W/2,Y+H/2,Math.min(W,H)/2,0,6.3);x.stroke()}else{rr(x,X,Y,W,H,2);x.stroke()}}
+  else if(TPL==='med'){x.strokeStyle=GOLD;x.lineWidth=3;if(shape==='arch'){tplArch(x,X,Y,W,H);x.stroke()}else{x.beginPath();x.arc(X+W/2,Y+H/2,Math.min(W,H)/2,0,6.3);x.stroke()}}
+  else{x.strokeStyle=LINE;x.lineWidth=2;x.beginPath();x.arc(X+W/2,Y+H/2,Math.min(W,H)/2,0,6.3);x.stroke()}
+  x.restore()}
+var CAPS=function(f){return '500 '+f+'px '+F_TITLE};
+function nameCaps(it){var n=upper(it.name||''),a=algList(it.alg);return a.length?n+' '+AMK+a.join('·'):n}
+function leader(x,a,b,y){x.fillStyle=DOT;for(var dx=a;dx<b;dx+=11){x.beginPath();x.arc(dx,y,1.5,0,6.3);x.fill()}}
+function tplRow(x,it,r){var cx=r.x+r.w/2;
+  if(TPL==='fine'){var nf=clamp(Math.round(r.h*.2),19,34),df=clamp(Math.round(nf*.8),15,26),dl=Math.round(df*1.32),sp=Math.round(nf*.12);
+    x.font=CAPS(nf);var nm=nameCaps(it),dMax=r.h>=170?2:r.h>=92?1:0;x.font=DESC(df);var ds=dMax?wrap(x,it.desc,r.w*.78,dMax):[];
+    var th=nf+(ds.length?8+ds.length*dl:0)+(it.priceTxt?10+nf:0),y=r.y+(r.h-th)/2+nf*.82;
+    x.font=CAPS(nf);var main=nm.split(AMK)[0].trim(),code=nm.indexOf(AMK)>=0?nm.split(AMK)[1]:'';main=ellipsis(x,main,r.w*.8);var w=spacedW(x,main,sp);x.fillStyle=INK;spaced(x,main,cx-w/2,y,sp);
+    if(code){x.save();x.font='500 '+Math.max(13,Math.round(nf*.52))+'px '+F_BODY;x.fillStyle=GOLDT;x.fillText(code,cx+w/2+6,y-nf*.34);x.restore()}
+    x.textAlign='center';x.font=DESC(df);x.fillStyle=MUT;ds.forEach(function(l,i){x.fillText(l,cx,y+8+dl*.9+i*dl)});
+    if(it.priceTxt){x.font='400 '+Math.round(nf*.92)+'px '+F_TITLE;x.fillStyle=GOLDT;x.fillText(it.priceTxt,cx,y+(ds.length?8+ds.length*dl:0)+10+nf)}x.textAlign='left';
+    if(!r.last){x.fillStyle=LINE;x.fillRect(cx-40,r.y+r.h-1,80,1)}return}
+  var photoS=TPL==='bistro'?0:TPL==='med'?Math.min(r.h-16,170):TPL==='bar'?Math.min(r.h-18,r.w<600?0:96):0,pad=photoS?photoS+26:0,tx=r.x+pad,tw=r.w-pad;
+  if(photoS)tplPhoto(x,it,r.x,r.y+(r.h-photoS)/2,TPL==='med'?Math.round(photoS*.8):photoS,photoS,TPL==='med'?'arch':'round');
+  var nf=clamp(Math.round(r.h*(TPL==='bistro'?.24:.2)),18,TPL==='bar'?30:40),df=clamp(Math.round(nf*.7),14,26),dl=Math.round(df*1.36),nm=TPL==='bar'?nameCaps(it):it.nameA,
+    NF=TPL==='bistro'?function(f){return 'italic 500 '+f+'px '+F_TITLE}:TPL==='bar'?function(f){return '600 '+f+'px '+F_BODY}:NAME;
+  x.font=NF(nf);var price=it.priceTxt||'',pw=price?x.measureText(price).width:0,fit=nameFit(x,nm,tw-pw-50,nf,1,NF),line=fit.lines[0]||'';
+  var dMax=clamp(Math.floor((r.h-nf*1.3-12)/dl),0,2);x.font=DESC(df);var ds=dMax?wrap(x,it.desc,tw,dMax):[];
+  var th=nf*1.1+(ds.length?8+ds.length*dl:0),y=r.y+(r.h-th)/2+nf*.85;
+  x.save();if(TPL==='bar'){x.shadowColor=GOLD;x.shadowBlur=10;x.fillStyle=GOLD}else x.fillStyle=TPL==='med'?GOLD:INK;fillName(x,line,tx,y,fit.f,NF);x.restore();
+  if(price){x.font=NF(nf);x.fillStyle=TPL==='bistro'?GOLD:TPL==='bar'?INK:GOLD;x.textAlign='right';x.fillText(price,r.x+r.w,y);x.textAlign='left';
+    x.font=NF(fit.f);var a=tx+x.measureText(line.split(AMK)[0]).width+(line.indexOf(AMK)>=0?fit.f*1.6:0)+14;leader(x,a,r.x+r.w-pw-14,y-4)}
+  x.font=DESC(df);x.fillStyle=MUT;ds.forEach(function(l,i){x.fillText(l,tx,y+8+dl*.92+i*dl)});
+  if(!r.last&&TPL==='bar'){x.save();x.fillStyle='rgba(232,195,106,.35)';x.fillRect(tx,r.y+r.h-1,tw,1);x.restore()}
+  if(!r.last&&TPL==='med'){x.fillStyle=LINE;x.fillRect(tx,r.y+r.h-1,tw,2)}}
+function tplCell(x,it,r){var pad=12,cx=r.x+r.w/2,nf=clamp(Math.round(r.w/12),18,34),df=Math.round(nf*.74),dl=Math.round(df*1.34);
+  var shape=TPL==='fine'?'round':TPL==='med'?'arch':TPL==='bar'?'sharp':'sharp';
+  var textH=nf*1.4+(it.priceTxt?nf*1.3:0)+dl*2+10,ph=Math.max(50,Math.min(r.h-2*pad-textH,TPL==='fine'?r.w*.42:r.w*.95));
+  var pw=TPL==='fine'?ph:TPL==='med'?Math.min(r.w,ph*.82):r.w;
+  tplPhoto(x,it,cx-pw/2,r.y+pad,pw,ph,shape);
+  var y=r.y+pad+ph+18+nf*.85,NF=TPL==='bistro'?function(f){return 'italic 500 '+f+'px '+F_TITLE}:TPL==='bar'?function(f){return '600 '+f+'px '+F_BODY}:TPL==='fine'?CAPS:NAME,
+    nm=TPL==='fine'||TPL==='bar'?nameCaps(it):it.nameA,fit=nameFit(x,nm,r.w-8,nf,2,NF);
+  x.textAlign='center';fit.lines.forEach(function(l,i){var a=l.split(AMK)[0],c=l.indexOf(AMK)>=0?l.split(AMK)[1]:'';x.font=NF(fit.f);var w=x.measureText(a).width;
+    x.save();if(TPL==='bar'){x.shadowColor=GOLD;x.shadowBlur=10;x.fillStyle=GOLD}else x.fillStyle=TPL==='med'?GOLD:INK;x.fillText(a,cx,y+i*fit.f*1.18);x.restore();
+    if(c){x.save();x.textAlign='left';x.font='500 '+Math.max(13,Math.round(fit.f*.5))+'px '+F_BODY;x.fillStyle=GOLDT;x.fillText(c,cx+w/2+5,y+i*fit.f*1.18-fit.f*.34);x.restore()}});
+  y+=(fit.lines.length-1)*fit.f*1.18;
+  var room=r.y+r.h-pad-(y+8)-(it.priceTxt?nf*1.3:0),dMax=clamp(Math.floor(room/dl),0,2);x.font=DESC(df);x.fillStyle=MUT;var ds=dMax?wrap(x,it.desc,r.w-10,dMax):[];
+  ds.forEach(function(l,i){x.fillText(l,cx,y+8+dl*.9+i*dl)});y+=ds.length?8+ds.length*dl:0;
+  if(it.priceTxt){x.font=(TPL==='bar'?'600 ':'400 ')+Math.round(nf*.9)+'px '+(TPL==='bar'?F_BODY:F_TITLE);x.fillStyle=TPL==='fine'?GOLDT:TPL==='bar'?INK:GOLD;x.fillText(it.priceTxt,cx,y+nf*1.15)}
+  x.textAlign='left'}
 /* ---------- one page ---------- */
 function drawPage(c,d,pg,pi,n,P,t,qr){
   var x=c.getContext('2d');x.fillStyle=PAPER;x.fillRect(0,0,PW,PH);x.textBaseline='alphabetic';x.textAlign='left';
+  if(TPL&&pg.type!=='cover'&&pg.type!=='back'){x.save();tplBg(x);x.restore()}
   if(pg.type==='cover'){drawCover(x,d,t);return}
   if(pg.type==='back'){drawBack(x,d,t,qr);return}
   if(pg.type==='welcome'){runHead(x,d);drawWelcome(x,d,t);footer(x,pi+1,n);return}
   if(pg.type==='contents'){runHead(x,d);drawContents(x,d,t,P);footer(x,pi+1,n);return}
   var mz=!!d.mag,items=d.items.slice(pg.start,pg.start+pg.n),G=pageGeom(d,pg);
-  if(mz){runHead(x,d);if(pg.open!=null)opener(x,pg.open||t.ourDishes,t)}else header(x,d);
+  if(mz){runHead(x,d);if(pg.open!=null)opener(x,pg.open||t.ourDishes,t)}else if(TPL)tplHeader(x,d);else header(x,d);
   items.forEach(function(it,k){var r=G[k];if(!r)return;
+    if(TPL){if(r.kind==='row')tplRow(x,it,Object.assign({},r,{last:r.last!=null?(r.last||k===items.length-1):k===items.length-1}));else tplCell(x,it,r);return}
     if(r.kind==='row')drawRow(x,it,Object.assign({},r,{last:k===items.length-1}));
     else if(r.kind==='hero')drawHero(x,it,r,mz);
     else if(r.kind==='cardL'||r.kind==='cardR')drawCard(x,it,r,r.kind==='cardR',mz);
     else drawV(x,it,r,mz)});
   if(d.focus!=null&&d.focus>=pg.start&&d.focus<pg.start+pg.n)outline(x,G[d.focus-pg.start]);
-  var leg=!!(d.algUsed&&d.algUsed.length&&pg.start+pg.n>=d.items.length);footer(x,pi+1,n,leg);   /* the allergen legend needs the footer's middle: keep the short credit there */
-  if(leg)algLegend(x,t,d.algUsed,M+130,PH-96,PW-2*M-260,MUT,16)}
+  var leg=!!(!mz&&d.leg&&pg.lastDish);footer(x,pi+1,n,TPL?'none':false);   /* v1.11: in a magazine the legend is only on the back cover */
+  if(leg)algLegend(x,t,d.algUsed,M,CB-62,PW-2*M,MUT,19)}   /* v1.11: 19 px ≈ 9 pt on A4, above the footer rule */
 async function fontsReady(){
   try{await Promise.all([document.fonts.load('400 40px Commissioner','Αα'),document.fonts.load('500 40px Commissioner','Αα'),document.fonts.load('600 40px Commissioner','Αα'),document.fonts.load('italic 500 60px "Noto Serif Display"','Αα'),document.fonts.load('500 60px "Noto Serif Display"','Αα'),document.fonts.load('italic 400 40px "Noto Serif Display"','Αα')]);await document.fonts.ready}catch(e){}}
 /* d: {shop, sub, layout:'grid'|'list'|'mag'|'cards' (old 'big' → grid 6), count, pages:[count per dish page], logo,
@@ -485,17 +582,17 @@ async function fontsReady(){
    onPage(canvas, i, n, pageInfo); o (optional): {scale: 0.2–1 for screen previews, page: draw only this page index} */
 async function renderPages(d,onPage,o){
   o=o||{};await fontsReady();
-  var TH0=d.theme?{theme:d.theme,color:d.color}:themeGet();setPal(TH0.theme,TH0.color);   /* v1.09 */
+  var TH0=d.theme?{theme:d.theme,color:d.color,tpl:d.tpl}:themeGet();TPL=TPLS.indexOf(TH0.tpl)>=0?TH0.tpl:null;var PAL=TPL||TH0.theme;setPal(PAL,TH0.color);   /* v1.09 · v1.11: premium template */
   var t=TXT[lang()],imgs=await Promise.all(d.items.map(function(it){return loadImg(it.url)})),cfg=normCfg(d),mag=d.mag||null;
   var dd={shop:d.shop,sub:d.sub,layout:cfg.layout,logo:d.logo||null,focus:d.focus==null?null:d.focus,
     mag:mag?Object.assign({},mag,{issue:String(mag.issue||'').trim()||season(t),lines:(Array.isArray(mag.lines)?mag.lines:String(mag.lines||'').split('\n')).map(function(s){return String(s).trim()}).filter(Boolean)}):null,
     items:d.items.map(function(it,i){var o={name:it.name,desc:it.desc,cat:it.cat||'',alg:algList(it.alg),priceTxt:niceprice(it.price,t),img:imgs[i],cut:/^data:image\/png/i.test(it.url||'')};o.nameA=nameA(o);return o})};
-  dd.premium=!!d.premium;dd.algUsed=algList([].concat.apply([],dd.items.map(function(it){return it.alg})));
+  dd.premium=!!(d.premium||TPL);dd.algUsed=algList([].concat.apply([],dd.items.map(function(it){return it.alg})));dd.leg=dd.algUsed.length>0;
   var P=buildPlan(dd.items,cfg,dd.mag),n=P.length,out=[],s=o.scale?Math.max(.2,Math.min(1,o.scale)):1,
     qr=dd.mag&&dd.mag.qr&&String(dd.mag.qr).trim()?await makeQR(String(dd.mag.qr).trim()):null;
   for(var i=0;i<n;i++){if(o.page!=null&&i!==o.page)continue;
     var c=document.createElement('canvas');c.width=Math.round(PW*s);c.height=Math.round(PH*s);
-    var x=c.getContext('2d');if(s!==1)x.setTransform(s,0,0,s,0,0);setPal(TH0.theme,TH0.color);drawPage(c,dd,P[i],i,n,P,t,qr);if(dd.premium&&demoOn())ribbon(x);
+    var x=c.getContext('2d');if(s!==1)x.setTransform(s,0,0,s,0,0);setPal(PAL,TH0.color);TPL=TPLS.indexOf(TH0.tpl)>=0?TH0.tpl:null;drawPage(c,dd,P[i],i,n,P,t,qr);if(dd.premium&&demoOn())ribbon(x);
     if(onPage)await onPage(c,i,n,P[i]);else out.push(c)}
   return out}
 function planOf(d){return buildPlan((d.items||[]).map(function(it){return {cat:it.cat||''}}),normCfg(d),d.mag||null)}
@@ -512,10 +609,10 @@ function demoOn(){return !!(window.FFDemo&&FFDemo.on)}
 function isPro(){if(demoOn())return true;try{return localStorage.getItem(PKEY)==='1'}catch(e){return false}}
 var PRESETS=[
   {k:'custom',el:'Custom (με το brand σου)',en:'Custom (your brand)',lock:true,p:{theme:'modern',layout:'cards',count:4}},
-  {k:'fine',el:'Fine dining',en:'Fine dining',p:{theme:'blanc',layout:'list',count:8}},
-  {k:'bistro',el:'Bistro Paris',en:'Bistro Paris',p:{theme:'ivory',layout:'cards',count:4}},
-  {k:'med',el:'Μεσόγειος',en:'Mediterranean',p:{theme:'taverna',layout:'mag',count:5}},
-  {k:'bar',el:'Νύχτα / Bar',en:'Night / Bar',p:{theme:'noir',layout:'grid',count:9}}];
+  {k:'fine',el:'Fine dining',en:'Fine dining',p:{theme:'blanc',tpl:'fine',layout:'list',count:8}},
+  {k:'bistro',el:'Bistro Paris',en:'Bistro Paris',p:{theme:'noir',tpl:'bistro',layout:'list',count:9}},
+  {k:'med',el:'Μεσόγειος',en:'Mediterranean',p:{theme:'blanc',tpl:'med',layout:'grid',count:6}},
+  {k:'bar',el:'Νύχτα / Bar',en:'Night / Bar',p:{theme:'noir',tpl:'bar',layout:'list',count:12}}];
 var PTX={el:{h:'Premium',sub:'Για το μαγαζί που θέλει μενού που ξεχωρίζει.',inc:['Custom σχέδιο μενού με το brand σου: χρώματα, γραμματοσειρές, λογότυπο','Επαγγελματική φωτογράφιση των πιάτων από τον Lambros Kazan','Μενού σε μορφή περιοδικού, με εξώφυλλο και κεφάλαια','Premium πρότυπα: Fine dining, Bistro Paris, Μεσόγειος, Νύχτα / Bar','Προτεραιότητα στον οδηγό εστιατορίων που ετοιμάζουμε','Χωρίς την υπογραφή «Φτιαγμένο με Foodfoto Cam»'],
     want:'Θέλω Premium',mail:'Email',tel:'Τηλέφωνο',close:'Κλείσιμο',lock:'Premium 🔒',ribbon:'PREMIUM',tpl:'Premium πρότυπα',demo:'Ξεκλείδωτο στο δείγμα',subj:'Foodfoto Cam Premium',
     body:'Γεια σας, θα ήθελα πληροφορίες για το Premium μενού.\n\nΚατάστημα: {s}\nΤηλέφωνο: '},
@@ -551,7 +648,7 @@ function open(items,opts){
   var st={layout:cfg0.layout,count:cfg0.count,pages:cfg0.pages.slice(),magOn:!!pm.on,
     items:(items||[]).filter(function(m){return m&&m.url}).map(function(m){
       return {url:m.url,name:m.title!=null&&String(m.title).trim()?String(m.title):dishName(m.name),desc:m.desc||'',price:m.price||'',cat:m.cat||'',alg:algList(m.alg),src:m}}),
-    blob:null,file:null,busy:false,sel:null,presetK:null};
+    blob:null,file:null,busy:false,sel:null,presetK:themeGet().tpl||null};
   var wantMag=false;if(!isPro()&&st.magOn){st.magOn=false}   /* v1.10: magazine is Premium */
   if(opts.style==='mag'&&!isPro()){wantMag=true;opts.style='plain'}
   if(opts.style==='mag'||opts.style==='plain'){st.magOn=opts.style==='mag';   /* v1.06: open straight in a style (the MENU chapter's «Περιοδικό» tile) */
@@ -591,7 +688,7 @@ function open(items,opts){
   var catList=el('datalist',{id:'ffc-cats'});
   function renderCats(){catList.textContent='';var seen={};st.items.forEach(function(it){var c=String(it.cat||'').trim();if(c&&!seen[c]){seen[c]=1;catList.appendChild(el('option',{value:c}))}})}
   function magD(){return st.magOn?{title:mT.i.value.trim(),issue:mI.i.value.trim(),lines:mL.i.value,welcome:mW.i.value,hours:mH.i.value.trim(),qr:mQ.i.value.trim()}:null}
-  function cfgD(extra){return Object.assign({premium:!!(st.magOn||st.presetK),theme:TH.theme,color:TH.color,shop:shop.value.trim(),sub:sub.value.trim(),layout:st.layout,count:st.count,pages:st.pages,logo:opts.logo||null,items:st.items,mag:magD()},extra||{})}
+  function cfgD(extra){return Object.assign({premium:!!(st.magOn||st.presetK),theme:TH.theme,color:TH.color,tpl:st.presetK&&st.presetK!=='custom'?st.presetK:null,shop:shop.value.trim(),sub:sub.value.trim(),layout:st.layout,count:st.count,pages:st.pages,logo:opts.logo||null,items:st.items,mag:magD()},extra||{})}
   function renderCnt(){cntBox.textContent='';cntBox.appendChild(el('span',{text:t.perPage}));
     if(st.layout==='grid')GRID_N.forEach(function(v){cntBox.appendChild(el('button',{type:'button','data-n':String(v),'aria-pressed':String(st.count===v),text:String(v)}))});
     else{var r=RANGE[st.layout],m=el('button',{type:'button','data-d':'-1','aria-label':'−',text:'−'}),pl=el('button',{type:'button','data-d':'1','aria-label':'+',text:'+'});
@@ -628,11 +725,11 @@ function open(items,opts){
   function schedule(){clearTimeout(pvT);pvT=setTimeout(function(){if(view==='phone')drawPhone();else drawPreview()},250)}
   var phG=0;
   async function drawPhone(){var my=++phG;if(!(window.FFMenu&&FFMenu.buildMenuHtml))return;
-    try{var html=await FFMenu.buildMenuHtml({shop:shop.value,sub:sub.value,theme:TH.theme,color:TH.color,logo:opts.logo&&opts.logo.src||null,
+    try{var html=await FFMenu.buildMenuHtml({shop:shop.value,sub:sub.value,theme:TH.theme,color:TH.color,tpl:st.presetK&&st.presetK!=='custom'?st.presetK:null,logo:opts.logo&&opts.logo.src||null,
         items:st.items.map(function(it){return {title:it.name,name:it.name,price:it.price,desc:it.desc,url:it.url,alg:it.alg}})});
       if(my!==phG||!cur)return;phF.srcdoc=html}catch(e){console.warn('phone preview',e)}}
   function paintTh(){[].forEach.call(thRow.children,function(b){b.setAttribute('aria-checked',String(b.dataset.k===TH.theme))});colI.hidden=TH.theme!=='modern';thRow.style.setProperty('--mc',TH.color)}
-  thRow.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;st.presetK=null;paintTpl();TH.theme=b.dataset.k;themeSet(TH.theme,TH.color);paintTh();stale()});
+  thRow.addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;st.presetK=null;paintTpl();TH.theme=b.dataset.k;themeSet(TH.theme,TH.color,null);paintTh();stale()});
   colI.addEventListener('input',function(){TH.color=colI.value;themeSet(TH.theme,TH.color);paintTh();stale()});
   vt.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;view=b.dataset.v;
     [].forEach.call(vt.children,function(c){c.setAttribute('aria-pressed',String(c===b))});
@@ -641,11 +738,11 @@ function open(items,opts){
   function paintTpl(){[].forEach.call(tplRow.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.p===st.presetK))})}
   tplRow.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;var p=PRESETS.filter(function(q){return q.k===b.dataset.p})[0];
     if(!p||p.lock||!isPro()){premium(shop.value.trim());return}
-    TH.theme=p.p.theme;themeSet(TH.theme,TH.color);paintTh();remember();st.layout=p.p.layout;st.count=clampN(st.layout,p.p.count);st.pages=[];
+    TH.theme=p.p.theme;themeSet(TH.theme,TH.color,p.p.tpl||null);paintTh();remember();st.layout=p.p.layout;st.count=clampN(st.layout,p.p.count);st.pages=[];
     chips.querySelectorAll('button').forEach(function(c){c.setAttribute('aria-pressed',String(c.dataset.l===st.layout))});renderCnt();st.presetK=p.k;paintTpl();stale();remember()});
   async function tplThumbs(){var its=st.items.slice(0,6);if(!its.length)return;
     for(var i=0;i<PRESETS.length;i++){var p=PRESETS[i];if(p.k==='custom')continue;var box=tplRow.children[i]&&tplRow.children[i].querySelector('.tb');if(!box)continue;
-      try{var cs=await renderPages({theme:p.p.theme,color:TH.color,shop:shop.value.trim()||'Menu',sub:'',layout:p.p.layout,count:p.p.count,items:its},null,{scale:.18,page:0});
+      try{var cs=await renderPages({theme:p.p.theme,tpl:p.p.tpl,color:TH.color,shop:shop.value.trim()||'Menu',sub:'',layout:p.p.layout,count:p.p.count,items:its},null,{scale:.18,page:0});
         if(!cur)return;if(cs[0]){box.insertBefore(cs[0],box.firstChild)}}catch(e){}}}
   qrB.addEventListener('click',function(){if(!(window.FFMenu&&FFMenu.openQR))return;remember();close();setTimeout(function(){FFMenu.openQR()},60)});
   async function drawPreview(){
@@ -677,7 +774,7 @@ function open(items,opts){
     var b=c.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*PW,py=(e.clientY-b.top)/b.height*PH,
       pg=st.plan&&st.plan[+c.getAttribute('data-p')];if(!pg)return;
     if(pg.type!=='dish'){var tgt=pg.type==='welcome'?mW.i:pg.type==='back'?mH.i:mT.i;if(st.magOn&&tgt){tgt.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){try{tgt.focus({preventScroll:true})}catch(_){}},350)}return}
-    var k=hitSlot({layout:st.layout,mag:st.magOn},pg,px,py);if(k<0)return;var gi=pg.start+k;if(gi<st.items.length)openSheet(gi)});
+    var k=hitSlot({layout:st.layout,mag:st.magOn,leg:st.items.some(function(it){return algList(it.alg).length})},pg,px,py);if(k<0)return;var gi=pg.start+k;if(gi<st.items.length)openSheet(gi)});
   /* v1.05: per-page count (− / + / ↺): only that page changes, the following pages reflow */
   strip.addEventListener('click',function(e){var b=e.target.closest('button[data-pc]');if(!b||st.busy)return;e.stopPropagation();
     var dp=+b.dataset.pc,d=+b.dataset.d,cur0=st.pages[dp]!=null?st.pages[dp]:st.count;
@@ -755,7 +852,7 @@ function open(items,opts){
     if(a==='up'&&i>0){j=i-1}else if(a==='down'&&i<st.items.length-1){j=i+1}
     if(j!==undefined){move(i,j);renderList('button[data-a="'+a+'"][data-i="'+j+'"]');return}
     if(a==='del'){st.items.splice(i,1);stale();renderList('button[data-a="del"][data-i="'+Math.min(i,st.items.length-1)+'"]')}});
-  chips.addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;st.presetK=null;paintTpl();remember();
+  chips.addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;remember();   /* v1.11: a template keeps its design in every layout */
     var c1=normCfg(Object.assign({},loadPrefs(),{layout:b.dataset.l}));st.layout=c1.layout;st.count=c1.count;st.pages=c1.pages.slice();
     chips.querySelectorAll('button').forEach(function(c){c.setAttribute('aria-pressed',String(c===b))});renderCnt();stale();remember()});
   cntBox.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;

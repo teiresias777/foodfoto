@@ -205,6 +205,9 @@ var DICT={
 
  /* guide */
  'Οδηγός & μυστικά':'Guide & pro tips',
+ '<b>Για αλλαγή φόντου, φωτογράφισε σε λευκό ή ανοιχτόχρωμο φόντο</b> (δες «Για καθαρό ξεφόντισμα»).':'<b>To change the background, shoot on a white or light background</b> (see “For a clean cut-out”).',
+ 'Για αλλαγή φόντου, φωτογράφισε σε λευκό ή ανοιχτόχρωμο φόντο':'To change the background, shoot on a white or light background',
+ ' (δες «Για καθαρό ξεφόντισμα»).':' (see “For a clean cut-out”).',
  'Πώς δουλεύει η εφαρμογή, και τα κόλπα του επαγγελματία για καλύτερες φωτογραφίες με το κινητό.':'How the app works, plus a pro’s tricks for better photos with your phone.',
  'Πώς δουλεύει (βίντεο 38″)':'How it works (38-second video)',
  'Λήψη:':'Shoot:',

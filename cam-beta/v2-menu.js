@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.08 · build 20261217.0225 · by Lambros Kazan
+/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.09 · build 20261217.0330 · by Lambros Kazan
    v1.04: QR menu shows a live preview of the page the customer will see (redrawn ~400 ms after a change); photo compression cached.
    Load at the end of <body>, after the inline app script, i18n.js, catalog.js and v2-pro.js:
      <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>
@@ -23,7 +23,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.08',BUILD='20261217.0225';
+const VER='1.09',BUILD='20261217.0330';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -235,10 +235,34 @@ function themeCss(th,col){col=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#1f6f5c';
    cafe:{bg:'#f3efe9',card:'#ffffff',ink:'#2c2620',mut:'#6b5d50',acc:'#a0643a',h:'600 clamp(28px,7vw,40px)/1.1 "Avenir Next",Avenir,-apple-system,sans-serif;letter-spacing:-.02em',body:'',art:'border:0;box-shadow:0 8px 22px -14px rgba(60,40,20,.45)',extra:'main{grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){main{grid-template-columns:repeat(3,1fr)}}h2{font-size:15px}.pr{font-size:15px}.row{flex-direction:column;align-items:flex-start;gap:2px}.tx p{font-size:13px}'},
    modern:{bg:'#ffffff',card:'#f5f5f5',ink:'#1a1a1a',mut:'#666',acc:col,h:'800 clamp(30px,8vw,42px)/1.05 -apple-system,"Helvetica Neue",sans-serif;letter-spacing:-.03em',body:'',art:'border:0;box-shadow:none',extra:`header{background:${col};color:#fff;text-align:left;border-radius:0 0 28px 28px;margin-bottom:12px}header img{margin:0 0 14px}.sub{color:rgba(255,255,255,.8)}.rule{display:none}`}}[th]||null;
   return T}
-/* o: {shop, sub, items:[{title|name, price, desc, url}], logo (data URL), theme, color } → HTML string */
+/* v1.09: premium templates for the phone view (Fine dining, Bistro Paris, Μεσόγειος, Νύχτα / Bar) — the same designs as the PDF pages */
+const TPLQR={
+ fine:{bg:'#fbf8f0',card:'#fbf8f0',ink:'#1c1a17',mut:'#7a7062',acc:'#a8915f',h:'',body:'',art:'',css:`body{background:#fbf8f0!important;color:#1c1a17;border:1px solid #a8915f;outline:1px solid #a8915f;outline-offset:-10px;min-height:100vh}
+main{max-width:560px!important;grid-template-columns:1fr!important;gap:6px!important}h1{letter-spacing:.32em!important;font-weight:400!important}.rule{color:#a8915f}
+article{background:transparent!important;border:0!important;text-align:center;padding:10px 0 16px;border-bottom:1px solid #e3dac8!important}
+article img{width:92px;height:92px;border-radius:50%;object-fit:cover;margin:8px auto 4px;border:1px solid #e3dac8}
+.row{flex-direction:column;align-items:center;gap:2px}h2{font-size:17px!important;letter-spacing:.16em;text-transform:uppercase;flex:none!important}.pr{color:#7a6338!important;font-size:16px!important}.tx p{color:#7a7062}`},
+ bistro:{bg:'#22292b',card:'#22292b',ink:'#f3efe4',mut:'#c9c3b2',acc:'#f0d27a',h:'',body:'',art:'',css:`body{background:#22292b radial-gradient(120% 60% at 50% 20%,#2c3537,#1b2123)!important;color:#f3efe4;border:12px solid #6a4629;min-height:100vh}
+h1{font-style:italic!important;letter-spacing:.02em!important;text-transform:none!important;text-shadow:0 0 6px rgba(255,255,255,.25)}.sub{color:#f0d27a!important}.rule{color:#f0d27a;opacity:.8}
+main{grid-template-columns:1fr!important;max-width:640px!important;gap:4px!important}article{background:transparent!important;border:0!important;border-bottom:1px dashed rgba(243,239,228,.25)!important;display:flex;gap:14px;align-items:center;padding:10px 0}
+article img{width:84px;height:84px;object-fit:cover;border:5px solid #f3efe4;transform:rotate(-2deg);flex:none}.tx{padding:0!important;flex:1}
+h2{font-style:italic!important}.pr{color:#f0d27a!important}.tx p{color:#c9c3b2!important}`},
+ med:{bg:'#fbfbf8',card:'#ffffff',ink:'#16324f',mut:'#5f7186',acc:'#1f5f9e',h:'',body:'',art:'',css:`body{background:#fbfbf8!important;color:#16324f}
+h1{color:#1f5f9e!important}.rule{width:200px!important;height:40px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cg fill='%231f5f9e' stroke='%231f5f9e' stroke-width='2' stroke-linecap='round'%3E%3Cpath fill='none' d='M88 22 Q60 6 18 18M112 22 Q140 6 182 18'/%3E%3Cellipse cx='40' cy='12' rx='9' ry='3.5' transform='rotate(-25 40 12)'/%3E%3Cellipse cx='58' cy='22' rx='9' ry='3.5' transform='rotate(30 58 22)'/%3E%3Cellipse cx='72' cy='10' rx='9' ry='3.5' transform='rotate(-20 72 10)'/%3E%3Cellipse cx='160' cy='12' rx='9' ry='3.5' transform='rotate(25 160 12)'/%3E%3Cellipse cx='142' cy='22' rx='9' ry='3.5' transform='rotate(-30 142 22)'/%3E%3Cellipse cx='128' cy='10' rx='9' ry='3.5' transform='rotate(20 128 10)'/%3E%3Cellipse cx='66' cy='28' rx='4' ry='5.5'/%3E%3Cellipse cx='134' cy='28' rx='4' ry='5.5'/%3E%3Ccircle cx='100' cy='22' r='4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important;opacity:1!important}.rule:after{display:none}
+article{background:#fff!important;border:0!important;text-align:center;padding:14px 14px 4px}article img{width:72%;margin:0 auto;border-radius:999px 999px 0 0;border:3px solid #1f5f9e;aspect-ratio:4/5;object-fit:cover}
+.row{flex-direction:column;align-items:center;gap:2px}h2{color:#1f5f9e!important;flex:none!important}.pr{color:#1f5f9e!important}
+footer{background:linear-gradient(180deg,transparent,rgba(31,95,158,.08))}`},
+ bar:{bg:'#0b0b0d',card:'#0b0b0d',ink:'#ece6da',mut:'#a59d8e',acc:'#e8c36a',h:'',body:'',art:'',css:`body{background:#0b0b0d radial-gradient(90% 40% at 50% -10%,rgba(232,195,106,.18),transparent)!important;color:#ece6da}
+h1{font:600 clamp(22px,6vw,32px)/1.3 -apple-system,"Helvetica Neue",sans-serif!important;letter-spacing:.36em!important;color:#e8c36a;text-shadow:0 0 18px rgba(232,195,106,.7)}.sub{text-transform:uppercase;letter-spacing:.2em;font:500 12px -apple-system,sans-serif!important;color:#a59d8e}
+.rule{color:#e8c36a;box-shadow:0 0 12px #e8c36a}main{gap:2px 26px!important}@media(min-width:0){main{grid-template-columns:1fr 1fr!important}}
+article{background:transparent!important;border:0!important;border-bottom:1px solid rgba(232,195,106,.3)!important;padding:10px 0}article img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid #e8c36a;box-shadow:0 0 10px rgba(232,195,106,.5);margin:0 0 6px}
+.tx{padding:0!important}.row{flex-direction:column;align-items:flex-start;gap:2px}h2{font:600 13px -apple-system,sans-serif!important;letter-spacing:.16em;text-transform:uppercase;color:#e8c36a;text-shadow:0 0 8px rgba(232,195,106,.55)}
+.pr{font:600 14px -apple-system,sans-serif!important;color:#ece6da!important}.tx p{font-size:12.5px!important;color:#a59d8e}`}};
+/* o: {shop, sub, items:[{title|name, price, desc, url}], logo (data URL), theme, color, tpl } → HTML string */
 async function buildMenuHtml(o,onStep){
   const en=EN(),lang=en?'en':'el',shop=(o.shop||'').trim(),sub=(o.sub||'').trim(),items=(o.items||[]).filter(m=>m&&m.url);
-  const TH=themeCss(o.theme||'noir',o.color)||themeCss('noir');
+  const tpl=o.tpl!==undefined?o.tpl:(window.FFCatalog&&FFCatalog.themeGet?FFCatalog.themeGet().tpl:null);   /* v1.09: premium template, same as the PDF */
+  const TH=TPLQR[tpl]||themeCss(o.theme||'noir',o.color)||themeCss('noir');
   const out=[];for(let i=0;i<items.length;i++){if(onStep)onStep(i,items.length);
     const im=await compress(items[i].url,960,.72,TH.card);if(im)out.push({im,t:titleOf(items[i]),p:price(items[i].price),d:(items[i].desc||'').trim(),a:(window.FFCatalog?FFCatalog.algList(items[i].alg):[])});await sleep(0)}
   let logo=null;if(o.logo){const l=await compress(o.logo,360,.9,null);if(l)logo=l}
@@ -269,7 +293,7 @@ footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}
 .leg{max-width:980px;margin:6px auto 0;padding:14px 20px;font-size:14px;opacity:.85}.leg h3{margin:0 0 6px;font:500 13px "Noto Serif Display",Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
 .leg ol{margin:0;padding-left:22px;columns:2;column-gap:24px}.leg li{margin:0 0 2px}.leg p{margin:8px 0 0;font-style:italic}`;
   if(TH.acc!=='#c9a86a'||TH.bg!=='#0b0a09'){css+=`body{background:${TH.bg};color:${TH.ink};${TH.body?TH.body+';':'background-image:none'}}h1{font:${TH.h}}.sub,.tx p{color:${TH.mut}}.pr,footer a{color:${TH.acc}}.rule{background:${TH.acc}}article{background:${TH.card};${TH.art}}article img{background:${TH.card}}footer{color:${TH.mut}}`+(TH.extra||'')}
-  css+=FORMAL;
+  css+=FORMAL;if(TPLQR[tpl])css+=TPLQR[tpl].css;
   const AL=window.FFCatalog?FFCatalog.ALG[en?'en':'el']:null,algUsed=[...new Set(out.flatMap(d=>d.a))].sort((a,b)=>a-b);
   const sup=a=>a.length&&AL?` <span class="al">${a.map(n=>`<abbr title="${esc(AL[n-1])}">${n}</abbr>`).join('·')}</span>`:'';
   const art=out.map(d=>`<article><img src="${d.im.src}" width="${d.im.w}" height="${d.im.h}" alt="${esc(d.t)}" loading="lazy"><div class="tx"><div class="row"><h2>${esc(d.t)}${sup(d.a)}</h2>${d.p?`<span class="pr">${esc(d.p)}</span>`:''}</div>${d.d?`<p>${esc(d.d)}</p>`:''}</div></article>`).join('\n');
@@ -283,7 +307,7 @@ footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}
 ${art}
 </main>
 ${algUsed.length&&AL?`<section class="leg"><h3>${en?'Allergens':'Αλλεργιογόνα'}</h3><ol>${algUsed.map(n=>`<li value="${n}">${esc(AL[n-1])}</li>`).join('')}</ol><p>${esc(FFCatalog.ALG_NOTE[en?'en':'el'])}</p></section>`:''}
-<footer>Made with <a href="https://www.foodfoto.gr/?from=qrmenu">Foodfoto Cam · foodfoto.gr</a></footer>
+${TPLQR[tpl]?'':'<footer>Made with <a href="https://www.foodfoto.gr/?from=qrmenu">Foodfoto Cam · foodfoto.gr</a></footer>'}
 </body></html>`}
 
 /* QR */
