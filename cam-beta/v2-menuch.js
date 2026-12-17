@@ -1,4 +1,6 @@
-/* Foodfoto Cam · MENU chapter · v1.05 · build 20261217.0235 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.06 · build 20261217.0250 · by Lambros Kazan
+   v1.06: every tile shows a small mockup of what the restaurant receives (printed page, magazine cover,
+          phone + table card, before/after, premium menus), rendered lazily with the catalogue renderer.
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
    the dishes (order ↑/↓, name/price/description ✎, category, remove), and big tiles for
    Κατάλογος PDF, Περιοδικό (catalogue straight in magazine style), QR μενού, Ενιαίο ύφος σε όλα,
@@ -7,7 +9,8 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.05',BUILD='20261217.0235';
+const VER='1.06',BUILD='20261217.0250';
+const BASE=(()=>{try{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/[^/]*(\?.*)?$/,''):''}catch(e){return ''}})();
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
 const T={
@@ -28,7 +31,7 @@ const T={
  'Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».':'In Export, tap “Add to menu”.',
  'Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.':'Add name and price: you get a catalogue, a magazine and a QR menu.',
  'Χρειάζονται τουλάχιστον 2 πιάτα.':'At least 2 dishes are needed.','Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.':'The catalogue is loading, try again in a moment.',
- 'Άνοιγμα MENU':'Open MENU'
+ 'Άνοιγμα MENU':'Open MENU','πριν':'before','μετά':'after','Σκανάρετε για το μενού':'Scan for the menu'
 };
 const tr=s=>EN()&&T[s]?T[s]:s;
 const menu=()=>Array.isArray(A.S.menu)?A.S.menu:[];
@@ -78,6 +81,38 @@ const css=document.createElement('style');css.id='mnuCss';css.textContent=`
 #mnuCh .tile.prem{border-color:#c9a86a;background:rgba(201,168,106,.12)}\n#mnuCh .tile.sample{grid-column:1/-1;position:relative;overflow:hidden;min-height:88px;border:1.5px dashed #7fb3a6;background:repeating-linear-gradient(135deg,rgba(127,179,166,.14) 0 14px,rgba(127,179,166,.05) 14px 28px)}\n#mnuCh .tile.sample svg{stroke:#7fb3a6}#mnuCh .tile.sample b{color:#bfe3d9}\n#mnuCh .tile.sample::after{content:'ΔΕΙΓΜΑ';position:absolute;top:12px;right:-30px;transform:rotate(35deg);background:#7fb3a6;color:#0f0e0d;font:700 11px/1 Commissioner,system-ui,sans-serif;letter-spacing:.14em;padding:5px 34px}\nhtml[lang=en] #mnuCh .tile.sample::after{content:'SAMPLE'}
 #mnuCh .lnk{background:none;border:0;padding:6px 0;color:#c9a86a;font:600 15px Commissioner,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #mnuCh .tile.add{border-style:dashed;border-color:#c9a86a}
+#mnuCh .tile.has-tm{padding-top:0;overflow:hidden}
+#mnuCh .tile[aria-disabled="true"].has-tm{opacity:.62}
+#mnuCh .tm{position:relative;display:block;height:122px;margin:0 -14px 6px;border-bottom:1px solid rgba(201,168,106,.18);overflow:hidden;
+  background:radial-gradient(120% 95% at 50% 0%,#40382e 0%,#26221d 55%,#191714 100%)}
+#mnuCh .tm .ld{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:200% 100%;animation:tmld 1.2s linear infinite}
+@keyframes tmld{to{background-position:-200% 0}}
+#mnuCh .tm img{display:block}
+#mnuCh .mk-p{position:absolute;bottom:-14px;width:72px;aspect-ratio:1240/1754;border-radius:2px;box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 0 .5px rgba(0,0,0,.4);background:#faf7f1}
+#mnuCh .mk-p.b{left:calc(50% - 56px);transform:rotate(-8deg);filter:brightness(.82)}#mnuCh .mk-p.f{left:calc(50% - 22px);transform:rotate(3deg)}
+#mnuCh .mk-p.c{left:calc(50% - 38px);width:78px;bottom:-24px;transform:rotate(-2deg)}
+#mnuCh .mk-ph{position:absolute;left:calc(50% - 64px);bottom:-34px;width:62px;height:124px;border-radius:13px;background:#0a0a0a;padding:4px;box-shadow:0 10px 22px rgba(0,0,0,.6),inset 0 0 0 1px #3a3a3a}
+#mnuCh .mk-ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px}
+#mnuCh .mk-ph::before{content:'';position:absolute;top:7px;left:50%;width:18px;height:4px;margin-left:-9px;border-radius:3px;background:#0a0a0a;z-index:1}
+#mnuCh .mk-cd{position:absolute;left:calc(50% + 6px);bottom:12px;width:56px;padding:6px 4px 5px;background:#faf7f1;color:#1d1a16;border-radius:3px;text-align:center;
+  box-shadow:0 8px 16px rgba(0,0,0,.55);transform:rotate(4deg);font:600 6.5px/1.2 Commissioner,system-ui,sans-serif;letter-spacing:.06em}
+#mnuCh .mk-cd svg{display:block;width:34px;height:34px;margin:2px auto 3px}
+#mnuCh .mk-cd b{display:block;font:italic 500 8px "Noto Serif Display",Georgia,serif;letter-spacing:0;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mnuCh .mk-st{position:absolute;inset:12px 12px 10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:5px 6px}
+#mnuCh .mk-st img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+#mnuCh .mk-st .bf{filter:brightness(.72) saturate(.6) sepia(.35) hue-rotate(-12deg) contrast(.9)}#mnuCh .mk-st .bf:nth-child(2){filter:brightness(1.12) saturate(.55) hue-rotate(18deg) contrast(.85)}
+#mnuCh .mk-st .bf:nth-child(3){filter:brightness(.8) saturate(1.5) sepia(.5) contrast(1.1)}
+#mnuCh .mk-lb{position:absolute;left:4px;font:700 8.5px Commissioner,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f4efe6;background:rgba(15,14,13,.7);padding:2px 5px;border-radius:5px;z-index:1}
+#mnuCh .mk-pl{position:absolute;bottom:-8px;width:58px;height:66px;padding:4px 4px 12px;background:#faf7f1;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+#mnuCh .mk-pl img{width:100%;height:100%;object-fit:cover}
+#mnuCh .mk-pr{position:absolute;bottom:-12px;width:54px;aspect-ratio:1240/1754;border-radius:2px;box-shadow:0 8px 18px rgba(0,0,0,.6);background:#222;transform-origin:50% 120%}
+#mnuCh .mk-lk{position:absolute;right:8px;top:8px;z-index:2;background:rgba(15,14,13,.78);color:#e0c58f;border:1px solid rgba(201,168,106,.6);border-radius:10px;padding:3px 7px;font:700 9.5px Commissioner,system-ui,sans-serif;letter-spacing:.08em}
+#mnuCh .tile.sample.has-tm{padding:14px 172px 14px 14px;min-height:96px}
+#mnuCh .tile.sample .tm{position:absolute;right:44px;top:0;bottom:0;width:150px;height:auto;margin:0;border:0;background:none}
+#mnuCh .tile.sample .tm .ld{display:none}
+#mnuCh .mk-dm{position:absolute;top:50%;width:58px;height:58px;margin-top:-29px;border-radius:50%;object-fit:cover;border:2px solid #7fb3a6;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+#mnuCh .tile.sample svg{display:none}
+
 #mnuCh .tile[aria-disabled="true"]{opacity:.42}
 #mnuCh .st{min-height:1.2em;margin:-8px 0 12px;font-size:13px;color:var(--mut,#a39a8c)}
 #mnuCh h3{margin:6px 0 4px;font:600 12px Commissioner,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9a86a}
@@ -127,7 +162,9 @@ function build(){
   ch.addEventListener('click',onClick);
   ch.addEventListener('change',onChange);
   ch.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-cat]'))e.target.blur()})}
-function tile(act,ic,t,s,cls,dis){return `<button type="button" class="tile ${cls||''}" data-a="${act}"${dis?' aria-disabled="true"':''}>${IC[ic]}<b>${esc(tr(t))}</b><small>${esc(tr(s))}</small></button>`}
+const TMK={cat:1,mag:1,qr:1,harm:1,hist:1,prem:1,demo:1,demox:1};
+function tile(act,ic,t,s,cls,dis){const tm=TMK[act]?`<span class="tm tm-${act==='demox'?'demo':act}" data-tm="${act==='demox'?'demo':act}" aria-hidden="true"><i class="ld"></i></span>`:'';
+  return `<button type="button" class="tile ${cls||''}${tm?' has-tm':''}" data-a="${act}"${dis?' aria-disabled="true"':''}>${tm}${tm?'':IC[ic]}<b>${esc(tr(t))}</b><small>${esc(tr(s))}</small></button>`}
 function render(){
   if(!ch)build();
   const M=menu(),n=M.length,cats=[...new Set(M.map(m=>(m.cat||'').trim()).filter(Boolean))];
@@ -160,7 +197,7 @@ function render(){
   h+=`<p class="ft">MENU v${VER} · build ${BUILD} · by Lambros Kazan</p></div>`;
   const y=ch.scrollTop;ch.innerHTML=h;ch.scrollTop=y;rmArm=-1;clrT=0;
   const hs=$('harmSt');if(hs&&hs.textContent)$('mnuSt').textContent=hs.textContent;
-  badge()}
+  badge();fillThumbs()}
 function status(t){const s=$('mnuSt');if(s)s.textContent=t||''}
 function logo(){try{return A.L&&A.L.img||null}catch(e){return null}}
 function openCat(style){if(!menu().length)return;if(!window.FFCatalog){status(tr('Ο κατάλογος φορτώνει, δοκίμασε ξανά σε λίγο.'));return}
@@ -220,5 +257,56 @@ function linkOld(){const mb=$('menuBox');if(!mb||mb.querySelector('.mnuOpen'))re
 function tick(){if(!btn)mountBtn();else badge();linkOld();if(ch&&!ch.hidden&&sig()!==lastSig&&!ch.contains(document.activeElement&&document.activeElement.matches('input')?document.activeElement:null))render()}
 mountBtn();linkOld();setInterval(tick,800);
 document.addEventListener('ffc-meta',()=>{if(ch&&!ch.hidden&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#mnuCh input')))setTimeout(render,0)});
+
+/* ---------- v1.06: thumbnails — what the restaurant actually receives ---------- */
+const TMC=new Map(),TMQ=[];let tmBusy=false,demoD=null,tmKeyLast='';
+try{const o=JSON.parse(sessionStorage.getItem('ffmc_tm')||'{}');Object.keys(o).forEach(k=>TMC.set(k,o[k]))}catch(e){}
+function tmSave(){try{const o={},ks=[...TMC.keys()].slice(-24);ks.forEach(k=>o[k]=TMC.get(k));sessionStorage.setItem('ffmc_tm',JSON.stringify(o))}catch(e){}}
+async function demoData(){if(demoD)return demoD;
+  try{const j=await (await fetch(BASE+'demo/demo.json',{cache:'force-cache'})).json();
+    demoD={shop:j.shop,sub:j.sub,mag:j.mag||null,items:(j.dishes||[]).map(d=>({name:d.name,price:d.price,desc:d.desc,cat:d.cat,alg:d.alg,url:BASE+'demo/'+d.file}))}}
+  catch(e){demoD={shop:'',sub:'',mag:null,items:[]}}return demoD}
+function own(){return menu().map(m=>({name:name(m),price:m.price,desc:m.desc,cat:m.cat||'',alg:m.alg,url:m.url}))}
+async function src(){const M=own();if(M.length)return {shop:(prefs().shop||''),sub:(prefs().sub||''),mag:null,items:M,own:1};const d=await demoData();return d}
+function prefs(){try{return (window.FFCatalog&&FFCatalog.prefs&&FFCatalog.prefs())||{}}catch(e){return {}}}
+function theme(){try{return (window.FFCatalog&&FFCatalog.themeGet&&FFCatalog.themeGet())||{}}catch(e){return {}}}
+function pro(){try{return !!(window.FFCatalog&&FFCatalog.isPro&&FFCatalog.isPro())}catch(e){return false}}
+function queue(fn){return new Promise(res=>{TMQ.push(async()=>{try{res(await fn())}catch(e){res(null)}});pump()})}
+async function pump(){if(tmBusy)return;tmBusy=true;while(TMQ.length){await TMQ.shift()();await new Promise(r=>setTimeout(r,0))}tmBusy=false}
+function shot(c,w){const k=w/c.width,o=document.createElement('canvas');o.width=w;o.height=Math.round(c.height*k);
+  const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.78)}
+async function page(d,pg,w){if(!window.FFCatalog||!FFCatalog._renderPages)return null;
+  const cs=await FFCatalog._renderPages(d,null,{scale:.22,page:pg||0});return cs&&cs[0]?shot(cs[0],w||190):null}
+function cached(k,fn){if(TMC.has(k))return Promise.resolve(TMC.get(k));return queue(async()=>{if(TMC.has(k))return TMC.get(k);const v=await fn();if(v){TMC.set(k,v);tmSave()}return v})}
+const QR_SVG=(()=>{let r='';const m=[[0,0],[14,0],[0,14]];m.forEach(([x,y])=>{r+=`<rect x="${x}" y="${y}" width="7" height="7" fill="none" stroke="#1d1a16" stroke-width="1.4"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1d1a16"/>`});
+  const b=[[9,1],[11,3],[9,5],[10,9],[12,10],[14,9],[17,10],[19,12],[9,12],[11,14],[9,16],[12,17],[10,19],[14,15],[16,14],[18,16],[20,18],[15,18],[17,20],[19,20],[13,12],[16,17]];
+  b.forEach(([x,y])=>{r+=`<rect x="${x}" y="${y}" width="1.6" height="1.6" fill="#1d1a16"/>`});return `<svg viewBox="-.5 -.5 22 22">${r}</svg>`})();
+function img(u,cls,st){return u?`<img class="${cls||''}" src="${esc(u)}" alt=""${st?` style="${st}"`:''}>`:''}
+async function fillThumbs(){if(!ch||ch.hidden)return;
+  const slots=[...ch.querySelectorAll('.tm[data-tm]')];if(!slots.length)return;
+  const S=await src(),P=prefs(),TH=theme(),n=S.items.length,its=S.items.slice(0,8);
+  const base={shop:S.shop||(S.own?'':''),sub:S.sub||'',items:its,layout:P.layout,count:P.count};
+  const sgn=keyOf();tmKeyLast=sgn;
+  const set=(k,h)=>{const el=ch&&ch.querySelector(`.tm[data-tm="${k}"]`);if(el)el.innerHTML=h};
+  for(const el of slots){const k=el.dataset.tm;
+    if(k==='cat'){Promise.all([cached('cat0|'+sgn,()=>page(Object.assign({},base),0)),cached('cat1|'+sgn,()=>page(Object.assign({},base,{items:S.items.slice(4,12).length?S.items.slice(4,12):its}),0))])
+      .then(([a,b])=>set('cat',img(b,'mk-p b')+img(a,'mk-p f')))}
+    else if(k==='mag'){const mg=Object.assign({title:S.shop||'Menu'},S.mag||{},P.mag||{});
+      cached('mag|'+sgn,()=>page(Object.assign({},base,{mag:mg,items:S.items.slice(0,9)}),0)).then(a=>set('mag',img(a,'mk-p c')+(pro()?'':'<span class="mk-lk">🔒 PREMIUM</span>')))}
+    else if(k==='qr'){cached('qr|'+sgn,()=>page(Object.assign({},base,{layout:'list',count:6}),0,150)).then(a=>set('qr',`<span class="mk-ph">${img(a)}</span><span class="mk-cd"><b>${esc(S.shop||'MENU')}</b>${QR_SVG}${esc(tr('Σκανάρετε για το μενού'))}</span>`))}
+    else if(k==='harm'){const u=S.items.slice(0,3).map(i=>i.url);
+      set('harm',`<span class="mk-st"><span class="mk-lb" style="top:13px">${esc(tr('πριν'))}</span><span class="mk-lb" style="top:calc(50% + 4px)">${esc(tr('μετά'))}</span>${u.map(x=>img(x,'bf')).join('')}${u.map(x=>img(x)).join('')}</span>`)}
+    else if(k==='hist'){const u=(own().slice(-3).map(i=>i.url));const v=u.length?u:(await demoData()).items.slice(5,8).map(i=>i.url);
+      set('hist',v.map((x,i)=>`<span class="mk-pl" style="left:calc(50% - ${[78,29,-20][i]}px);transform:rotate(${[-9,1,8][i]}deg)">${img(x)}</span>`).join(''))}
+    else if(k==='prem'){const D=await demoData(),pb={shop:D.shop,sub:D.sub,items:D.items.slice(0,9)};
+      const T=[['blanc','fine','list',8],['noir','bistro','list',9],['blanc','med','grid',6],['noir','bar','list',10]];
+      Promise.all(T.map(t=>cached('prem-'+t[1]+'|'+document.documentElement.lang,()=>page(Object.assign({},pb,{theme:t[0],tpl:t[1],layout:t[2],count:t[3]}),0,130))))
+        .then(a=>set('prem',a.map((x,i)=>x?`<img class="mk-pr" src="${esc(x)}" alt="" style="left:calc(50% - ${[75,43,11,-21][i]}px);transform:rotate(${[-12,-4,4,12][i]}deg);z-index:${i}">`:'').join('')+(pro()?'':'<span class="mk-lk">🔒 PREMIUM</span>')))}
+    else if(k==='demo'){const D=await demoData();set('demo',D.items.slice(0,3).map((x,i)=>img(x.url,'mk-dm',`right:${i*42}px;z-index:${3-i}`)).join(''))}
+  }}
+function keyOf(){const P=prefs(),TH=theme();return (menu().length?sig():'demo')+'|'+document.documentElement.lang+'|'+JSON.stringify([TH.theme,TH.color,TH.tpl,P.layout,P.count,P.shop,pro()])}
+function tmTick(){if(!ch||ch.hidden||!window.FFCatalog)return;if(keyOf()!==tmKeyLast)fillThumbs()}
+document.addEventListener('ff-theme',()=>{if(ch&&!ch.hidden)fillThumbs()});
+setInterval(tmTick,1500);
 window.FFMenuCh={version:VER,build:BUILD,open,close,render,get isOpen(){return !!(ch&&!ch.hidden)}};
 })();
