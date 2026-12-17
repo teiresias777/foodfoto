@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Οδηγός φαγητού Θεσσαλονίκης · Foodfoto (beta)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" id="mDesc" content="Όλα τα μαγαζιά της Θεσσαλονίκης με τα μενού τους, σε χάρτη και κατηγορίες. Beta με δείγματα.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foodfoto">
+<meta property="og:title" id="ogT" content="Οδηγός φαγητού Θεσσαλονίκης · Foodfoto">
+<meta property="og:description" id="ogD" content="Όλα τα μαγαζιά της Θεσσαλονίκης με τα μενού τους.">
+<meta property="og:image" id="ogI" content="https://www.foodfoto.gr/odigos-beta/img/food-meze-table.jpg">
+<meta property="og:url" id="ogU" content="https://www.foodfoto.gr/odigos-beta/">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<meta name="x-search" content="Δοκιμαστικός οδηγός φαγητού Θεσσαλονίκης με φανταστικά εστιατόρια: χάρτης, κατηγορίες, φίλτρα, ανοιχτά τώρα, προτεινόμενα μαγαζιά και μενού με αλλεργιογόνα. Sample restaurant guide and directory with map, filters and menus, in a formal cream and charcoal style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Noto+Serif+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#161412);--card:light-dark(#fffdf8,#201d1a);--ink:light-dark(#1f1d1a,#efe8dc);--mut:light-dark(#6d655a,#a99f90);--line:light-dark(#e2d9c8,#37322c);--gold:light-dark(#9a7531,#d1ab62);--sea:light-dark(#dce6e6,#1b2427);--land:light-dark(#efe7d6,#1e1b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Noto Serif Display",Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:12px;padding-block:12px}
+.brand{flex:1;display:flex;flex-direction:column}
+.brand b{font:600 20px/1.1 "Noto Serif Display",serif;letter-spacing:.02em}
+.brand span{font-size:13px;color:var(--mut)}
+.lang{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 16px}
+</style>
+<header><div class="wrap top">
+  <div class="brand"><b>Foodfoto</b><span id="tSub">Οδηγός φαγητού · Θεσσαλονίκη</span></div>
+  <button class="lang" id="langB" aria-label="Language">EN</button>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:22px 8px}
+.hero h1{font-size:clamp(32px,7vw,52px)}
+.hero p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.search{display:flex;gap:8px;margin-top:16px}
+.search input{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-size:16px}
+.view{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.view button{border:0;background:none;min-height:48px;padding:0 14px}
+.view button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{display:inline-block;margin-top:10px;font-size:13px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 10px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+</style>
+<section class="wrap hero">
+  <div>
+    <h1 id="tH1">Πού θα φάμε απόψε;</h1>
+    <p id="tLead">Όλα τα μαγαζιά της πόλης με τα μενού τους, φωτογραφημένα με τη Foodfoto Cam.</p>
+    <span class="note" id="tNote">Δείγμα · τα μαγαζιά είναι φανταστικά</span>
+  </div>
+  <div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Μαγαζί, πιάτο, περιοχή…" aria-label="Αναζήτηση">
+      <div class="view" role="group"><button id="vList" aria-pressed="true">Λίστα</button><button id="vMap" aria-pressed="false">Χάρτης</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.feat{padding-block:14px 4px}
+.feat h2,.lst h2{font-size:24px;margin-bottom:10px}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.fc{flex:0 0 min(86%,420px);scroll-snap-align:start;border:1px solid var(--gold);border-radius:16px;overflow:hidden;background:var(--card);text-align:left;padding:0}
+.fc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.fc>div{padding:12px 14px 14px}
+.fc h3{font-size:22px}
+.badge{display:inline-block;font-size:12px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;margin-bottom:6px}
+</style>
+<section class="wrap feat">
+  <h2 id="tFeat">Προτεινόμενα</h2>
+  <div class="row" id="featRow"></div>
+</section>
+
+<style>
+.filters{z-index:1500;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.f2 select{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;font-size:16px}
+@media(min-width:900px){.filters{position:sticky;top:0}}
+</style>
+<div class="filters"><div class="wrap">
+  <div class="chips" id="catChips"></div>
+  <div class="f2">
+    <div class="chips" id="tagChips"></div>
+    <select id="area" aria-label="Περιοχή"></select>
+    <select id="price" aria-label="Τιμή"></select>
+    <select id="sort" aria-label="Ταξινόμηση"></select>
+  </div>
+</div></div>
+
+<style>
+.lst{padding-block:16px 8px}
+.count{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.rc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-align:left;padding:0}
+.rc img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.rc .b{padding:10px 12px 12px}
+.rc h3{font-size:20px}
+.meta{font-size:14px;color:var(--mut)}
+.open{color:light-dark(#2f6b3a,#8ccf98)}.closed{color:light-dark(#9a3b2e,#e49a8c)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.empty{padding:30px 0;color:var(--mut)}
+</style>
+<section class="wrap lst" id="listV">
+  <h2 id="tAll">Όλα τα μαγαζιά</h2>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.mapv{padding-block:16px}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--sea)}
+.mapbox svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}
+.mcard{margin-top:12px}
+.maptools{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#lmap{height:min(70vh,560px);background:var(--sea)}
+#lmap[hidden]{display:none}
+.leaflet-container{font:14px Commissioner,system-ui,sans-serif}
+.ffpin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.ffpin.f{width:38px;height:38px}
+.marker-cluster div{background:var(--ink)!important;color:var(--bg)!important;font-weight:600}
+.marker-cluster{background:rgba(154,117,49,.35)!important}
+.lpop b{font-family:"Noto Serif Display",serif;font-size:16px}
+.lpop button{margin-top:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:36px;padding:0 10px}
+</style>
+<section class="wrap mapv" id="mapV" hidden>
+  <div class="maptools"><button class="chip" id="nearB">◎ <span id="tNear">Κοντά μου</span></button><span class="small" id="nearSt" aria-live="polite"></span></div>
+  <div class="mapbox"><div id="lmap" aria-label="Χάρτης"></div><svg id="map" viewBox="0 0 1000 820" role="img" aria-label="Σχηματικός χάρτης Θεσσαλονίκης" hidden></svg></div>
+  <p class="small" id="tMapNote">Οι θέσεις είναι κατά προσέγγιση (δείγμα).</p>
+  <div class="mcard" id="mcard"></div>
+</section>
+
+<style>
+footer{margin-top:28px;border-top:1px solid var(--line);padding-block:26px calc(30px + env(safe-area-inset-bottom))}
+.cta{display:grid;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:22px}
+.cta h2{font-size:28px}
+.ctab{display:flex;flex-wrap:wrap;gap:8px}.ctaS{border:0;background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 18px;font-weight:600;min-height:48px}
+.cta a{justify-self:start;background:var(--gold);color:#1a1712;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:600}
+.by{margin-top:14px}
+</style>
+<footer><div class="wrap">
+  <div class="cta">
+    <h2 id="tCta">Είσαι εστιάτορας; Βάλε το μαγαζί σου δωρεάν.</h2>
+    <p id="tCtaP" style="margin:0;opacity:.85">Φωτογράφισε τα πιάτα σου με τη Foodfoto Cam, φτιάξε μενού και QR, και εμφανίσου στον οδηγό.</p>
+    <div class="ctab"><button type="button" class="ctaS" id="signB">Βάλε το μαγαζί σου δωρεάν</button><a href="https://www.foodfoto.gr/cam-beta/" id="tCtaA">Ξεκίνα με τη Foodfoto Cam</a></div>
+  </div>
+  <p class="small by"><span id="tVer">Foodfoto · Οδηγός φαγητού</span> v1.02 BETA · build 20261217.0300 · by Lambros Kazan</p>
+  <nav class="small" aria-label="Όλα τα μαγαζιά" id="allLinks" style="margin-top:10px;line-height:1.9"></nav>
+</div></footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.pan{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.pan .cov{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.pan .in{padding:16px}
+.pan h2{font-size:32px}
+.x{position:sticky;top:0;float:right;margin:10px;border:0;border-radius:999px;width:44px;height:44px;background:var(--card);font-size:20px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:14px 0}
+.acts a,.acts button{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);text-align:center;padding:0 10px}
+.acts .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hrs{width:100%;border-collapse:collapse;font-size:15px}
+.hrs td{padding:6px 0;border-bottom:1px solid var(--line)}.hrs td+td{text-align:right}
+.hrs tr.today td{font-weight:600}
+.menu{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px 16px;margin-top:6px}
+.mh{text-align:center;font:500 13px/1.4 Commissioner,sans-serif;letter-spacing:.06em;color:var(--mut)}
+.mt{text-align:center;font:500 28px/1.1 "Noto Serif Display",serif;margin:4px 0 2px}
+.rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:10px 0 14px}.rule::before,.rule::after{content:"";flex:1;border-top:1px solid var(--gold)}
+.dish{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dish:last-child{border-bottom:0}
+.dish img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line)}
+.dn{display:flex;gap:8px;align-items:baseline;font-family:"Noto Serif Display",serif;font-size:18px}
+.dn>span:last-child{white-space:nowrap}.dn i{flex:1;border-bottom:1px dotted var(--mut);transform:translateY(-4px)}
+.dn sup{font:12px Commissioner,sans-serif;color:var(--gold)}
+.dd{font-style:italic;font-size:14px;color:var(--mut)}
+.leg{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.6}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="pan" id="pan"></div></div>
+<style>
+.form{display:grid;gap:10px;padding:16px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form input,.form select{min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink)}
+.form .pri{min-height:48px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.form .err{color:light-dark(#9a3b2e,#e49a8c);font-size:14px;min-height:1em}
+</style>
+
+<script>
+var IMG=new Proxy({},{get:(o,k)=>typeof k=='string'&&k?'img/'+k+'.jpg':''});var IMGS=k=>k?'img/'+k+'-s.jpg':'';
+</script>
+<script>
+{
+const AL=[['Γλουτένη','Gluten'],['Οστρακοειδή','Crustaceans'],['Αυγά','Eggs'],['Ψάρια','Fish'],['Αράπικα φιστίκια','Peanuts'],['Σόγια','Soy'],['Γάλα','Milk'],['Ξηροί καρποί','Tree nuts'],['Σέλινο','Celery'],['Μουστάρδα','Mustard'],['Σουσάμι','Sesame'],['Θειώδη','Sulphites'],['Λούπινο','Lupin'],['Μαλάκια','Molluscs']];
+const CAT={grill:['Ψητά & σουβλάκι','Grill & souvlaki','#9a5b2e'],sea:['Θαλασσινά','Seafood','#2f6f86'],tav:['Ταβέρνα','Taverna','#7a6a2c'],cafe:['Καφέ & γλυκά','Café & sweets','#a5486a'],meze:['Μεζεδοπωλείο','Meze & wine','#6b3f7a'],brunch:['Brunch','Brunch','#c08a2a'],ita:['Πίτσα & ιταλικό','Pizza & Italian','#b03a2e'],vegan:['Vegan','Vegan','#3c7a45']};
+const TAG={vegan:['Vegan επιλογές','Vegan options'],gf:['Χωρίς γλουτένη','Gluten-free'],del:['Δικό τους delivery','Own delivery'],take:['Takeaway','Takeaway']};
+const DAYS=[['Κυριακή','Sunday'],['Δευτέρα','Monday'],['Τρίτη','Tuesday'],['Τετάρτη','Wednesday'],['Πέμπτη','Thursday'],['Παρασκευή','Friday'],['Σάββατο','Saturday']];
+// h: [open,close] per day Sun..Sat, close may pass 24; null = closed
+const H=(o,c,off)=>[0,1,2,3,4,5,6].map(d=>off&&off.includes(d)?null:[o,c]);
+const D=(n,ne,p,al,img,d,de)=>({n,ne,p,al,img,d,de});
+let R=[];
+const T={el:{sub:'Οδηγός φαγητού · Θεσσαλονίκη',h1:'Πού θα φάμε απόψε;',lead:'Όλα τα μαγαζιά της πόλης με τα μενού τους, φωτογραφημένα με τη Foodfoto Cam.',note:'Δείγμα · τα μαγαζιά είναι φανταστικά',q:'Μαγαζί, πιάτο, περιοχή…',list:'Λίστα',map:'Χάρτης',feat:'Προτεινόμενα',all:'Όλα τα μαγαζιά',allc:'Όλα',open:'Ανοιχτό τώρα',closed:'Κλειστό τώρα',anyA:'Όλες οι περιοχές',anyP:'Κάθε τιμή',s1:'Προτεινόμενα πρώτα',s2:'Αλφαβητικά',s3:'Φθηνότερα πρώτα',s4:'Ανοιχτά πρώτα',near:'Πιο κοντά πρώτα',cnt:n=>n+(n==1?' μαγαζί':' μαγαζιά'),none:'Κανένα μαγαζί με αυτά τα φίλτρα.',prem:'Προτεινόμενο',menu:'Δες το μενού',dir:'Οδηγίες',call:'Τηλέφωνο',hours:'Ωράριο',closedD:'Κλειστά',mapNote:'Οι θέσεις είναι κατά προσέγγιση (δείγμα).',near:'Κοντά μου',nearW:'Βρίσκω τη θέση σου…',nearN:'Δεν μπόρεσα να βρω τη θέση σου.',nearOk:'Η θέση σου στον χάρτη',fallback:'Σχηματικός χάρτης · ο κανονικός χάρτης δεν φόρτωσε.',see:'Δες το μαγαζί',sign:'Βάλε το μαγαζί σου δωρεάν',fName:'Όνομα μαγαζιού',fArea:'Περιοχή',fCat:'Κατηγορία',fPhone:'Τηλέφωνο',fEmail:'Email',fHave:'Έχω ήδη μενού στη Foodfoto Cam',fSend:'Αποστολή',fNote:'Ανοίγει το email σου με τα στοιχεία έτοιμα. Δεν αποθηκεύουμε τίποτα εδώ.',fErr:'Συμπλήρωσε όνομα και τηλέφωνο ή email.',fSub:'Νέο μαγαζί για τον Οδηγό Foodfoto',ver:'Foodfoto · Οδηγός φαγητού',all:'Όλα τα μαγαζιά',cta:'Είσαι εστιάτορας; Βάλε το μαγαζί σου δωρεάν.',ctaP:'Φωτογράφισε τα πιάτα σου με τη Foodfoto Cam, φτιάξε μενού και QR, και εμφανίσου στον οδηγό.',ctaA:'Ξεκίνα με τη Foodfoto Cam',legend:'Αλλεργιογόνα',ask:'Για πληροφορίες σχετικά με αλλεργιογόνα ρωτήστε το προσωπικό.',sample:'δείγμα',close:'Κλείσιμο',back:'← Πίσω',madeWith:'Μενού φτιαγμένο με Foodfoto Cam'},
+en:{sub:'Food guide · Thessaloniki',h1:'Where shall we eat tonight?',lead:'Every place in town with its menu, photographed with Foodfoto Cam.',note:'Sample · the places are fictional',q:'Place, dish, area…',list:'List',map:'Map',feat:'Featured',all:'All places',allc:'All',open:'Open now',closed:'Closed now',anyA:'All areas',anyP:'Any price',s1:'Featured first',s2:'A–Z',s3:'Cheapest first',s4:'Open first',near:'Nearest first',cnt:n=>n+(n==1?' place':' places'),none:'No places match these filters.',prem:'Featured',menu:'See the menu',dir:'Directions',call:'Call',hours:'Opening hours',closedD:'Closed',mapNote:'Locations are approximate (sample).',near:'Near me',nearW:'Finding your location…',nearN:'Could not find your location.',nearOk:'You are here',fallback:'Schematic map · the real map did not load.',see:'See the place',sign:'List your place for free',fName:'Place name',fArea:'Area',fCat:'Category',fPhone:'Phone',fEmail:'Email',fHave:'I already have a menu in Foodfoto Cam',fSend:'Send',fNote:'Opens your email with the details filled in. Nothing is stored here.',fErr:'Fill in the name and a phone or email.',fSub:'New place for the Foodfoto Guide',ver:'Foodfoto · Food guide',all:'All places',cta:'Run a restaurant? List it for free.',ctaP:'Photograph your dishes with Foodfoto Cam, make your menu and QR, and appear in the guide.',ctaA:'Start with Foodfoto Cam',legend:'Allergens',ask:'For allergen information please ask our staff.',sample:'sample',close:'Close',back:'← Back',madeWith:'Menu made with Foodfoto Cam'}};
+let L='el';try{L=localStorage.getItem('ffg_lang')||'el'}catch(e){}
+const S={cat:'',tags:new Set(),area:'',price:0,sort:'s1',q:'',view:'list'};
+const $=i=>document.getElementById(i),t=k=>T[L][k],E=L2=>s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=E();
+const nm=r=>L=='el'?r.n:r.ne,ar=r=>L=='el'?r.area:r.ae,im=k=>IMG[k]||'';
+const eur=v=>L=='el'?v.toFixed(2).replace('.',',')+' €':'€'+v.toFixed(2);
+function isOpen(r,now=new Date()){const d=now.getDay(),h=now.getHours()+now.getMinutes()/60;const cur=r.h[d];if(cur&&h>=cur[0]&&h<cur[1])return true;const p=r.h[(d+6)%7];return !!(p&&p[1]>24&&h<p[1]-24)}
+const fmt=x=>{x=x%24;const h=Math.floor(x),m=Math.round((x-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+function tagsHTML(r){return '<div class="tags">'+r.tags.map(k=>'<span>'+esc(TAG[k][L=='el'?0:1])+'</span>').join('')+'</div>'}
+function metaHTML(r){const o=isOpen(r);return '<div class="meta">'+esc(CAT[r.cat][L=='el'?0:1])+' · '+esc(ar(r))+' · '+'€'.repeat(r.pr)+' · <span class="'+(o?'open':'closed')+'">'+t(o?'open':'closed')+'</span></div>'}
+function list(){const q=S.q.trim().toLowerCase();let a=R.filter(r=>(!S.cat||r.cat==S.cat)&&(!S.area||r.area==S.area)&&(!S.price||r.pr==S.price)&&[...S.tags].every(k=>k=='open'?isOpen(r):r.tags.includes(k))&&(!q||[r.n,r.ne,r.area,r.ae,CAT[r.cat][0],CAT[r.cat][1],...r.m.map(d=>d.n+' '+d.ne)].join(' ').toLowerCase().includes(q)));
+ const so={s1:(x,y)=>y.feat-x.feat||x.n.localeCompare(y.n,'el'),s2:(x,y)=>nm(x).localeCompare(nm(y),L),s3:(x,y)=>x.pr-y.pr,s4:(x,y)=>isOpen(y)-isOpen(x),near:(x,y)=>(x._d||0)-(y._d||0)}[S.sort];return a.sort(so)}
+function render(){
+ document.documentElement.lang=L;$('langB').textContent=L=='el'?'EN':'ΕΛ';
+ for(const[k,id]of[['sub','tSub'],['h1','tH1'],['lead','tLead'],['note','tNote'],['feat','tFeat'],['all','tAll'],[FB?'fallback':'mapNote','tMapNote'],['cta','tCta'],['ctaP','tCtaP'],['ctaA','tCtaA']])$(id).textContent=t(k);
+ $('q').placeholder=t('q');$('tNear').textContent=t('near');$('signB').textContent=t('sign');$('tVer').textContent=t('ver');$('mapNote2')&&0;
+ $('allLinks').innerHTML='<b>'+t('all')+':</b> '+R.map(r=>'<a href="?r='+r.slug+'" data-slug="'+r.slug+'" style="color:inherit">'+esc(nm(r))+'</a>').join(' · ');$('vList').textContent=t('list');$('vMap').textContent=t('map');
+ $('catChips').innerHTML=[['',t('allc')],...Object.entries(CAT).map(([k,v])=>[k,v[L=='el'?0:1]])].map(([k,v])=>'<button class="chip" data-cat="'+k+'" aria-pressed="'+(S.cat==k)+'">'+esc(v)+'</button>').join('');
+ $('tagChips').innerHTML=[['open',t('open')],...Object.entries(TAG).map(([k,v])=>[k,v[L=='el'?0:1]])].map(([k,v])=>'<button class="chip" data-tag="'+k+'" aria-pressed="'+S.tags.has(k)+'">'+esc(v)+'</button>').join('');
+ const areas=[...new Map(R.map(r=>[r.area,ar(r)])).entries()].sort((a,b)=>a[1].localeCompare(b[1],L));
+ $('area').innerHTML='<option value="">'+t('anyA')+'</option>'+areas.map(([k,v])=>'<option value="'+esc(k)+'"'+(S.area==k?' selected':'')+'>'+esc(v)+'</option>').join('');
+ $('price').innerHTML='<option value="0">'+t('anyP')+'</option>'+[1,2,3].map(p=>'<option value="'+p+'"'+(S.price==p?' selected':'')+'>'+'€'.repeat(p)+'</option>').join('');
+ $('sort').innerHTML=['s1','s2','s3','s4'].concat(R.some(r=>r._d!=null)?['near']:[]).map(s=>'<option value="'+s+'"'+(S.sort==s?' selected':'')+'>'+t(s)+'</option>').join('');
+ $('featRow').innerHTML=R.filter(r=>r.feat).map(r=>'<button class="fc" data-id="'+r.id+'"><img src="'+im(r.img)+'" alt=""><div><span class="badge">★ '+t('prem')+'</span><h3>'+esc(nm(r))+'</h3>'+metaHTML(r)+'<p class="meta" style="margin:6px 0 0">'+esc(r.d[L=='el'?0:1])+'</p></div></button>').join('');
+ const a=list();$('count').textContent=t('cnt')(a.length);
+ $('grid').innerHTML=a.length?a.map(r=>'<button class="rc" data-id="'+r.id+'"><img src="'+IMGS(r.img)+'" alt="" loading="lazy"><div class="b">'+(r.feat?'<span class="badge">★ '+t('prem')+'</span>':'')+'<h3>'+esc(nm(r))+'</h3>'+metaHTML(r)+tagsHTML(r)+'</div></button>').join(''):'<p class="empty">'+t('none')+'</p>';
+ drawMap(a);
+}
+const B={w:22.918,e:23.040,n:40.652,s:40.572},px=(lat,lon)=>[(lon-B.w)/(B.e-B.w)*1000,(B.n-lat)/(B.n-B.s)*820];
+const COAST=[[40.6395,22.918],[40.6372,22.9255],[40.6338,22.9335],[40.6300,22.9415],[40.6262,22.9488],[40.6185,22.9512],[40.6090,22.9510],[40.5990,22.9480],[40.5880,22.9445],[40.5790,22.9455],[40.5720,22.9500]];
+const AREAS=[['Λαχαναγορά','Old Market',40.6448,22.9290],['Λαδάδικα','Ladadika',40.6418,22.9400],['Κέντρο','Centre',40.6262,22.9640],['Άνω Πόλη','Ano Poli',40.6450,22.9600],['Τούμπα','Toumba',40.6145,22.9720],['Χαριλάου','Charilaou',40.6010,22.9805],['Καλαμαριά','Kalamaria',40.5800,22.9760],['Πανόραμα','Panorama',40.5925,23.0300],['Θερμαϊκός','Thermaic Gulf',40.6010,22.9300]];
+let LM=null,CL=null,LOK=false,tileErr=0,tileOk=0,meM=null;
+let FB=false;function useFallback(){if(FB)return;FB=true;LOK=false;$('lmap').setAttribute('hidden','');$('map').removeAttribute('hidden');$('tMapNote').textContent=t('fallback');drawSvg(list())}
+function initLeaflet(){
+ if(typeof window.L!=='object'||!window.L.map){useFallback();return}
+ try{
+  LM=window.L.map('lmap',{zoomControl:true,attributionControl:true}).setView([40.615,22.965],12);
+  const tl=window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+  tl.on('tileerror',()=>{tileErr++;if(tileErr>=6&&!tileOk)useFallback()});tl.on('tileload',()=>{tileOk++});
+  tl.addTo(LM);
+  CL=window.L.markerClusterGroup?window.L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40}):window.L.layerGroup();
+  LM.addLayer(CL);LOK=true;
+  setTimeout(()=>{if(!tileOk&&tileErr>0)useFallback()},8000);
+ }catch(e){console.warn('leaflet',e);useFallback()}
+}
+function drawMap(a){
+ if(LOK&&LM&&!FB){CL.clearLayers();a.forEach(r=>{const c=CAT[r.cat][2];
+   const ic=window.L.divIcon({className:'',html:'<div class="ffpin'+(r.feat?' f':'')+'" style="background:'+c+'">'+(r.feat?'★':'')+'</div>',iconSize:r.feat?[38,38]:[30,30],iconAnchor:r.feat?[19,19]:[15,15]});
+   const m=window.L.marker([r.lat,r.lon],{icon:ic,title:nm(r),alt:nm(r),keyboard:true});
+   m.bindPopup('<div class="lpop"><b>'+esc(nm(r))+'</b><br>'+metaHTML(r)+'<button data-open="'+r.slug+'">'+t('see')+'</button></div>');
+   CL.addLayer(m)});
+  return}
+ drawSvg(a)}
+function drawSvg(a){
+ const pts=COAST.map(([la,lo])=>px(la,lo)),land='M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' L')+' L1000,820 L1000,0 L0,0 Z',ids=new Set(a.map(r=>r.id));
+ const road=(c)=>'<path d="'+c+'" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>';
+ let s='<rect width="1000" height="820" fill="var(--sea)"/><path d="'+land+'" fill="var(--land)" stroke="var(--gold)" stroke-width="2"/>'+
+ road('M80,60 C300,150 500,260 700,420 S900,640 980,700')+road('M150,240 L640,320 L960,330')+road('M300,120 C330,260 360,330 380,380');
+ s+=AREAS.map(([g,e,la,lo])=>{const[x,y]=px(la,lo);return '<text x="'+x.toFixed(0)+'" y="'+(y-30).toFixed(0)+'" text-anchor="middle" font-family="Noto Serif Display,serif" font-style="italic" font-size="'+(g=='Θερμαϊκός'?44:34)+'" fill="var(--mut)">'+esc(L=='el'?g:e)+'</text>'}).join('');
+ s+=R.filter(r=>ids.has(r.id)).map(r=>{const[x,y]=px(r.lat,r.lon),c=CAT[r.cat][2];return '<g class="pin" data-id="'+r.id+'" tabindex="0" role="button" aria-label="'+esc(nm(r))+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(r.feat?28:21)+'" fill="'+c+'" stroke="#fff" stroke-width="4"/>'+(r.feat?'<text x="'+x.toFixed(1)+'" y="'+(y+9).toFixed(1)+'" text-anchor="middle" font-size="26" fill="#fff">★</text>':'')+'</g>'}).join('');
+ $('map').innerHTML=s;
+}
+function mcard(id){const r=R.find(x=>x.id==id);$('mcard').innerHTML='<button class="rc" data-id="'+r.id+'" style="flex-direction:row;width:100%"><img src="'+im(r.img)+'" alt="" style="width:120px;aspect-ratio:1"><div class="b"><h3>'+esc(nm(r))+'</h3>'+metaHTML(r)+'</div></button>'}
+function open(id,showMenu){const r=R.find(x=>x.id==id);if(!r)return;const today=new Date().getDay(),i=L=='el'?0:1;
+ const hrs='<table class="hrs">'+[1,2,3,4,5,6,0].map(d=>'<tr'+(d==today?' class="today"':'')+'><td>'+DAYS[d][i]+'</td><td>'+(r.h[d]?fmt(r.h[d][0])+' – '+fmt(r.h[d][1]):t('closedD'))+'</td></tr>').join('')+'</table>';
+ const osm='https://www.openstreetmap.org/?mlat='+r.lat+'&mlon='+r.lon+'#map=17/'+r.lat+'/'+r.lon,tel='2310 000 0'+String(10+R.indexOf(r)).padStart(2,'0');
+ const used=[...new Set(r.m.flatMap(d=>d.al))].sort((a,b)=>a-b);
+ const menu='<div class="menu" id="menuBox"><div class="mh">'+esc(ar(r)).toUpperCase().normalize('NFD').replace(/\u0301/g,'').normalize('NFC')+' · ΘΕΣΣΑΛΟΝΙΚΗ</div><div class="mt">'+esc(nm(r))+'</div><div class="rule">◆</div>'+r.m.map(d=>'<div class="dish"><img src="'+IMGS(d.img)+'" alt="" loading="lazy"><div style="flex:1"><div class="dn"><span>'+esc(L=='el'?d.n:d.ne)+(d.al.length?' <sup>'+d.al.join(',')+'</sup>':'')+'</span><i></i><span>'+eur(d.p)+'</span></div><div class="dd">'+esc(L=='el'?d.d:d.de)+'</div></div></div>').join('')+
+ '<div class="leg"><b>'+t('legend')+':</b> '+(used.length?used.map(n=>n+' '+esc(AL[n-1][i])).join(' · '):'—')+'<br>'+t('ask')+'<br><span style="color:var(--gold)">'+t('madeWith')+' · '+t('sample')+'</span></div></div>';
+ $('pan').innerHTML='<button class="x" id="xB" aria-label="'+t('close')+'">✕</button><img class="cov" src="'+im(r.img)+'" alt=""><div class="in">'+(r.feat?'<span class="badge">★ '+t('prem')+'</span>':'')+'<h2>'+esc(nm(r))+'</h2>'+metaHTML(r)+'<p>'+esc(r.d[i])+'</p>'+tagsHTML(r)+
+ '<div class="acts"><button class="pri" id="mB">'+t('menu')+'</button><a href="'+osm+'" target="_blank" rel="noopener">'+t('dir')+'</a><a href="tel:+30'+tel.replace(/ /g,'')+'">'+t('call')+' · '+tel+' ('+t('sample')+')</a></div>'+
+ '<div id="mSlot"></div><h3 style="font-size:20px;margin:16px 0 6px">'+t('hours')+'</h3>'+hrs+'</div>';
+ $('sheet').hidden=false;document.body.style.overflow='hidden';$('xB').focus();
+ $('mB').onclick=()=>{$('mSlot').innerHTML=menu;$('menuBox').scrollIntoView({behavior:'smooth',block:'start'})};
+ if(showMenu)$('mB').click();
+}
+function close(){$('sheet').hidden=true;document.body.style.overflow=''}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cat]'),g=e.target.closest('[data-tag]'),card=e.target.closest('.rc,.fc'),pin=e.target.closest('.pin');
+ if(c){S.cat=c.dataset.cat;render()}else if(g){const k=g.dataset.tag;S.tags.has(k)?S.tags.delete(k):S.tags.add(k);render()}else if(card)open(card.dataset.id);else if(pin)mcard(pin.dataset.id)});
+$('map').addEventListener('keydown',e=>{const p=e.target.closest('.pin');if(p&&(e.key=='Enter'||e.key==' ')){e.preventDefault();mcard(p.dataset.id)}});
+$('sheet').addEventListener('click',e=>{if(e.target.id=='sheet'||e.target.id=='xB')close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('sheet').hidden)close()});
+$('q').addEventListener('input',e=>{S.q=e.target.value;render()});
+$('area').onchange=e=>{S.area=e.target.value;render()};$('price').onchange=e=>{S.price=+e.target.value;render()};$('sort').onchange=e=>{S.sort=e.target.value;render()};
+function setView(v){S.view=v;$('vList').setAttribute('aria-pressed',v=='list');$('vMap').setAttribute('aria-pressed',v=='map');$('listV').hidden=v!='list';$('mapV').hidden=v!='map';if(v=='map'&&LM)setTimeout(()=>LM.invalidateSize(),50)}
+$('vList').onclick=()=>setView('list');$('vMap').onclick=()=>setView('map');
+$('langB').onclick=()=>{L=L=='el'?'en':'el';try{localStorage.setItem('ffg_lang',L)}catch(e){}render();if(!$('sheet').hidden)close()};
+function setMeta(r){const base='https://www.foodfoto.gr/odigos-beta/';
+ const ti=r?nm(r)+' · '+ar(r)+' · Foodfoto':(L=='el'?'Οδηγός φαγητού Θεσσαλονίκης · Foodfoto':'Thessaloniki food guide · Foodfoto');
+ const de=r?r.d[L=='el'?0:1]:t('lead');document.title=ti+' (beta)';
+ $('ogT').content=ti;$('ogD').content=de;$('mDesc').content=de;$('ogU').content=r?base+'?r='+r.slug:base;$('ogI').content=base+'img/'+(r?r.img:'food-meze-table')+'.jpg'}
+function slugNow(){const u=new URL(location.href);const h=location.hash.match(/^#\/r\/([\w-]+)/);return (h&&h[1])||u.searchParams.get('r')||''}
+let routing=false;
+function go(slug,push){const r=R.find(x=>x.slug==slug);if(!r)return;routing=true;open(r.id);routing=false;setMeta(r);
+ if(push!==false)history.pushState({r:slug},'','?r='+slug+location.hash.replace(/^#\/r\/[\w-]+/,''))}
+const _open=open;open=function(id,m){_open(id,m);const r=R.find(x=>x.id==id);if(r&&!routing&&slugNow()!=r.slug){history.pushState({r:r.slug},'','?r='+r.slug);setMeta(r)}};
+const _close=close;close=function(){_close();if(slugNow()){history.pushState({},'',location.pathname);setMeta(null)}};
+window.addEventListener('popstate',()=>{const sl=slugNow();if(sl)go(sl,false);else{_close();setMeta(null)}});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();go(o.dataset.open)}
+ const a=e.target.closest('a[data-slug]');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(a.dataset.slug)}});
+// near me (only on tap)
+$('nearB').onclick=()=>{if(!navigator.geolocation){$('nearSt').textContent=t('nearN');return}$('nearSt').textContent=t('nearW');
+ navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;$('nearSt').textContent='';
+   R.forEach(r=>{r._d=Math.hypot((r.lat-la)*111,(r.lon-lo)*84)});S.sort='near';
+   if(LOK&&LM){if(meM)meM.remove();meM=window.L.circleMarker([la,lo],{radius:9,color:'#fff',weight:3,fillColor:'#2a6fdb',fillOpacity:1}).addTo(LM).bindPopup(t('nearOk'));LM.setView([la,lo],14)}
+   render()},()=>{$('nearSt').textContent=t('nearN')},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})};
+// sign-up form -> mailto
+$('signB').onclick=()=>{const o=Object.entries(CAT).map(([k,v])=>'<option value="'+k+'">'+esc(v[L=='el'?0:1])+'</option>').join('');
+ $('pan').innerHTML='<button class="x" id="xB" aria-label="'+t('close')+'">✕</button><form class="form" id="sf" novalidate><h2 style="font-size:28px">'+t('sign')+'</h2>'+
+ '<label>'+t('fName')+'<input name="n" required autocomplete="organization"></label>'+
+ '<label>'+t('fArea')+'<input name="a" autocomplete="address-level3"></label>'+
+ '<label>'+t('fCat')+'<select name="c">'+o+'</select></label>'+
+ '<label>'+t('fPhone')+'<input name="p" type="tel" autocomplete="tel"></label>'+
+ '<label>'+t('fEmail')+'<input name="e" type="email" autocomplete="email"></label>'+
+ '<p class="small" style="margin:0"><a href="https://www.foodfoto.gr/cam-beta/" style="color:var(--gold)">'+t('fHave')+' →</a></p>'+
+ '<p class="err" id="fErr" aria-live="polite"></p><button class="pri" type="submit">'+t('fSend')+'</button><p class="small" style="margin:0">'+t('fNote')+'</p></form>';
+ $('sheet').hidden=false;document.body.style.overflow='hidden';
+ $('sf').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target),g=k=>(f.get(k)||'').toString().trim();
+  if(!g('n')||!(g('p')||g('e'))){$('fErr').textContent=t('fErr');return}
+  const body=[t('fName')+': '+g('n'),t('fArea')+': '+g('a'),t('fCat')+': '+CAT[g('c')][0],t('fPhone')+': '+g('p'),t('fEmail')+': '+g('e'),'','— Οδηγός Foodfoto beta v1.02'].join('\n');
+  location.href='mailto:lamproukosk@gmail.com?subject='+encodeURIComponent(t('fSub')+': '+g('n'))+'&body='+encodeURIComponent(body)}};
+fetch('data/restaurants.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{R=j.restaurants;initLeaflet();render();const sl=slugNow();if(sl)go(sl,false)})
+ .catch(e=>{console.error('data',e);$('count').textContent='⚠ data'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Οδηγός Foodfoto beta v1.02 · URLs για μελλοντικό sitemap (σήμερα noindex, δείγματα)
+https://www.foodfoto.gr/odigos-beta/
+https://www.foodfoto.gr/odigos-beta/?r=karvouno
+https://www.foodfoto.gr/odigos-beta/?r=almyra
+https://www.foodfoto.gr/odigos-beta/?r=avli
+https://www.foodfoto.gr/odigos-beta/?r=petrino
+https://www.foodfoto.gr/odigos-beta/?r=zachari
+https://www.foodfoto.gr/odigos-beta/?r=proino
+https://www.foodfoto.gr/odigos-beta/?r=thermaikos
+https://www.foodfoto.gr/odigos-beta/?r=prasino
+https://www.foodfoto.gr/odigos-beta/?r=psaras
+https://www.foodfoto.gr/odigos-beta/?r=lachanagora
+https://www.foodfoto.gr/odigos-beta/?r=vathos
+https://www.foodfoto.gr/odigos-beta/?r=lemonanthos

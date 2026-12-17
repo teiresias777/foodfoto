@@ -1,0 +1,1044 @@
+{
+ "version": "1.02",
+ "sample": true,
+ "restaurants": [
+  {
+   "slug": "karvouno",
+   "id": "karvouno",
+   "n": "Κάρβουνο & Πίτα",
+   "ne": "Karvouno & Pita",
+   "cat": "grill",
+   "area": "Τούμπα",
+   "ae": "Toumba",
+   "lat": 40.6125,
+   "lon": 22.969,
+   "pr": 1,
+   "img": "food-souvlaki-pita",
+   "tags": [
+    "del",
+    "take"
+   ],
+   "h": [
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     25
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Σουβλάκι και γύρος στα κάρβουνα, πίτα που φτιάχνουν οι ίδιοι.",
+    "Charcoal souvlaki and gyros in house-made pita."
+   ],
+   "m": [
+    {
+     "n": "Πίτα καλαμάκι χοιρινό",
+     "ne": "Pork souvlaki pita",
+     "p": 3.8,
+     "al": [
+      1,
+      9
+     ],
+     "img": "food-souvlaki-pita",
+     "d": "Ντομάτα, κρεμμύδι, τζατζίκι",
+     "de": "Tomato, onion, tzatziki"
+    },
+    {
+     "n": "Μερίδα γύρος",
+     "ne": "Gyros plate",
+     "p": 11.5,
+     "al": [
+      1,
+      7
+     ],
+     "img": "food-souvlaki-pita",
+     "d": "Πατάτες, πίτα, σάλτσα γιαουρτιού",
+     "de": "Fries, pita, yoghurt sauce"
+    },
+    {
+     "n": "Χωριάτικη",
+     "ne": "Greek salad",
+     "p": 8.5,
+     "al": [
+      7
+     ],
+     "img": "food-greek-salad",
+     "d": "Φέτα ΠΟΠ, ελιές, ρίγανη",
+     "de": "PDO feta, olives, oregano"
+    }
+   ]
+  },
+  {
+   "slug": "almyra",
+   "id": "almyra",
+   "n": "Αλμύρα",
+   "ne": "Almyra",
+   "cat": "sea",
+   "area": "Καλαμαριά",
+   "ae": "Kalamaria",
+   "lat": 40.5845,
+   "lon": 22.9505,
+   "pr": 3,
+   "img": "food-sea-bream",
+   "tags": [
+    "gf"
+   ],
+   "h": [
+    [
+     13,
+     24
+    ],
+    null,
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ]
+   ],
+   "feat": 1,
+   "d": [
+    "Φρέσκο ψάρι της ημέρας στη σχάρα, με θέα τον Θερμαϊκό.",
+    "Fresh catch of the day on the grill, by the Thermaic Gulf."
+   ],
+   "m": [
+    {
+     "n": "Τσιπούρα σχάρας",
+     "ne": "Grilled sea bream",
+     "p": 19,
+     "al": [
+      4
+     ],
+     "img": "food-sea-bream",
+     "d": "Λαδολέμονο, άγρια χόρτα",
+     "de": "Olive oil and lemon, wild greens"
+    },
+    {
+     "n": "Χταπόδι στα κάρβουνα",
+     "ne": "Charcoal octopus",
+     "p": 17,
+     "al": [
+      14
+     ],
+     "img": "food-grilled-octopus",
+     "d": "Φάβα Σαντορίνης, κάπαρη",
+     "de": "Santorini fava, capers"
+    },
+    {
+     "n": "Λευκό κρασί (ποτήρι)",
+     "ne": "White wine (glass)",
+     "p": 6,
+     "al": [
+      12
+     ],
+     "img": "food-wine-cheese",
+     "d": "Ασύρτικο",
+     "de": "Assyrtiko"
+    }
+   ]
+  },
+  {
+   "slug": "avli",
+   "id": "avli",
+   "n": "Η Αυλή της Γιαγιάς",
+   "ne": "Grandma’s Courtyard",
+   "cat": "tav",
+   "area": "Άνω Πόλη",
+   "ae": "Ano Poli",
+   "lat": 40.642,
+   "lon": 22.9585,
+   "pr": 2,
+   "img": "food-moussaka",
+   "tags": [
+    "vegan",
+    "take"
+   ],
+   "h": [
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    null,
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Μαγειρευτά της ημέρας σε αυλή με κληματαριά.",
+    "Home-style dishes of the day in a vine-covered courtyard."
+   ],
+   "m": [
+    {
+     "n": "Μουσακάς",
+     "ne": "Moussaka",
+     "p": 12.5,
+     "al": [
+      1,
+      3,
+      7
+     ],
+     "img": "food-moussaka",
+     "d": "Μελιτζάνα, κιμάς, μπεσαμέλ",
+     "de": "Aubergine, minced meat, béchamel"
+    },
+    {
+     "n": "Χωριάτικη",
+     "ne": "Greek salad",
+     "p": 9,
+     "al": [
+      7
+     ],
+     "img": "food-style-greek-salad-lowkey",
+     "d": "Φέτα, κάπαρη, παξιμάδι",
+     "de": "Feta, capers, rusk"
+    },
+    {
+     "n": "Γιαούρτι με μέλι",
+     "ne": "Yoghurt with honey",
+     "p": 5.5,
+     "al": [
+      7,
+      8
+     ],
+     "img": "gemini-batch-honey-drizzle-yogurt",
+     "d": "Καρύδια, θυμαρίσιο μέλι",
+     "de": "Walnuts, thyme honey"
+    }
+   ]
+  },
+  {
+   "slug": "petrino",
+   "id": "petrino",
+   "n": "Πέτρινο",
+   "ne": "Petrino",
+   "cat": "meze",
+   "area": "Λαδάδικα",
+   "ae": "Ladadika",
+   "lat": 40.6362,
+   "lon": 22.937,
+   "pr": 2,
+   "img": "food-meze-table",
+   "tags": [
+    "vegan"
+   ],
+   "h": [
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ],
+    [
+     18,
+     26
+    ]
+   ],
+   "feat": 1,
+   "d": [
+    "Μεζέδες, τσίπουρο και ζωντανή μουσική κάθε Παρασκευή.",
+    "Meze, tsipouro and live music every Friday."
+   ],
+   "m": [
+    {
+     "n": "Ποικιλία μεζέδων",
+     "ne": "Meze platter",
+     "p": 18,
+     "al": [
+      1,
+      4,
+      7,
+      11
+     ],
+     "img": "food-meze-table",
+     "d": "Για 2–3 άτομα",
+     "de": "For 2–3 people"
+    },
+    {
+     "n": "Χταπόδι ξιδάτο",
+     "ne": "Marinated octopus",
+     "p": 10,
+     "al": [
+      12,
+      14
+     ],
+     "img": "food-grilled-octopus",
+     "d": "Ξύδι, ρίγανη, ελαιόλαδο",
+     "de": "Vinegar, oregano, olive oil"
+    },
+    {
+     "n": "Τυριά & κρασί",
+     "ne": "Cheese & wine",
+     "p": 14,
+     "al": [
+      7,
+      12
+     ],
+     "img": "food-wine-cheese",
+     "d": "Ελληνικά τυριά, ξινόμαυρο",
+     "de": "Greek cheeses, Xinomavro"
+    }
+   ]
+  },
+  {
+   "slug": "zachari",
+   "id": "zachari",
+   "n": "Ζάχαρη & Κανέλα",
+   "ne": "Sugar & Cinnamon",
+   "cat": "cafe",
+   "area": "Κέντρο",
+   "ae": "Centre",
+   "lat": 40.6322,
+   "lon": 22.945,
+   "pr": 1,
+   "img": "food-greek-pastries",
+   "tags": [
+    "take"
+   ],
+   "h": [
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ],
+    [
+     8,
+     22
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Ζαχαροπλαστείο με σιροπιαστά και τούρτες ημέρας.",
+    "Pastry shop with syrup sweets and cakes of the day."
+   ],
+   "m": [
+    {
+     "n": "Μπακλαβάς",
+     "ne": "Baklava",
+     "p": 3.5,
+     "al": [
+      1,
+      8
+     ],
+     "img": "food-greek-pastries",
+     "d": "Καρύδι, φύλλο, σιρόπι μελιού",
+     "de": "Walnut, filo, honey syrup"
+    },
+    {
+     "n": "Σοκολατένια τούρτα",
+     "ne": "Chocolate cake",
+     "p": 4.8,
+     "al": [
+      1,
+      3,
+      7
+     ],
+     "img": "food-chocolate-cake",
+     "d": "Πραλίνα φουντουκιού",
+     "de": "Hazelnut praline"
+    },
+    {
+     "n": "Freddo espresso",
+     "ne": "Freddo espresso",
+     "p": 2.8,
+     "al": [],
+     "img": "food-freddo-coffee",
+     "d": "Χαρμάνι της ημέρας",
+     "de": "House blend"
+    }
+   ]
+  },
+  {
+   "slug": "proino",
+   "id": "proino",
+   "n": "Πρωινό στην Παραλία",
+   "ne": "Breakfast by the Sea",
+   "cat": "brunch",
+   "area": "Νέα Παραλία",
+   "ae": "New Waterfront",
+   "lat": 40.6195,
+   "lon": 22.9525,
+   "pr": 2,
+   "img": "gemini-batch-honey-drizzle-yogurt",
+   "tags": [
+    "vegan",
+    "gf"
+   ],
+   "h": [
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     8,
+     17
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Brunch όλη μέρα, φρέσκοι χυμοί και θέα στη θάλασσα.",
+    "All-day brunch, fresh juices and sea views."
+   ],
+   "m": [
+    {
+     "n": "Γιαούρτι με μέλι & φρούτα",
+     "ne": "Yoghurt, honey & fruit",
+     "p": 7.5,
+     "al": [
+      7,
+      8
+     ],
+     "img": "gemini-batch-honey-drizzle-yogurt",
+     "d": "Granola σπιτική",
+     "de": "House granola"
+    },
+    {
+     "n": "Λεμονάδα με δυόσμο",
+     "ne": "Mint lemonade",
+     "p": 4.5,
+     "al": [],
+     "img": "gemini-batch-lemon-mint-pitcher",
+     "d": "Φρέσκο λεμόνι",
+     "de": "Fresh lemon"
+    },
+    {
+     "n": "Freddo cappuccino",
+     "ne": "Freddo cappuccino",
+     "p": 3.5,
+     "al": [
+      7
+     ],
+     "img": "food-freddo-coffee",
+     "d": "Ή φυτικό γάλα",
+     "de": "Or plant milk"
+    }
+   ]
+  },
+  {
+   "slug": "thermaikos",
+   "id": "thermaikos",
+   "n": "Trattoria Θερμαϊκός",
+   "ne": "Trattoria Thermaikos",
+   "cat": "ita",
+   "area": "Χαριλάου",
+   "ae": "Charilaou",
+   "lat": 40.599,
+   "lon": 22.976,
+   "pr": 2,
+   "img": "food-pasta-tomato",
+   "tags": [
+    "del",
+    "take"
+   ],
+   "h": [
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     13,
+     24
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Φρέσκα ζυμαρικά κάθε πρωί και πίτσα σε ξυλόφουρνο.",
+    "Fresh pasta every morning and wood-fired pizza."
+   ],
+   "m": [
+    {
+     "n": "Spaghetti pomodoro",
+     "ne": "Spaghetti pomodoro",
+     "p": 10.5,
+     "al": [
+      1,
+      3
+     ],
+     "img": "food-pasta-tomato",
+     "d": "Ντοματίνια, βασιλικός, παρμεζάνα",
+     "de": "Cherry tomatoes, basil, parmesan"
+    },
+    {
+     "n": "Σαλάτα caprese",
+     "ne": "Caprese salad",
+     "p": 9,
+     "al": [
+      7
+     ],
+     "img": "food-greek-salad",
+     "d": "Μοτσαρέλα, ντομάτα",
+     "de": "Mozzarella, tomato"
+    },
+    {
+     "n": "Τιραμισού",
+     "ne": "Tiramisu",
+     "p": 6,
+     "al": [
+      1,
+      3,
+      7
+     ],
+     "img": "food-chocolate-cake",
+     "d": "Μασκαρπόνε, εσπρέσο",
+     "de": "Mascarpone, espresso"
+    }
+   ]
+  },
+  {
+   "slug": "prasino",
+   "id": "prasino",
+   "n": "Πράσινο Τραπέζι",
+   "ne": "Green Table",
+   "cat": "vegan",
+   "area": "Κέντρο",
+   "ae": "Centre",
+   "lat": 40.6345,
+   "lon": 22.9478,
+   "pr": 2,
+   "img": "food-style-greek-salad-lowkey",
+   "tags": [
+    "vegan",
+    "gf",
+    "del"
+   ],
+   "h": [
+    [
+     12,
+     23
+    ],
+    null,
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     23
+    ],
+    [
+     12,
+     23
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Φυτική κουζίνα με ελληνικά υλικά εποχής.",
+    "Plant-based cooking with seasonal Greek produce."
+   ],
+   "m": [
+    {
+     "n": "Σαλάτα εποχής",
+     "ne": "Seasonal salad",
+     "p": 9.5,
+     "al": [
+      9
+     ],
+     "img": "food-style-greek-salad-lowkey",
+     "d": "Ταχίνι, σπόροι",
+     "de": "Tahini, seeds"
+    },
+    {
+     "n": "Γεμιστά",
+     "ne": "Stuffed vegetables",
+     "p": 11,
+     "al": [],
+     "img": "food-moussaka",
+     "d": "Ρύζι, μυρωδικά",
+     "de": "Rice, herbs"
+    },
+    {
+     "n": "Λεμονάδα",
+     "ne": "Lemonade",
+     "p": 4,
+     "al": [],
+     "img": "gemini-batch-lemon-mint-pitcher",
+     "d": "Χωρίς ζάχαρη",
+     "de": "No sugar"
+    }
+   ]
+  },
+  {
+   "slug": "psaras",
+   "id": "psaras",
+   "n": "Ο Ψαράς του Λιμανιού",
+   "ne": "The Harbour Fisherman",
+   "cat": "sea",
+   "area": "Λαδάδικα",
+   "ae": "Ladadika",
+   "lat": 40.6352,
+   "lon": 22.9348,
+   "pr": 2,
+   "img": "food-grilled-octopus",
+   "tags": [
+    "gf",
+    "take"
+   ],
+   "h": [
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     24
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Ψαροταβέρνα δίπλα στο λιμάνι, απλή και τίμια.",
+    "Simple, honest fish taverna by the port."
+   ],
+   "m": [
+    {
+     "n": "Χταπόδι σχάρας",
+     "ne": "Grilled octopus",
+     "p": 16,
+     "al": [
+      14
+     ],
+     "img": "food-grilled-octopus",
+     "d": "Ελαιόλαδο, ρίγανη",
+     "de": "Olive oil, oregano"
+    },
+    {
+     "n": "Τσιπούρα",
+     "ne": "Sea bream",
+     "p": 15,
+     "al": [
+      4
+     ],
+     "img": "food-style-sea-bream-lifestyle",
+     "d": "Με σαλάτα εποχής",
+     "de": "With seasonal salad"
+    },
+    {
+     "n": "Χωριάτικη",
+     "ne": "Greek salad",
+     "p": 8,
+     "al": [
+      7
+     ],
+     "img": "food-greek-salad",
+     "d": "Φέτα, ελιές",
+     "de": "Feta, olives"
+    }
+   ]
+  },
+  {
+   "slug": "lachanagora",
+   "id": "lachanagora",
+   "n": "Burger της Λαχαναγοράς",
+   "ne": "Old Market Burger",
+   "cat": "grill",
+   "area": "Παλαιά Λαχαναγορά",
+   "ae": "Old Market",
+   "lat": 40.643,
+   "lon": 22.9305,
+   "pr": 2,
+   "img": "food-burger-lowkey",
+   "tags": [
+    "del",
+    "take"
+   ],
+   "h": [
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ],
+    [
+     13,
+     25
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Burgers από ελληνικό μοσχάρι, ψωμί δικής τους παραγωγής.",
+    "Burgers from Greek beef on house-baked buns."
+   ],
+   "m": [
+    {
+     "n": "Classic burger",
+     "ne": "Classic burger",
+     "p": 11,
+     "al": [
+      1,
+      3,
+      7,
+      10,
+      11
+     ],
+     "img": "food-burger-lowkey",
+     "d": "Τσένταρ, πίκλα, σως",
+     "de": "Cheddar, pickle, sauce"
+    },
+    {
+     "n": "Πατάτες τηγανητές",
+     "ne": "Fries",
+     "p": 4,
+     "al": [],
+     "img": "food-souvlaki-pita",
+     "d": "Ελαιόλαδο, αλάτι",
+     "de": "Olive oil, salt"
+    },
+    {
+     "n": "Λεμονάδα",
+     "ne": "Lemonade",
+     "p": 3.8,
+     "al": [],
+     "img": "gemini-batch-lemon-mint-pitcher",
+     "d": "Σπιτική",
+     "de": "Homemade"
+    }
+   ]
+  },
+  {
+   "slug": "vathos",
+   "id": "vathos",
+   "n": "Οινοπωλείο Βάθος",
+   "ne": "Vathos Wine Bar",
+   "cat": "meze",
+   "area": "Πανόραμα",
+   "ae": "Panorama",
+   "lat": 40.5895,
+   "lon": 23.031,
+   "pr": 3,
+   "img": "food-wine-cheese",
+   "tags": [
+    "gf"
+   ],
+   "h": [
+    null,
+    null,
+    [
+     19,
+     25
+    ],
+    [
+     19,
+     25
+    ],
+    [
+     19,
+     25
+    ],
+    [
+     19,
+     25
+    ],
+    [
+     19,
+     25
+    ]
+   ],
+   "feat": 1,
+   "d": [
+    "Ελληνικά κρασιά, τυριά και πιάτα για μοίρασμα με θέα την πόλη.",
+    "Greek wines, cheeses and sharing plates with city views."
+   ],
+   "m": [
+    {
+     "n": "Πλατό τυριών",
+     "ne": "Cheese board",
+     "p": 16,
+     "al": [
+      7,
+      8,
+      12
+     ],
+     "img": "food-wine-cheese",
+     "d": "Γραβιέρα, κασέρι, σύκο",
+     "de": "Graviera, kasseri, fig"
+    },
+    {
+     "n": "Ποικιλία μεζέδων",
+     "ne": "Meze platter",
+     "p": 18,
+     "al": [
+      1,
+      4,
+      7,
+      11
+     ],
+     "img": "food-meze-table",
+     "d": "Για μοίρασμα",
+     "de": "For sharing"
+    },
+    {
+     "n": "Ξινόμαυρο (ποτήρι)",
+     "ne": "Xinomavro (glass)",
+     "p": 8,
+     "al": [
+      12
+     ],
+     "img": "food-wine-cheese",
+     "d": "Νάουσα",
+     "de": "Naoussa"
+    }
+   ]
+  },
+  {
+   "slug": "lemonanthos",
+   "id": "lemonanthos",
+   "n": "Λεμονανθός",
+   "ne": "Lemon Blossom",
+   "cat": "cafe",
+   "area": "Καλαμαριά",
+   "ae": "Kalamaria",
+   "lat": 40.5905,
+   "lon": 22.958,
+   "pr": 1,
+   "img": "food-freddo-coffee",
+   "tags": [
+    "vegan",
+    "take"
+   ],
+   "h": [
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     7,
+     21
+    ]
+   ],
+   "feat": 0,
+   "d": [
+    "Καφές specialty, σπιτικές λεμονάδες και γλυκά.",
+    "Specialty coffee, homemade lemonades and cakes."
+   ],
+   "m": [
+    {
+     "n": "Freddo espresso",
+     "ne": "Freddo espresso",
+     "p": 2.6,
+     "al": [],
+     "img": "food-freddo-coffee",
+     "d": "Single origin",
+     "de": "Single origin"
+    },
+    {
+     "n": "Λεμονάδα με δυόσμο",
+     "ne": "Mint lemonade",
+     "p": 3.9,
+     "al": [],
+     "img": "gemini-batch-lemon-mint-pitcher",
+     "d": "Φρέσκια",
+     "de": "Fresh"
+    },
+    {
+     "n": "Σοκολατόπιτα",
+     "ne": "Chocolate cake",
+     "p": 4.2,
+     "al": [
+      1,
+      3,
+      7
+     ],
+     "img": "food-chocolate-cake",
+     "d": "Με μαύρη σοκολάτα",
+     "de": "With dark chocolate"
+    }
+   ]
+  }
+ ]
+}
