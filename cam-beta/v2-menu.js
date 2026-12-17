@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.05 · build 20261217.0200 · by Lambros Kazan
+/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.06 · build 20261217.0235 · by Lambros Kazan
    v1.04: QR menu shows a live preview of the page the customer will see (redrawn ~400 ms after a change); photo compression cached.
    Load at the end of <body>, after the inline app script, i18n.js, catalog.js and v2-pro.js:
      <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>
@@ -23,7 +23,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.04',BUILD='20261217.0100';
+const VER='1.06',BUILD='20261217.0235';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -251,13 +251,25 @@ article img{display:block;width:100%;height:auto;background:#1a1714}.tx{padding:
 .pr{flex:none;color:#c9a86a;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tx p{margin:6px 0 0;color:#b3a998;font-size:15px}
 footer{text-align:center;padding:10px 20px 34px;color:#7d7466;font-size:12px;letter-spacing:.04em}footer a{color:#c9a86a;text-decoration:none}`;
+  /* v1.06: formal for every theme — serif capitals title, ornament rule, names and prices in one upright serif, italic descriptions, quiet frames */
+  const FORMAL=`h1{font:500 clamp(24px,6.6vw,36px)/1.25 "Noto Serif Display",Georgia,"Times New Roman",serif!important;letter-spacing:.12em!important;text-transform:none!important}
+.sub{font:italic 400 16px/1.4 "Noto Serif Display",Georgia,serif!important;letter-spacing:.01em}
+.rule{width:150px!important;height:1px!important;background:currentColor!important;opacity:.45;position:relative;margin:20px auto 4px!important;display:block!important}
+.rule:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:inherit;transform:translate(-50%,-50%) rotate(45deg);opacity:1}
+h2{font:500 19px/1.3 "Noto Serif Display",Georgia,serif!important;letter-spacing:.01em}
+.pr{font:500 18px "Noto Serif Display",Georgia,serif!important;color:inherit!important;font-variant-numeric:lining-nums tabular-nums}
+.tx p{font:italic 400 15px/1.5 "Noto Serif Display",Georgia,serif!important}
+article{border-radius:3px!important;box-shadow:none!important}header{border-radius:0!important}
+footer{font-family:"Noto Serif Display",Georgia,serif;letter-spacing:.06em}`;
   if(TH.acc!=='#c9a86a'||TH.bg!=='#0b0a09'){css+=`body{background:${TH.bg};color:${TH.ink};${TH.body?TH.body+';':'background-image:none'}}h1{font:${TH.h}}.sub,.tx p{color:${TH.mut}}.pr,footer a{color:${TH.acc}}.rule{background:${TH.acc}}article{background:${TH.card};${TH.art}}article img{background:${TH.card}}footer{color:${TH.mut}}`+(TH.extra||'')}
+  css+=FORMAL;
   const art=out.map(d=>`<article><img src="${d.im.src}" width="${d.im.w}" height="${d.im.h}" alt="${esc(d.t)}" loading="lazy"><div class="tx"><div class="row"><h2>${esc(d.t)}</h2>${d.p?`<span class="pr">${esc(d.p)}</span>`:''}</div>${d.d?`<p>${esc(d.d)}</p>`:''}</div></article>`).join('\n');
   return `<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
 <title>${esc(title)}</title><meta name="theme-color" content="${o.theme==='modern'?TH.acc:TH.bg}"><meta name="generator" content="Foodfoto Cam v${VER} (build ${BUILD}) · foodfoto.gr">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>${css}</style></head><body>
-<header>${logo?`<img src="${logo.src}" alt="${esc(shop||'Logo')}">`:''}<h1>${esc(shop||tr('Μενού'))}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="rule"></div></header>
+<header>${logo?`<img src="${logo.src}" alt="${esc(shop||'Logo')}">`:''}<h1>${esc(String(shop||tr('Μενού')).toLocaleUpperCase('el').normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC'))}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="rule"></div></header>
 <main>
 ${art}
 </main>

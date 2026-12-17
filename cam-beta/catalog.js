@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.06 · build 20261217.0150 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.07 · build 20261217.0235 · by Lambros Kazan
    v1.06: FFCatalog.open(items,{style:'mag'|'plain'}) opens straight in that catalogue style.
    v1.05: page layouts Πλέγμα 6/9/12/15/18/21, Κλασικό (one under the other, 5–20), Μωσαϊκό (hero + mosaic, 3–9), Κάρτες (2–6);
           every page can have its own count (− / + / ↺ under the page), keeping the style; old «big» → grid 6.
@@ -24,7 +24,7 @@
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.06';
+var VER='1.07';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -170,7 +170,7 @@ function loadJsPDF(){
 
 /* ---------- page drawing (A4 at 150 dpi) ---------- */
 var PW=1240,PH=1754,M=96,CT=292,CB=PH-140;
-var PAPER='#faf7f1',INK='#1d1a16',MUT='#655d52',GOLD='#c9a86a',GOLDT='#86662c',LINE='#e2d9c8';
+var PAPER='#fbf9f4',INK='#1b1916',MUT='#6e665b',GOLD='#a8915f',GOLDT='#6e5b36',LINE='#d9d0bf';  /* v1.07: quieter, formal palette */
 var F_BODY='Commissioner, Jost, system-ui, sans-serif',F_TITLE='"Noto Serif Display", "Playfair Display", Georgia, serif';  /* v1.04: Greek-capable fonts first */
 
 function ellipsis(x,s,w){if(x.measureText(s).width<=w)return s;while(s.length&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s.replace(/\s+$/,'')+'…'}
@@ -189,22 +189,25 @@ function wrap(x,text,w,maxLines){
   return lines}
 function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.lineTo(X+W-r,Y);x.quadraticCurveTo(X+W,Y,X+W,Y+r);x.lineTo(X+W,Y+H-r);x.quadraticCurveTo(X+W,Y+H,X+W-r,Y+H);x.lineTo(X+r,Y+H);x.quadraticCurveTo(X,Y+H,X,Y+H-r);x.lineTo(X,Y+r);x.quadraticCurveTo(X,Y,X+r,Y);x.closePath()}
 function photo(x,img,X,Y,W,H,cut){
-  x.save();rr(x,X,Y,W,H,22);x.fillStyle=PAPER;x.fill();x.clip(); /* transparent PNGs sit on paper colour */
+  x.save();rr(x,X,Y,W,H,3);x.fillStyle=PAPER;x.fill();x.clip(); /* transparent PNGs sit on paper colour */
   if(img){var iw=img.naturalWidth,ih=img.naturalHeight;x.imageSmoothingQuality='high';
     if(cut){var c=Math.min(W/iw,H/ih),dw=iw*c,dh=ih*c;x.drawImage(img,X+(W-dw)/2,Y+(H-dh)/2,dw,dh)} /* cut-out dish: show it whole */
     else{var s=Math.max(W/iw,H/ih),sw=W/s,sh=H/s;x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,X,Y,W,H)}} /* photo: cover-crop */
-  x.restore()}
-function header(x,d){
+  x.restore();x.save();x.strokeStyle=LINE;x.lineWidth=2;rr(x,X,Y,W,H,3);x.stroke();x.restore()}  /* v1.07: thin frame */
+function header(x,d){   /* v1.07: formal — spaced serif capitals, ornament rule, italic subtitle */
   var logoW=0;
   if(d.logo&&d.logo.naturalWidth){var b=118,s=Math.min(b/d.logo.naturalWidth,b/d.logo.naturalHeight),lw=d.logo.naturalWidth*s,lh=d.logo.naturalHeight*s;
     x.imageSmoothingQuality='high';x.drawImage(d.logo,M,64+(b-lh)/2,lw,lh);logoW=b+24}
-  var maxW=PW-2*(M+logoW),title=d.shop||'Menu',fs=80;
-  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=INK;
-  do{x.font='italic 500 '+fs+'px '+F_TITLE}while(x.measureText(title).width>maxW&&(fs-=4)>=48);
-  x.fillText(ellipsis(x,title,maxW),PW/2,154);
-  x.fillStyle=GOLD;x.fillRect(PW/2-90,186,180,3);
-  if(d.sub){x.font='400 28px '+F_BODY;x.fillStyle=MUT;x.fillText(ellipsis(x,d.sub,PW-2*M),PW/2,236)}
+  var maxW=PW-2*(M+logoW),title=upper(d.shop||'Menu'),fs=64,sp=8;
+  x.textBaseline='alphabetic';x.fillStyle=INK;
+  do{x.font='500 '+fs+'px '+F_TITLE;sp=Math.round(fs*.14)}while(spacedW(x,title,sp)>maxW&&(fs-=4)>=38);
+  var tw=Math.min(spacedW(x,title,sp),maxW);x.textAlign='left';spaced(x,title,PW/2-tw/2,150,sp);
+  orn(x,PW/2,192,150);
+  if(d.sub){x.font='italic 400 30px '+F_TITLE;x.fillStyle=MUT;x.textAlign='center';x.fillText(ellipsis(x,d.sub,PW-2*M),PW/2,246)}
   x.textAlign='left'}
+/* thin rule — small diamond — thin rule, centred at cx */
+function orn(x,cx,y,half){x.save();x.fillStyle=GOLD;x.fillRect(cx-half,y-1,half-16,2);x.fillRect(cx+16,y-1,half-16,2);
+  x.beginPath();x.moveTo(cx,y-7);x.lineTo(cx+7,y);x.lineTo(cx,y+7);x.lineTo(cx-7,y);x.closePath();x.fill();x.restore()}
 function footer(x,i,n){
   x.fillStyle=LINE;x.fillRect(M,PH-112,PW-2*M,2);
   x.font='400 24px '+F_BODY;x.fillStyle=MUT;x.textBaseline='alphabetic';
@@ -212,16 +215,16 @@ function footer(x,i,n){
   x.textAlign='right';x.fillText('foodfoto.gr',PW-M,PH-70);x.textAlign='left'}
 /* text block: name (+price on first line, right) and description; returns height or draws */
 function textBlock(x,it,X,Y,W,o,draw){
-  x.font='600 '+o.pf+'px '+F_BODY;var price=it.priceTxt,pw=price?x.measureText(price).width+24:0;
-  var nfit=o.nMax>=2?nameFit(x,it.name,W-pw,o.nf,o.nMax,BODY('600')):(x.font='600 '+o.nf+'px '+F_BODY,{f:o.nf,lines:wrap(x,it.name,W-pw,o.nMax)}),nf=nfit.f,nl=nfit.lines;if(!nl.length&&price)nl=[''];
-  var DF=o.dItal?SERIF(o.df):'400 '+o.df+'px '+F_BODY;x.font=DF;var dl=o.dMax>0?wrap(x,it.desc,W,o.dMax):[];
+  x.font=NAME(o.pf);var price=it.priceTxt,pw=price?x.measureText(price).width+24:0;
+  var nfit=o.nMax>=2?nameFit(x,it.name,W-pw,o.nf,o.nMax,NAME):(x.font=NAME(o.nf),{f:o.nf,lines:wrap(x,it.name,W-pw,o.nMax)}),nf=nfit.f,nl=nfit.lines;if(!nl.length&&price)nl=[''];
+  var DF=DESC(o.df);x.font=DF;var dl=o.dMax>0?wrap(x,it.desc,W,o.dMax):[];
   var h=nl.length*o.nl+(dl.length?o.gap+dl.length*o.dl:0);
   if(!draw)return h;
   var y=Y+o.nf*.8;
-  if(price){x.font='600 '+o.pf+'px '+F_BODY;x.fillStyle=GOLDT;x.textAlign='right';x.fillText(price,X+W,y);x.textAlign='left'}
-  x.font='600 '+nf+'px '+F_BODY;x.fillStyle=INK;nl.forEach(function(l,i){x.fillText(l,X,y+i*o.nl)});
+  if(price){x.font=NAME(o.pf);x.fillStyle=INK;x.textAlign='right';x.fillText(price,X+W,y);x.textAlign='left'}
+  x.font=NAME(nf);x.fillStyle=INK;nl.forEach(function(l,i){x.fillText(l,X,y+i*o.nl)});
   y+=(nl.length-1)*o.nl+o.gap+o.dl*.98;
-  x.font=DF;x.fillStyle=o.dItal?'#3b342b':MUT;dl.forEach(function(l,i){x.fillText(l,X,y+i*o.dl)});
+  x.font=DF;x.fillStyle=MUT;dl.forEach(function(l,i){x.fillText(l,X,y+i*o.dl)});
   return h}
 /* ---------- v1.05 page layouts: grid 6–21, classic list 5–20, magazine mosaic 3–9, cards 2–6; every page can have its own count ---------- */
 var LAYS=['grid','list','mag','cards'];
@@ -269,7 +272,8 @@ function pageGeom(d,pg){var L=normLay(d.layout),cap=pg.cap;
 function hitSlot(d,pg,px,py){var g=pageGeom(d,pg);for(var k=0;k<Math.min(g.length,pg.n);k++){var r=g[k];if(px>=r.x-12&&px<=r.x+r.w+12&&py>=r.y&&py<=r.y+r.h)return k}return -1}
 function outline(x,r){if(!r)return;x.save();x.strokeStyle=GOLD;x.lineWidth=8;rr(x,r.x-14,r.y+2,r.w+28,r.h-4,24);x.stroke();x.restore()}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-var BODY=function(w){return function(f){return w+' '+f+'px '+F_BODY}},SERIF=function(f){return 'italic 500 '+f+'px '+F_TITLE};
+var BODY=function(w){return function(f){return w+' '+f+'px '+F_BODY}},SERIF=function(f){return 'italic 500 '+f+'px '+F_TITLE},
+  NAME=function(f){return '500 '+f+'px '+F_TITLE},DESC=function(f){return 'italic 400 '+f+'px '+F_TITLE};  /* v1.07: names and prices in the same upright serif, descriptions in small italic */
 /* name lines that fit, one font step smaller when a long (Greek) name would be cut */
 function nameFit(x,name,w,nf,nMax,font){var f=nf;for(var t=0;t<2;t++){x.font=font(f);if(wrap(x,name,w,99).length<=nMax)return {f:f,lines:wrap(x,name,w,nMax)};f=Math.round(f*.88)}
   x.font=font(f);return {f:f,lines:wrap(x,name,w,nMax)}}
@@ -284,40 +288,37 @@ function drawV(x,it,r,mz){var nf=clamp(Math.round(r.w/11),21,34),df=Math.round(n
   for(var i=0;i<opts.length;i++){var th=opts[i][0]*nl+(opts[i][1]?6+opts[i][1]*dl:0);ph=r.h-2*pad-th-12;o={nMax:opts[i][0],dMax:opts[i][1]};if(ph>=r.w*.45)break}
   ph=Math.max(40,Math.min(ph,r.w*.92));
   photo(x,it.img,r.x,r.y+pad,r.w,ph,it.cut);
-  if(mz&&it.priceTxt){var tf=Math.round(nf*.9);priceTag(x,it.priceTxt,r.x+r.w-12,r.y+pad+ph-tf*1.7-12,tf);it=Object.assign({},it,{priceTxt:''})}
   var nf1=o.nMax===1?Math.round(nf*.84):nf; /* one-line names in dense grids: one even, smaller size */
   textBlock(x,it,r.x,r.y+pad+ph+12,r.w,{nf:nf1,nl:nl,nMax:o.nMax,pf:nf1,df:df,dl:dl,dMax:o.dMax,gap:6,dItal:mz},true)}
 /* classic list: small photo, name …… price, description under it */
 function drawRow(x,it,r){var pad=clamp(Math.round(r.h*.1),6,18),s=Math.min(r.h-2*pad,230),tx=r.x+s+26,tw=r.x+r.w-tx,
     nf=clamp(Math.round(r.h*.2),19,40),df=clamp(Math.round(nf*.72),15,28),dl=Math.round(df*1.36);
   photo(x,it.img,r.x,r.y+(r.h-s)/2,s,s,it.cut);
-  x.font='600 '+nf+'px '+F_BODY;var price=it.priceTxt||'',pw=price?x.measureText(price).width:0;
-  var nm=nameFit(x,it.name,tw-pw-(price?60:0),nf,r.h>=150?2:1,BODY('600')),nf2=nm.f,nl2=Math.round(nf2*1.2);
-  var room=r.h-2*pad-nm.lines.length*nl2-6,dMax=clamp(Math.floor(room/dl),0,3);x.font='400 '+df+'px '+F_BODY;var ds=dMax?wrap(x,it.desc,tw,dMax):[];
+  x.font=NAME(nf);var price=it.priceTxt||'',pw=price?x.measureText(price).width:0;
+  var nm=nameFit(x,it.name,tw-pw-(price?60:0),nf,r.h>=150?2:1,NAME),nf2=nm.f,nl2=Math.round(nf2*1.2);
+  var room=r.h-2*pad-nm.lines.length*nl2-6,dMax=clamp(Math.floor(room/dl),0,3);x.font=DESC(df);var ds=dMax?wrap(x,it.desc,tw,dMax):[];
   var th=nm.lines.length*nl2+(ds.length?6+ds.length*dl:0),y=r.y+(r.h-th)/2+nf2*.82;
-  x.font='600 '+nf2+'px '+F_BODY;x.fillStyle=INK;nm.lines.forEach(function(l,i){x.fillText(l,tx,y+i*nl2)});
+  x.font=NAME(nf2);x.fillStyle=INK;nm.lines.forEach(function(l,i){x.fillText(l,tx,y+i*nl2)});
   var ly=y+(nm.lines.length-1)*nl2;
-  if(price){x.font='600 '+nf+'px '+F_BODY;x.fillStyle=GOLDT;x.textAlign='right';x.fillText(price,r.x+r.w,ly);x.textAlign='left';
-    x.font='600 '+nf2+'px '+F_BODY;var a=tx+x.measureText(nm.lines[nm.lines.length-1]||'').width+16,b=r.x+r.w-pw-16;
-    x.fillStyle='#bdb19c';for(var dx=a;dx<b;dx+=13){x.beginPath();x.arc(dx,ly-4,1.8,0,6.3);x.fill()}}
-  x.font='400 '+df+'px '+F_BODY;x.fillStyle=MUT;ds.forEach(function(l,i){x.fillText(l,tx,ly+6+dl*.98+i*dl)});
+  if(price){x.font=NAME(nf);x.fillStyle=INK;x.textAlign='right';x.fillText(price,r.x+r.w,ly);x.textAlign='left';
+    x.font=NAME(nf2);var a=tx+x.measureText(nm.lines[nm.lines.length-1]||'').width+16,b=r.x+r.w-pw-16;
+    x.fillStyle='#c4baa6';for(var dx=a;dx<b;dx+=11){x.beginPath();x.arc(dx,ly-4,1.4,0,6.3);x.fill()}}
+  x.font=DESC(df);x.fillStyle=MUT;ds.forEach(function(l,i){x.fillText(l,tx,ly+6+dl*.98+i*dl)});
   if(!r.last){x.fillStyle=LINE;x.fillRect(tx,r.y+r.h-1,tw,2)}}
 /* text column (hero, cards): serif name, gold rule, description (a pull quote in magazines), price */
-function textCol(x,it,X,Y,W,H,nf,mz){var df=clamp(Math.round(nf*(mz?.6:.52)),20,34),dl=Math.round(df*1.42),
-    nm=nameFit(x,it.name,W,nf,3,SERIF),nl=Math.round(nm.f*1.18),pf=clamp(Math.round(nf*.62),24,40),pl=Math.round(pf*1.9),
-    qh=mz?44:0,room=H-nm.lines.length*nl-(it.priceTxt?pl:0)-44-qh,dMax=clamp(Math.floor(room/dl),0,7);
-  x.font=(mz?SERIF(df):'400 '+df+'px '+F_BODY);var ds=dMax?wrap(x,it.desc,W,dMax):[];
-  var th=nm.lines.length*nl+32+(ds.length?ds.length*dl+qh+10:0)+(it.priceTxt?pl:0),y=Y+Math.max(0,(H-th)/2)+nm.f*.85;
-  x.font=SERIF(nm.f);x.fillStyle=INK;nm.lines.forEach(function(l,i){x.fillText(l,X,y+i*nl)});
-  y+=(nm.lines.length-1)*nl+20;x.fillStyle=GOLD;x.fillRect(X,y,64,3);y+=12;
-  if(ds.length){if(mz){x.font=SERIF(Math.round(df*2.6));x.fillStyle=GOLD;x.fillText('“',X-4,y+df*2.2);y+=qh}
-    x.font=(mz?SERIF(df):'400 '+df+'px '+F_BODY);x.fillStyle=mz?'#3b342b':MUT;ds.forEach(function(l,i){x.fillText(l,X,y+dl*.9+i*dl)});y+=ds.length*dl+10}
-  if(it.priceTxt){if(mz)priceTag(x,it.priceTxt,X+tagW(x,it.priceTxt,pf),y+8,pf);
-    else{x.font='600 '+pf+'px '+F_BODY;x.fillStyle=GOLDT;x.fillText(it.priceTxt,X,y+pf*1.05)}}}
+function textCol(x,it,X,Y,W,H,nf,mz){var df=clamp(Math.round(nf*(mz?.56:.52)),20,32),dl=Math.round(df*1.45),   /* v1.07: formal — no quote mark, no price tag */
+    nm=nameFit(x,it.name,W,nf,3,NAME),nl=Math.round(nm.f*1.2),pf=clamp(Math.round(nf*.6),24,38),pl=Math.round(pf*1.9),
+    room=H-nm.lines.length*nl-(it.priceTxt?pl:0)-44,dMax=clamp(Math.floor(room/dl),0,7);
+  x.font=DESC(df);var ds=dMax?wrap(x,it.desc,W,dMax):[];
+  var th=nm.lines.length*nl+30+(ds.length?ds.length*dl+10:0)+(it.priceTxt?pl:0),y=Y+Math.max(0,(H-th)/2)+nm.f*.85;
+  x.font=NAME(nm.f);x.fillStyle=INK;nm.lines.forEach(function(l,i){x.fillText(l,X,y+i*nl)});
+  y+=(nm.lines.length-1)*nl+20;x.fillStyle=GOLD;x.fillRect(X,y,48,2);y+=10;
+  if(ds.length){x.font=DESC(df);x.fillStyle=MUT;ds.forEach(function(l,i){x.fillText(l,X,y+dl*.9+i*dl)});y+=ds.length*dl+10}
+  if(it.priceTxt){x.font=NAME(pf);x.fillStyle=INK;x.fillText(it.priceTxt,X,y+pf*1.15)}}
 function drawHero(x,it,r,mz){var pw=Math.round(r.w*.6);photo(x,it.img,r.x,r.y,pw,r.h,it.cut);
   textCol(x,it,r.x+pw+44,r.y,r.w-pw-44,r.h,clamp(Math.round(r.h*.085),40,60),mz)}
 function drawCard(x,it,r,right,mz){var g=14,pad=clamp(Math.round(r.h*.07),12,26),Y=r.y+g,H=r.h-2*g;
-  x.save();rr(x,r.x-10,Y,r.w+20,H,26);x.fillStyle='#f2ebdf';x.fill();x.restore();
+  x.save();x.strokeStyle=LINE;x.lineWidth=2;x.strokeRect(r.x-10,Y,r.w+20,H);x.restore();  /* v1.07: thin frame */
   var ph=H-2*pad,pw=Math.round(Math.min(r.w*.5,ph*1.45)),tw=r.w-pw-2*pad-36,
     px=right?r.x+r.w-pad-pw:r.x+pad,tx=right?r.x+pad:r.x+pad+pw+36;
   photo(x,it.img,px,Y+pad,pw,ph,it.cut);
@@ -330,8 +331,8 @@ function spacedW(x,txt,sp){var w=0;for(var i=0;i<txt.length;i++)w+=x.measureText
 function upper(s){return String(s||'').toLocaleUpperCase('el').normalize('NFD').replace(/[́̈]/g,'').normalize('NFC')} /* Greek caps without accents */
 function runHead(x,d){x.font='600 22px '+F_BODY;x.fillStyle=MUT;var a=upper(d.mag.title||d.shop||''),b=upper(d.mag.issue||'');
   spaced(x,ellipsis(x,a,520),M,108,3);var w=spacedW(x,b,3);spaced(x,b,PW-M-w,108,3);x.fillStyle=LINE;x.fillRect(M,132,PW-2*M,2)}
-function opener(x,title,t){x.fillStyle=GOLDT;x.font='600 22px '+F_BODY;spaced(x,upper(t.section),M,210,4);
-  var f=88;do{x.font=SERIF(f)}while(x.measureText(title).width>PW-2*M&&(f-=6)>44);x.fillStyle=INK;x.fillText(ellipsis(x,title,PW-2*M),M,298);x.fillStyle=GOLD;x.fillRect(M,322,120,4)}
+function opener(x,title,t){x.textAlign='center';x.fillStyle=GOLDT;x.font='500 22px '+F_BODY;var lb=upper(t.section),lw=spacedW(x,lb,5);x.textAlign='left';spaced(x,lb,PW/2-lw/2,210,5);
+  var f=80;do{x.font=NAME(f)}while(x.measureText(title).width>PW-2*M&&(f-=6)>44);x.fillStyle=INK;x.textAlign='center';x.fillText(ellipsis(x,title,PW-2*M),PW/2,292);x.textAlign='left';orn(x,PW/2,324,140)}   /* v1.07: centred, formal */
 function shade(x,y0,y1,a0,a1){var g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(12,10,8,'+a0+')');g.addColorStop(1,'rgba(12,10,8,'+a1+')');x.fillStyle=g;x.fillRect(0,y0,PW,y1-y0)}
 function photo0(x,img,X,Y,W,H){var iw=img.naturalWidth,ih=img.naturalHeight,s=Math.max(W/iw,H/ih),sw=W/s,sh=H/s;x.imageSmoothingQuality='high';x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,X,Y,W,H)}
 function drawCover(x,d,t){var hero=d.items[d.mag.cover|0]||d.items[0];
@@ -408,7 +409,7 @@ function drawPage(c,d,pg,pi,n,P,t,qr){
   if(d.focus!=null&&d.focus>=pg.start&&d.focus<pg.start+pg.n)outline(x,G[d.focus-pg.start]);
   footer(x,pi+1,n)}
 async function fontsReady(){
-  try{await Promise.all([document.fonts.load('400 40px Commissioner','Αα'),document.fonts.load('500 40px Commissioner','Αα'),document.fonts.load('600 40px Commissioner','Αα'),document.fonts.load('italic 500 60px "Noto Serif Display"','Αα')]);await document.fonts.ready}catch(e){}}
+  try{await Promise.all([document.fonts.load('400 40px Commissioner','Αα'),document.fonts.load('500 40px Commissioner','Αα'),document.fonts.load('600 40px Commissioner','Αα'),document.fonts.load('italic 500 60px "Noto Serif Display"','Αα'),document.fonts.load('500 60px "Noto Serif Display"','Αα'),document.fonts.load('italic 400 40px "Noto Serif Display"','Αα')]);await document.fonts.ready}catch(e){}}
 /* d: {shop, sub, layout:'grid'|'list'|'mag'|'cards' (old 'big' → grid 6), count, pages:[count per dish page], logo,
        mag: null | {title, issue, lines:[cover lines], welcome, hours, qr (link), cover (dish index)},
        items:[{name,desc,price,url,cat?}]}
