@@ -1,4 +1,4 @@
-/* Foodfoto Cam · MENU chapter · v1.04 · build 20261217.0240 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.05 · build 20261217.0235 · by Lambros Kazan
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
    the dishes (order ↑/↓, name/price/description ✎, category, remove), and big tiles for
    Κατάλογος PDF, Περιοδικό (catalogue straight in magazine style), QR μενού, Ενιαίο ύφος σε όλα,
@@ -7,7 +7,7 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.04',BUILD='20261217.0240';
+const VER='1.05',BUILD='20261217.0235';
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
 const T={
@@ -75,7 +75,7 @@ const css=document.createElement('style');css.id='mnuCss';css.textContent=`
 #mnuCh .tile svg{width:28px;height:28px;fill:none;stroke:#c9a86a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #mnuCh .tile b{font-size:16px;font-weight:600}#mnuCh .tile small{color:var(--mut,#a39a8c);font-size:12.5px;line-height:1.35}
 #mnuCh .tile.main{border-color:#c9a86a;background:linear-gradient(160deg,rgba(201,168,106,.16),rgba(201,168,106,.04))}
-#mnuCh .tile.demo{border-color:#c9a86a;background:rgba(201,168,106,.12)}
+#mnuCh .tile.prem{border-color:#c9a86a;background:rgba(201,168,106,.12)}\n#mnuCh .tile.sample{grid-column:1/-1;position:relative;overflow:hidden;min-height:88px;border:1.5px dashed #7fb3a6;background:repeating-linear-gradient(135deg,rgba(127,179,166,.14) 0 14px,rgba(127,179,166,.05) 14px 28px)}\n#mnuCh .tile.sample svg{stroke:#7fb3a6}#mnuCh .tile.sample b{color:#bfe3d9}\n#mnuCh .tile.sample::after{content:'ΔΕΙΓΜΑ';position:absolute;top:12px;right:-30px;transform:rotate(35deg);background:#7fb3a6;color:#0f0e0d;font:700 11px/1 Commissioner,system-ui,sans-serif;letter-spacing:.14em;padding:5px 34px}\nhtml[lang=en] #mnuCh .tile.sample::after{content:'SAMPLE'}
 #mnuCh .lnk{background:none;border:0;padding:6px 0;color:#c9a86a;font:600 15px Commissioner,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 #mnuCh .tile.add{border-style:dashed;border-color:#c9a86a}
 #mnuCh .tile[aria-disabled="true"]{opacity:.42}
@@ -143,9 +143,9 @@ function render(){
     tile('qr','qr','QR μενού','Ίδιο στυλ με το χαρτί','',!n)+
     tile('harm','harm','Ενιαίο ύφος σε όλα','Ίδιο φως και χρώμα σε όλα τα πιάτα','',n<2)+
     tile('hist','hist','Ιστορικό','Οι τελευταίες φωτογραφίες σου','')+
-    (window.FFCatalog&&FFCatalog.premium?tile('prem','eye','Premium 🔒','Custom σχέδιο, φωτογράφιση, premium πρότυπα','demo'):'')+
+    (window.FFCatalog&&FFCatalog.premium?tile('prem','eye','Premium 🔒','Custom σχέδιο, φωτογράφιση, premium πρότυπα','prem'):'')+
     tile('add','add','+ Πρόσθεσε πιάτο','Πίσω στην κάμερα','add')+
-    (window.FFDemo?(FFDemo.on?tile('demox','eye','Έξοδος από το δείγμα','Πίσω στο δικό σου μενού','demo'):tile('demo','eye','👁 Δείγμα: Ταβέρνα Δείγμα','12 πιάτα, για να το δείξεις σε μαγαζί','demo')):'')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
+    (window.FFDemo?(FFDemo.on?tile('demox','eye','Έξοδος από το δείγμα','Πίσω στο δικό σου μενού','sample'):tile('demo','eye','👁 Δείγμα: Ταβέρνα Δείγμα','12 πιάτα, για να το δείξεις σε μαγαζί','sample')):'')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
   if(n){
     h+=`<h3>${esc(tr('Τα πιάτα σου'))}</h3><p class="hint">${esc(tr('Πάτα τη φωτογραφία για όνομα, τιμή και περιγραφή.'))}</p><datalist id="mnuCats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><div class="list">`;
     M.forEach((m,i)=>{const nm=name(m)||tr('Χωρίς όνομα'),pr=m.price?price(m.price):'';
