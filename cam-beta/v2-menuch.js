@@ -1,4 +1,4 @@
-/* Foodfoto Cam · MENU chapter · v1.07 · build 20261217.0245 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.08 · build 20261217.0247 · by Lambros Kazan
    v1.06: every tile shows a small mockup of what the restaurant receives (printed page, magazine cover,
           phone + table card, before/after, premium menus), rendered lazily with the catalogue renderer.
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
@@ -9,7 +9,7 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.07',BUILD='20261217.0245';
+const VER='1.08',BUILD='20261217.0247';
 const BASE=(()=>{try{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/[^/]*(\?.*)?$/,''):''}catch(e){return ''}})();
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
@@ -268,7 +268,7 @@ async function demoData(){if(demoD)return demoD;
     demoD={shop:j.shop,sub:j.sub,mag:j.mag||null,items:(j.dishes||[]).map(d=>({name:d.name,price:d.price,desc:d.desc,cat:d.cat,alg:d.alg,url:BASE+'demo/'+d.file}))}}
   catch(e){demoD={shop:'',sub:'',mag:null,items:[]}}return demoD}
 function own(){return menu().map(m=>({name:name(m),price:m.price,desc:m.desc,cat:m.cat||'',alg:m.alg,url:m.url}))}
-async function src(){const M=own();if(M.length)return {shop:(prefs().shop||''),sub:(prefs().sub||''),mag:null,items:M,own:1};const d=await demoData();return d}
+async function src(){const M=own();if(M.length>=6)return  /* v1.08: thumbnails show the sample menu until the restaurant has ≥ 6 dishes of its own */ {shop:(prefs().shop||''),sub:(prefs().sub||''),mag:null,items:M,own:1};const d=await demoData();return d}
 function prefs(){try{return (window.FFCatalog&&FFCatalog.prefs&&FFCatalog.prefs())||{}}catch(e){return {}}}
 function theme(){try{return (window.FFCatalog&&FFCatalog.themeGet&&FFCatalog.themeGet())||{}}catch(e){return {}}}
 function pro(){try{return !!(window.FFCatalog&&FFCatalog.isPro&&FFCatalog.isPro())}catch(e){return false}}
