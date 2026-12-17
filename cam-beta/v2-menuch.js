@@ -1,4 +1,4 @@
-/* Foodfoto Cam · MENU chapter · v1.02 · build 20261217.0215 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.04 · build 20261217.0240 · by Lambros Kazan
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
    the dishes (order ↑/↓, name/price/description ✎, category, remove), and big tiles for
    Κατάλογος PDF, Περιοδικό (catalogue straight in magazine style), QR μενού, Ενιαίο ύφος σε όλα,
@@ -7,12 +7,12 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.02',BUILD='20261217.0215';
+const VER='1.04',BUILD='20261217.0240';
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
 const T={
  'Το μενού μου':'My menu','Κλείσιμο':'Close','πιάτα':'dishes','πιάτο':'dish',
- 'Κατάλογος PDF':'PDF catalogue','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες':'Grid, Classic, Mosaic, Cards',
+ 'Κατάλογος PDF':'PDF catalogue','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες':'Grid, Classic, Mosaic, Cards','Σχεδίαση μενού':'Design the menu','Χαρτί και κινητό · ένα στυλ, ίδια πιάτα':'Paper and phone · one style, same dishes','Ίδιο στυλ με το χαρτί':'Same style as on paper','Περιοδικό · Premium 🔒':'Magazine · Premium 🔒','Premium 🔒':'Premium 🔒','Custom σχέδιο, φωτογράφιση, premium πρότυπα':'Custom design, photo shoot, premium templates',
  'Περιοδικό':'Magazine','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο':'Cover, contents, back cover',
  'QR μενού':'QR menu','Το μενού στο κινητό του πελάτη':'The menu on the customer’s phone',
  'Ενιαίο ύφος σε όλα':'One look for all','Ίδιο φως και χρώμα σε όλα τα πιάτα':'Same light and colour on every dish',
@@ -138,11 +138,12 @@ function render(){
     <li>${esc(tr('Φωτογράφισε ένα πιάτο και βελτίωσέ το.'))}</li><li>${esc(tr('Στην Εξαγωγή πάτα «Πρόσθεσε στο μενού».'))}</li>
     <li>${esc(tr('Γράψε όνομα και τιμή: βγαίνει κατάλογος, περιοδικό και QR μενού.'))}</li></ol>${window.FFDemo?`<p style="margin:12px 0 0"><button type="button" class="lnk" data-a="demo">${esc(tr('Δες δείγμα'))} ›</button></p>`:''}</div>`;
   h+=`<div class="tiles">`+
-    tile('cat','book','Κατάλογος PDF','Πλέγμα, Κλασικό, Μωσαϊκό, Κάρτες','main',!n)+
-    tile('mag','mag','Περιοδικό','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο','main',!n)+
-    tile('qr','qr','QR μενού','Το μενού στο κινητό του πελάτη','',!n)+
+    tile('cat','book','Σχεδίαση μενού','Χαρτί και κινητό · ένα στυλ, ίδια πιάτα','main',!n)+
+    tile('mag','mag',(window.FFCatalog&&FFCatalog.isPro&&!FFCatalog.isPro())?'Περιοδικό · Premium 🔒':'Περιοδικό','Εξώφυλλο, περιεχόμενα, οπισθόφυλλο','main',!n)+
+    tile('qr','qr','QR μενού','Ίδιο στυλ με το χαρτί','',!n)+
     tile('harm','harm','Ενιαίο ύφος σε όλα','Ίδιο φως και χρώμα σε όλα τα πιάτα','',n<2)+
     tile('hist','hist','Ιστορικό','Οι τελευταίες φωτογραφίες σου','')+
+    (window.FFCatalog&&FFCatalog.premium?tile('prem','eye','Premium 🔒','Custom σχέδιο, φωτογράφιση, premium πρότυπα','demo'):'')+
     tile('add','add','+ Πρόσθεσε πιάτο','Πίσω στην κάμερα','add')+
     (window.FFDemo?(FFDemo.on?tile('demox','eye','Έξοδος από το δείγμα','Πίσω στο δικό σου μενού','demo'):tile('demo','eye','👁 Δείγμα: Ταβέρνα Δείγμα','12 πιάτα, για να το δείξεις σε μαγαζί','demo')):'')+`</div><p class="st" id="mnuSt" aria-live="polite"></p>`;
   if(n){
@@ -174,6 +175,7 @@ function onClick(e){
   if(a==='demo'){if(window.FFDemo)FFDemo.enter().then(()=>render()).catch(()=>status(tr('Το δείγμα δεν φόρτωσε. Έλεγξε τη σύνδεση.')));return}
   if(a==='demox'){if(window.FFDemo){FFDemo.exit();render()}return}
   if(a==='cat')return openCat(null);
+  if(a==='prem'){if(window.FFCatalog&&FFCatalog.premium)FFCatalog.premium(((JSON.parse(localStorage.getItem('ffcam_catalog')||'{}')||{}).shop)||'');return}
   if(a==='mag')return openCat('mag');
   if(a==='qr'){if(window.FFMenu&&FFMenu.openQR){FFMenu.openQR();track('menu-qr')}return}
   if(a==='hist'){if(window.FFMenu&&FFMenu.openHistory)FFMenu.openHistory();return}

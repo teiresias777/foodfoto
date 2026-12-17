@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.07 · build 20261217.0250 · by Lambros Kazan
+/* Foodfoto Cam · menu tools: dish details, QR menu, history, before/after video, watermark · v1.08 · build 20261217.0225 · by Lambros Kazan
    v1.04: QR menu shows a live preview of the page the customer will see (redrawn ~400 ms after a change); photo compression cached.
    Load at the end of <body>, after the inline app script, i18n.js, catalog.js and v2-pro.js:
      <link rel="stylesheet" href="v2-menu.css?v=101"><script src="v2-menu.js?v=101"></script>
@@ -23,7 +23,7 @@ window.FF_TIER = window.FF_TIER || 'pro';
 'use strict';
 if(window.FFMenu)return;
 try{const t=localStorage.getItem('ffcam_tier');if(t==='free'||t==='pro')window.FF_TIER=t}catch(e){}
-const VER='1.07',BUILD='20261217.0250';
+const VER='1.08',BUILD='20261217.0225';
 const $=id=>document.getElementById(id);
 const APP=()=>window.FFApp||null;
 const ST=()=>(APP()&&APP().S)||null;
@@ -47,7 +47,7 @@ const T={
  'Η διεύθυνση όπου θα ανεβάσεις τη σελίδα':'The address where you will upload the page',
  'Λήψη QR (PNG)':'Download QR (PNG)','Φτιάξε το μενού σου':'Build your menu','τίτλοι, περιγραφές, τιμές, κατηγορίες':'titles, descriptions, prices, categories',
  'Διάλεξε πρότυπο':'Pick a template','5 στυλ, ακριβώς από κάτω':'5 styles, right below','Βάλε το QR στα τραπέζια':'Put the QR on the tables','ο πελάτης βλέπει το μενού στο κινητό':'guests see the menu on their phone',
- 'Διόρθωσε όποτε θέλεις':'Edit any time','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο':'prices, photos, dishes, style · the QR stays the same','Πρότυπο':'Template','Λευκό':'White','Μαύρο':'Black','Ταβέρνα':'Taverna','Μοντέρνο':'Modern',
+ 'Διόρθωσε όποτε θέλεις':'Edit any time','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο':'prices, photos, dishes, style · the QR stays the same','Πρότυπο':'Template','Λευκό':'White','Μαύρο':'Black','Σκοτεινό':'Dark','Κρεμ':'Cream','Στυλ χρωμάτων':'Colour style','Ίδιο στυλ με τον κατάλογο PDF: όποια αλλαγή κάνεις εδώ ή εκεί ισχύει και στα δύο.':'Same style as the PDF catalogue: a change here or there applies to both.','Ταβέρνα':'Taverna','Μοντέρνο':'Modern',
  'Χρώμα μαγαζιού':'Shop colour','Διάλεξε προσεκτικά το όνομα: από αυτό βγαίνει η διεύθυνση της σελίδας σου, που είναι μέσα στο QR. Τα πιάτα και οι τιμές αλλάζουν όποτε θέλεις, η διεύθυνση όμως μένει η ίδια για πάντα.':'Choose the name carefully: your page address comes from it, and that address is inside the QR. Dishes and prices can change any time, but the address stays the same forever.','Δες όλα τα πρότυπα ↗':'See all templates ↗','Καρτελάκι τραπεζιού A6 (PDF)':'A6 table card (PDF)',
  'Γράψε μια διεύθυνση σαν https://www.to-magazi-sou.gr/menu.html':'Enter an address like https://www.your-shop.com/menu.html',
  'Σκάναρε το QR με το κινητό σου για να ελέγξεις ότι ανοίγει τη σελίδα, πριν το τυπώσεις.':'Scan the QR code with your phone to check that it opens the page before you print it.',
@@ -226,9 +226,10 @@ async function compress0(url,max,q,bg){const im=await loadImg(url);if(!im)return
   if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
   return {src:bg?c.toDataURL('image/jpeg',q):c.toDataURL('image/png'),w:c.width,h:c.height}}
 /* menu themes (same names as the hosted viewer at foodfoto.gr/m/) */
-const THEMES=[['blanc','Λευκό'],['noir','Μαύρο'],['taverna','Ταβέρνα'],['cafe','Café'],['modern','Μοντέρνο']];
+const THEMES=[['ivory','Κρεμ'],['blanc','Λευκό'],['noir','Σκοτεινό'],['taverna','Ταβέρνα'],['cafe','Café'],['modern','Μοντέρνο']];   /* v1.08: same list as the PDF catalogue (one shared style) */
 function themeCss(th,col){col=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#1f6f5c';
-  const T={noir:{bg:'#0b0a09',card:'#1a1714',ink:'#f5efe4',mut:'#b3a998',acc:'#c9a86a',h:'italic 500 clamp(30px,8vw,44px)/1.15 Georgia,"Times New Roman",serif',body:'background-image:radial-gradient(120% 50% at 50% -10%,#221d17 0,#0b0a09 60%);background-attachment:fixed',art:'background:linear-gradient(180deg,#1d1a16,#141210);border:1px solid #2a2622;box-shadow:0 18px 40px -24px #000'},
+  const T={ivory:{bg:'#fbf9f4',card:'#ffffff',ink:'#1b1916',mut:'#6e665b',acc:'#a8915f',h:'500 clamp(26px,7vw,38px)/1.15 Georgia,serif',body:'',art:'border:1px solid #e4dccd;box-shadow:none'},
+   noir:{bg:'#0b0a09',card:'#1a1714',ink:'#f5efe4',mut:'#b3a998',acc:'#c9a86a',h:'italic 500 clamp(30px,8vw,44px)/1.15 Georgia,"Times New Roman",serif',body:'background-image:radial-gradient(120% 50% at 50% -10%,#221d17 0,#0b0a09 60%);background-attachment:fixed',art:'background:linear-gradient(180deg,#1d1a16,#141210);border:1px solid #2a2622;box-shadow:0 18px 40px -24px #000'},
    blanc:{bg:'#ffffff',card:'#ffffff',ink:'#1b1b1b',mut:'#7a7a7a',acc:'#1b1b1b',h:'400 clamp(26px,7vw,38px)/1.15 Didot,"Bodoni 72",Georgia,serif;letter-spacing:.06em;text-transform:uppercase',body:'',art:'border:0;box-shadow:none;text-align:center',extra:'.row{flex-direction:column;align-items:center;gap:4px}h2{flex:none;font:500 19px Georgia,serif}.pr{color:#777;font-weight:400}'},
    taverna:{bg:'#f5ecd9',card:'#fbf6ea',ink:'#3b2a1e',mut:'#7a5a43',acc:'#b5523b',h:'700 clamp(28px,7vw,40px)/1.15 Georgia,"Times New Roman",serif;color:#b5523b',body:'',art:'border:1px solid #e2cfb2;box-shadow:0 10px 24px -18px rgba(80,50,20,.5)',extra:'h2{font-family:Georgia,serif}.rule{background:#b5523b;height:3px;width:120px}'},
    cafe:{bg:'#f3efe9',card:'#ffffff',ink:'#2c2620',mut:'#6b5d50',acc:'#a0643a',h:'600 clamp(28px,7vw,40px)/1.1 "Avenir Next",Avenir,-apple-system,sans-serif;letter-spacing:-.02em',body:'',art:'border:0;box-shadow:0 8px 22px -14px rgba(60,40,20,.45)',extra:'main{grid-template-columns:1fr 1fr;gap:12px}@media(min-width:700px){main{grid-template-columns:repeat(3,1fr)}}h2{font-size:15px}.pr{font-size:15px}.row{flex-direction:column;align-items:flex-start;gap:2px}.tx p{font-size:13px}'},
@@ -339,7 +340,8 @@ function openQR(){const items=menu().map(ensureMeta);
   const cv=el('canvas',{cls:'ffm-qrc',width:'10',height:'10','aria-label':'QR'});const qrBox=el('div',{cls:'ffm-qrbox',hidden:true},[cv]);
   const pngB=el('button',{type:'button',cls:'btnR',text:tr('Λήψη QR (PNG)'),disabled:true}),pdfB=el('button',{type:'button',text:tr('Καρτελάκι τραπεζιού A6 (PDF)'),disabled:true});
   const st2=el('p',{cls:'ffm-st',role:'status','aria-live':'polite'});
-  let theme=THEMES.some(t=>t[0]===pref.theme)?pref.theme:'noir',color=pref.color||'#1f6f5c';
+  const sh0=window.FFCatalog&&FFCatalog.themeGet?FFCatalog.themeGet():{theme:'ivory',color:'#1f6f5c'};   /* v1.08: the one shared menu style */
+  let theme=THEMES.some(t=>t[0]===pref.theme)?pref.theme:sh0.theme,color=pref.color||sh0.color;
   const steps=el('ol',{cls:'ffm-steps'},[
     ['Φτιάξε το μενού σου','τίτλοι, περιγραφές, τιμές, κατηγορίες'],['Διάλεξε πρότυπο','5 στυλ, ακριβώς από κάτω'],
     ['Βάλε το QR στα τραπέζια','ο πελάτης βλέπει το μενού στο κινητό'],['Διόρθωσε όποτε θέλεις','τιμές, φωτογραφίες, πιάτα, στυλ · το QR μένει ίδιο']
@@ -351,7 +353,7 @@ function openQR(){const items=menu().map(ensureMeta);
   m.body.append(
     el('p',{cls:'ffm-note',text:tr('Μια σελίδα μενού για κινητά, με τις φωτογραφίες, τις τιμές και τις περιγραφές σου, και ένα QR για τα τραπέζια.')}),
     steps,
-    el('h3',{text:tr('Πρότυπο')}),thRow,el('div',{cls:'ffm-row ffm-thx'},[colI,thSee]),
+    el('h3',{text:tr('Στυλ χρωμάτων')}),thRow,el('div',{cls:'ffm-row ffm-thx'},[colI,thSee]),el('p',{cls:'ffm-note',text:tr('Ίδιο στυλ με τον κατάλογο PDF: όποια αλλαγή κάνεις εδώ ή εκεί ισχύει και στα δύο.')}),
     el('label',{cls:'ffm-f',for:'ffmShop'},[el('span',{text:tr('Όνομα καταστήματος')}),shop]),
     el('p',{cls:'ffm-warn',text:tr('Διάλεξε προσεκτικά το όνομα: από αυτό βγαίνει η διεύθυνση της σελίδας σου, που είναι μέσα στο QR. Τα πιάτα και οι τιμές αλλάζουν όποτε θέλεις, η διεύθυνση όμως μένει η ίδια για πάντα.')}),
     el('label',{cls:'ffm-f',for:'ffmSub'},[el('span',{text:tr('Δεύτερη γραμμή')}),sub]),
