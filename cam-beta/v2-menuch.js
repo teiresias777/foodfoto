@@ -1,4 +1,4 @@
-/* Foodfoto Cam · MENU chapter · v1.06 · build 20261217.0250 · by Lambros Kazan
+/* Foodfoto Cam · MENU chapter · v1.07 · build 20261217.0245 · by Lambros Kazan
    v1.06: every tile shows a small mockup of what the restaurant receives (printed page, magazine cover,
           phone + table card, before/after, premium menus), rendered lazily with the catalogue renderer.
    A distinct gold «MENU» button in the bottom bar opens a whole chapter for the menu:
@@ -9,7 +9,7 @@
 (()=>{
 'use strict';
 const A=window.FFApp;if(!A||window.FFMenuCh)return;
-const VER='1.06',BUILD='20261217.0250';
+const VER='1.07',BUILD='20261217.0245';
 const BASE=(()=>{try{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/[^/]*(\?.*)?$/,''):''}catch(e){return ''}})();
 const $=id=>document.getElementById(id);
 const EN=()=>document.documentElement.lang==='en';
@@ -90,6 +90,7 @@ const css=document.createElement('style');css.id='mnuCss';css.textContent=`
 #mnuCh .tm img{display:block}
 #mnuCh .mk-p{position:absolute;bottom:-14px;width:72px;aspect-ratio:1240/1754;border-radius:2px;box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 0 .5px rgba(0,0,0,.4);background:#faf7f1}
 #mnuCh .mk-p.b{left:calc(50% - 56px);transform:rotate(-8deg);filter:brightness(.82)}#mnuCh .mk-p.f{left:calc(50% - 22px);transform:rotate(3deg)}
+#mnuCh .mk-p.l3{left:calc(50% - 74px);transform:rotate(-11deg);filter:brightness(.78)}#mnuCh .mk-p.r3{left:calc(50% + 4px);transform:rotate(9deg);filter:brightness(.82)}#mnuCh .mk-p.f3{left:calc(50% - 38px);width:80px;bottom:-20px;transform:rotate(-1deg);z-index:2}
 #mnuCh .mk-p.c{left:calc(50% - 38px);width:78px;bottom:-24px;transform:rotate(-2deg)}
 #mnuCh .mk-ph{position:absolute;left:calc(50% - 64px);bottom:-34px;width:62px;height:124px;border-radius:13px;background:#0a0a0a;padding:4px;box-shadow:0 10px 22px rgba(0,0,0,.6),inset 0 0 0 1px #3a3a3a}
 #mnuCh .mk-ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px}
@@ -289,8 +290,9 @@ async function fillThumbs(){if(!ch||ch.hidden)return;
   const sgn=keyOf();tmKeyLast=sgn;
   const set=(k,h)=>{const el=ch&&ch.querySelector(`.tm[data-tm="${k}"]`);if(el)el.innerHTML=h};
   for(const el of slots){const k=el.dataset.tm;
-    if(k==='cat'){Promise.all([cached('cat0|'+sgn,()=>page(Object.assign({},base),0)),cached('cat1|'+sgn,()=>page(Object.assign({},base,{items:S.items.slice(4,12).length?S.items.slice(4,12):its}),0))])
-      .then(([a,b])=>set('cat',img(b,'mk-p b')+img(a,'mk-p f')))}
+    if(k==='cat'){const L3=[['grid',6],['cards',3],['list',8]];  /* v1.07: three different layouts, the classic list (most chosen) in front */
+      Promise.all(L3.map(([l,c])=>cached('cat-'+l+'|'+sgn,()=>page(Object.assign({},base,{layout:l,count:c}),0))))
+      .then(([g,cd,li])=>set('cat',img(g,'mk-p l3')+img(cd,'mk-p r3')+img(li,'mk-p f3')))}
     else if(k==='mag'){const mg=Object.assign({title:S.shop||'Menu'},S.mag||{},P.mag||{});
       cached('mag|'+sgn,()=>page(Object.assign({},base,{mag:mg,items:S.items.slice(0,9)}),0)).then(a=>set('mag',img(a,'mk-p c')+(pro()?'':'<span class="mk-lk">🔒 PREMIUM</span>')))}
     else if(k==='qr'){cached('qr|'+sgn,()=>page(Object.assign({},base,{layout:'list',count:6}),0,150)).then(a=>set('qr',`<span class="mk-ph">${img(a)}</span><span class="mk-cd"><b>${esc(S.shop||'MENU')}</b>${QR_SVG}${esc(tr('Σκανάρετε για το μενού'))}</span>`))}

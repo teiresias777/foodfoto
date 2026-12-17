@@ -1,4 +1,4 @@
-/* Foodfoto Cam · menu catalogue PDF · v1.11 · build 20261217.0330 · by Lambros Kazan
+/* Foodfoto Cam · menu catalogue PDF · v1.12 · build 20261217.0245 · by Lambros Kazan
    v1.11: Premium templates with their own design — Fine dining, Bistro Paris (chalkboard), Μεσόγειος (olive branch, arches), Νύχτα / Bar (two-column cocktail list); larger allergen legend; magazine legend only on the back cover.
    v1.10: Premium shown locked (magazine, Custom, premium templates) + «Θέλω Premium» contact; demo mode and ?pro unlock; free pages say «Φτιαγμένο με Foodfoto Cam».
    v1.09: one colour style for the whole menu (shared with the QR menu in ffcam_qr): Κρεμ, Λευκό, Σκοτεινό, Ταβέρνα, Café, Μοντέρνο; paper/phone view; QR menu from the same place.
@@ -27,7 +27,7 @@
    jsPDF is loaded only when needed (UMD build from jsDelivr; ES fallback via /+esm). */
 (function(){
 'use strict';
-var VER='1.11';
+var VER='1.12';
 var JSPDF_UMD='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
 var JSPDF_ESM='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm';
 var LS='ffcam_catalog';
@@ -297,7 +297,7 @@ var LAYS=['grid','list','mag','cards'];
 var GRID_N=[6,9,12,15,18,21];
 var RANGE={grid:[6,21],list:[5,20],mag:[3,9],cards:[2,6]};
 var DEF={grid:9,list:10,mag:5,cards:4};
-function normLay(l){return LAYS.indexOf(l)>=0?l:'grid'} /* old 'big' (3 per page) → grid */
+function normLay(l){return LAYS.indexOf(l)>=0?l:(l==='big'?'grid':'list')} /* old 'big' (3 per page) → grid; v1.12: nothing chosen → Classic list, the one most restaurants prefer */
 function clampN(lay,n){lay=normLay(lay);n=Math.round(+n);if(!isFinite(n))n=DEF[lay];
   if(lay==='grid'){var b=GRID_N[0];GRID_N.forEach(function(v){if(Math.abs(v-n)<Math.abs(b-n))b=v});return b}
   var r=RANGE[lay];return Math.max(r[0],Math.min(r[1],n))}
