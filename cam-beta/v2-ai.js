@@ -141,7 +141,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   function modeUi() {
     $('xsMode').innerHTML = [['exact', t('Ακριβές πιάτο · για μενού', 'Exact dish · for menus')], ['art', t('Καλλιτεχνικό · για social', 'Artistic · for social')]].map(([k, n]) => `<button class="chip" data-m="${k}" aria-pressed="${k === st.mode}">${n}</button>`).join('');
     $('xsModeTxt').textContent = st.mode === 'exact'
-      ? t('Αλλάζει μόνο τραπέζι, φόντο, φως και props. Το αληθινό πιάτο μπαίνει από πάνω — σωστό για Wolt, efood και μενού.', 'Only the table, background, light and props change. The real dish goes on top — right for Wolt, delivery apps and menus.')
+      ? t('Αλλάζει μόνο τραπέζι, φόντο, φως και props. Το αληθινό πιάτο μπαίνει από πάνω — σωστό για μενού και πλατφόρμες delivery.', 'Only the table, background, light and props change. The real dish goes on top — right for menus and delivery apps.')
       : t('Το AI μπορεί να «ομορφύνει» λίγο και το ίδιο το πιάτο. Μόνο για Instagram και διαφήμιση, όχι για μενού παράδοσης.', 'The AI may also style the dish itself a little. Only for Instagram and ads, not for delivery menus.');
     $('xsRealRow').hidden = st.mode !== 'exact';
   }
@@ -167,7 +167,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
       `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button>`;
     $('xsPrompt').hidden = st.ready !== 'c';
   }
-  const USES = [['menu', '📋', t('Μενού / Wolt', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
+  const USES = [['menu', '📋', t('Μενού / delivery', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
   function useUi() { $('xsUseFor').innerHTML = USES.map(([k, ic, n]) => `<button data-u="${k}" aria-pressed="${st.use === k}"><span>${ic}</span>${n}</button>`).join('') }
   $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
   $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };

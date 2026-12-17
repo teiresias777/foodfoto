@@ -27,7 +27,7 @@ var DICT={
  'Επαγγελματική φωτογραφία φαγητού, από το κινητό σου':'Professional food photos, straight from your phone',
  'Φωτογράφισε':'Shoot','το πιάτο, με οδηγίες για γωνία και φως':'the dish, with guidance on angle and light',
  'Βελτίωσε':'Enhance','φως και χρώμα, και άλλαξε φόντο με AI':'light and color, and swap the background with AI',
- 'Αποθήκευσε':'Save','έτοιμη για μενού, Wolt/efood και social':'ready for menus, Wolt/efood and social media',
+ 'Αποθήκευσε':'Save','έτοιμη για μενού, delivery και social':'ready for menus, delivery apps and social media',
  'Δωρεάν. Όλα γίνονται μέσα στη συσκευή σου: οι φωτογραφίες σου δεν ανεβαίνουν πουθενά.':'Free. Everything happens on your device: your photos are never uploaded anywhere.',
  'Ξεκίνα':'Start',
 

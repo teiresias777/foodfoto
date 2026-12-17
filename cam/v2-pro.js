@@ -90,8 +90,6 @@ ensureRatio('9:16');
    (5) PLATFORM PRESETS
    ===================================================================== */
 const PRE=[
- {k:'wolt',n:'Wolt',tag:'Delivery',r:'1:1',w:1200,h:1200,fill:true,d:'Τετράγωνο, το πιάτο γεμίζει το κάδρο.'},
- {k:'efood',n:'efood',tag:'Delivery',r:'4:3',w:1600,h:1200,fill:true,d:'Οριζόντιο 4:3, το πιάτο στο κέντρο.'},
  {k:'ig',n:'Instagram',tag:'Feed',r:'4:5',w:1080,h:1350,fill:true,d:'Κάθετο 4:5 στα 1080×1350, κοντινό.'},
  {k:'story',n:'Instagram Story',tag:'Stories / Reels',r:'9:16',w:1080,h:1920,fill:true,d:'Κάθετο 9:16 στα 1080×1920, για Stories και Reels.'},
  {k:'menu',n:'Κατάλογος / Μενού',tag:'Μενού / QR',r:'1:1',w:1500,h:1500,fill:true,d:'Τετράγωνο, ίδιο κάδρο για όλα τα πιάτα.'},
