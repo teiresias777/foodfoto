@@ -2,6 +2,7 @@
 foodfoto
 
 ## Foodfoto Product · changelog
+- **v1.03 · build 20261220.0140** — ✨ Full: the prompt forbids studio gear (lights, softboxes, tents, walls) and the AI picture is cut out again on the phone, so only the product is kept. New «File» setting: PNG with no background (default) or JPG on a background.
 - **v1.02 · build 20261220.0135** — AI has three levels: ✨ Full (default — the AI redoes light, angle, perspective and clean-up with a much stricter packshot prompt; the result is re-framed so the series keeps the same size and base line; Pro image model with the owner's own key), ✨ Safe (real label, only light and shadow) and No AI.
 - **v1.01 · build 20261220.0145** — New separate app at www.foodfoto.gr/product/ (locked with the AI Studio access code for now; opened from Foodfoto Cam). Product type first (Pharmacy, Cosmetics, Drinks · wine, Food · jars, Fashion · bags, Jewellery, Other), each with its own ready settings and shooting tip, white background by default. Camera with guide frame, level and light hints → cut-out on the device → free auto light + straighten → optional ✨ AI studio light (real product kept, only soft light transferred, labels exact) or ✨ AI angle correction (check the label) → «Save & next». Series lock (same size, position, shadow, light; first AI result is the reference), series view with Save all / ZIP. Settings: background colour (free), shadow, size, position, margin, file names.
 

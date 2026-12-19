@@ -1,4 +1,7 @@
-/* Foodfoto Product · v1.02 · build 20261220.0135 · by Lambros Kazan — all rights reserved
+/* Foodfoto Product · v1.03 · build 20261220.0140
+   v1.03: ✨ Full no longer lets the AI draw studio gear: the AI picture is cut out again on the phone, so only the product is
+   kept; output as transparent PNG (default) or JPG on white.
+   (was v1.02 · build 20261220.0135) · by Lambros Kazan — all rights reserved
    v1.02: AI has three levels — Off / Safe (real label, only light) / Full (default: the AI redoes light, angle, perspective
    and clean-up; the result is then re-framed so every product of a series has the same size and base line).
    Products on clean white, fast: shoot → perfect white → save & next.
@@ -11,7 +14,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.02', BUILD = '20261220.0135';
+  const VER = '1.03', BUILD = '20261220.0140';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -25,7 +28,7 @@
   /* ---------- text ---------- */
   const TX = {
     lockTxt: 'Product photos on a clean white background. For now with an access code only.', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
-    bgL: 'Background (free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
+    outL: 'File', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
     lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
     preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
@@ -34,7 +37,7 @@
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
 
   /* ---------- settings ---------- */
-  const D = { cat: 'pharma', bg: '#ffffff', ai: 'full', auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
+  const D = { cat: 'pharma', out: 'png', bg: '#ffffff', ai: 'full', auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
   /* product categories: each one sets its own ready settings (always white first), a shooting tip and an extra AI note */
   const CATS = [
     { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
@@ -135,7 +138,7 @@
   }
 
   /* ---------- cut-out → straighten → auto light ---------- */
-  async function cutOut(im) {
+  async function cutOut(im, noAuto) {
     const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.min(1, 2000 / Math.max(iw, ih)), W = Math.round(iw * k), H = Math.round(ih * k);
     const src = mk(W, H), sx = src.getContext('2d', { willReadFrequently: true }); sx.imageSmoothingQuality = 'high'; sx.drawImage(im, 0, 0, W, H);
     const k2 = Math.min(1, 1024 / Math.max(W, H)), sm = mk(W * k2, H * k2); sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height);
@@ -160,7 +163,7 @@
     if (x1 < 0) throw new Error(t('Δεν βρέθηκε προϊόν στη φωτογραφία.', 'No product found in the photo.'));
     sx.putImageData(P, 0, 0);
     let cut = crop(src, x0, y0, x1, y1);
-    if (st.auto) { cut = straighten(cut); autoLight(cut) }
+    if (st.auto && !noAuto) { cut = straighten(cut); autoLight(cut) }
     return { cut, plain };
   }
   function crop(c, x0, y0, x1, y1) { const o = mk(x1 - x0 + 5, y1 - y0 + 5); o.getContext('2d').drawImage(c, -x0 + 2, -y0 + 2); return o }
@@ -212,6 +215,7 @@
     const R = rectOf(cut, W, H); if (st.shd === 'soft') shadow(x, R); else if (st.shd === 'refl') reflection(x, cut, R);
     x.drawImage(cut, R.x, R.y, R.w, R.h); return c;
   }
+  function onClear(cut, W, H) { const c = mk(W, H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; const R = rectOf(cut, W, H); x.drawImage(cut, R.x, R.y, R.w, R.h); return c }
   function bare(cut, W, H) { const c = mk(W, H), x = c.getContext('2d'); x.fillStyle = st.bg; x.fillRect(0, 0, W, H); const R = rectOf(cut, W, H); x.drawImage(cut, R.x, R.y, R.w, R.h); return c }
   /* the real product takes only the AI's soft light: gain = blur(AI) / blur(real), kept gentle */
   function shadeTransfer(cut, ai, R) {
@@ -231,13 +235,13 @@
     const bg = isWhite() ? 'a seamless pure white studio background (#FFFFFF) edge to edge, no gradient, no vignette' : `a seamless plain studio background of exactly this colour: ${st.bg}, edge to edge`;
     const shd = st.shd === 'refl' ? 'a soft natural contact shadow and a subtle soft reflection under the product on a glossy acrylic surface of the same colour' : st.shd === 'none' ? 'no visible shadow' : 'a soft natural contact shadow directly under the product';
     const ref = withRef ? ' REFERENCE: the second image is the approved first photo of this catalogue series — match its camera height, light direction and softness, shadow, background and overall look exactly, so the whole series looks like one photoshoot.' : '';
-    if (!full) return `Professional e-commerce product packshot for an online shop catalogue. ${cat().ai} Do NOT change the product: same shape, size, position in the frame, label, text and colours. Make ${bg}, soft even studio light from large softboxes, ${shd}. True-to-life colours.${ref} No props, no added text, no watermark, no people, no hands.`;
+    if (!full) return `Professional e-commerce product packshot for an online shop catalogue. ${cat().ai} Do NOT change the product: same shape, size, position in the frame, label, text and colours. Make ${bg}, completely uniform and empty (no studio equipment, no lights, no walls), soft even studio light, ${shd}. True-to-life colours.${ref} No props, no added text, no watermark, no people, no hands.`;
     return [
       'Recreate this exact product as a high-end commercial e-commerce packshot, exactly as a top studio product photographer would shoot it for a premium online shop.',
       'CAMERA: perfectly straight-on front view at the product\'s mid-height, long lens look (100 mm), no perspective distortion: vertical edges perfectly vertical and parallel, the product perfectly upright, centred and symmetrical. Correct any tilt, wrong camera angle, top-down view or wide-angle phone distortion of the input photo.',
-      'LIGHT: professional studio lighting — two large softboxes left and right and a soft top light: even, clean and flattering, smooth specular highlights that follow the product\'s shape, gentle edge highlights that separate it from the background, no harsh glare, no hot spots, neutral white balance, no colour cast, correct exposure, rich true-to-life colours.',
+      'LIGHT: soft, even, high-end commercial studio light on the product: smooth specular highlights that follow its shape, gentle edge highlights, no harsh glare, no hot spots, neutral white balance, no colour cast, correct exposure, rich true-to-life colours. The lights themselves must NOT be visible.',
       'CLEAN-UP: remove dust, fingerprints, scratches, dents, creases, price stickers, reflections of the room, hands and anything that is not the product.',
-      `BACKGROUND: ${bg}; ${shd}.`,
+      `BACKGROUND: ${bg}, completely uniform and empty: no studio equipment, no lights, no softboxes, no light tent, no walls, no corners, no floor line, no horizon, no table edge. Only the product on the background, with a faint soft shadow right under it.`,
       'PRODUCT FIDELITY (most important): it must be the SAME product — same shape and proportions, same materials, same colours, same cap or lid, same label design, logos and every word and number of the text, letter by letter. Do not invent, translate, add or change any text. Keep all text crisp and readable.',
       cat().ai,
       'Show the whole product, nothing cut off, with clear space around it.' + ref,
@@ -268,16 +272,16 @@
     if (!u) throw new Error(t('Το AI δεν έστειλε εικόνα.', 'The AI sent no image.'));
     put('ffcam_ai_count', String(+(get('ffcam_ai_count') || 0) + 1));
     const im = await loadImg(u); let c = mk(W, H); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H);
-    if (full) { c = reframe(c, W, H); whiten(c); return c }
-    whiten(c); const R = rectOf(cut, W, H); x.drawImage(shadeTransfer(cut, c, R), R.x, R.y, R.w, R.h);
-    return c;
+    if (full) { busy(t('Καθαρίζω το αποτέλεσμα…', 'Cleaning the result…')); const r2 = await cutOut(c, true); return { cut: r2.cut } }
+    whiten(c); const R = rectOf(cut, W, H), lit = shadeTransfer(cut, c, R); x.drawImage(lit, R.x, R.y, R.w, R.h);
+    return { bg: c, cut: lit, R };
   }
 
   /* ---------- run ---------- */
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(t('Δεν ανοίγει η εικόνα.', 'Cannot open the image.'))); if (src instanceof Blob) { const u = URL.createObjectURL(src); i.src = u } else i.src = src });
   const busy = m => { $('busy').hidden = !m; if (m) $('busyT').textContent = m };
   const series = []; let cur = null, queue = [];
-  function fname(n) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.jpg` }
+  function fname(n, png) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.${(png == null ? st.out === 'png' : png) ? 'png' : 'jpg'}` }
   async function make(srcCanvasOrFile) {
     const im = srcCanvasOrFile instanceof HTMLCanvasElement ? srcCanvasOrFile : await loadImg(srcCanvasOrFile);
     busy(t('Κόβω το προϊόν…', 'Cutting out the product…')); await new Promise(r => setTimeout(r, 30));
@@ -289,15 +293,18 @@
       try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
       catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε χωρίς AI.', ' — made without AI.') }
     }
-    if (!out) out = composeFree(cut, W, H);
+    const png = st.out === 'png';
+    if (out && out.bg && !png) out = out.bg;
+    else if (out && out.R && png) { const o = mk(W, H); o.getContext('2d').drawImage(out.cut, out.R.x, out.R.y, out.R.w, out.R.h); out = o }
+    else { const pc = (out && out.cut) || cut; out = png ? onClear(pc, W, H) : composeFree(pc, W, H) }
     if (!plain) note = (note ? note + ' ' : '') + t('Συμβουλή: σε απλό λευκό φόντο το κόψιμο βγαίνει πιο καθαρό.', 'Tip: on a plain white background the cut-out is cleaner.');
-    if (st.lock && ai && !seriesRef) { const r = mk(768 * W / Math.max(W, H), 768 * H / Math.max(W, H)); r.getContext('2d').drawImage(out, 0, 0, r.width, r.height); seriesRef = r.toDataURL('image/jpeg', .85) }
-    const blob = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .92));
-    return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ai === 'full' };
+    if (st.lock && ai && !seriesRef) { const r = mk(768 * W / Math.max(W, H), 768 * H / Math.max(W, H)), rx = r.getContext('2d'); rx.fillStyle = '#fff'; rx.fillRect(0, 0, r.width, r.height); rx.drawImage(out, 0, 0, r.width, r.height); seriesRef = r.toDataURL('image/jpeg', .85) }
+    const blob = await new Promise(ok => out.toBlob(ok, png ? 'image/png' : 'image/jpeg', .92));
+    return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ai === 'full', png };
   }
   async function run(srcs) {
     if (srcs.length > 1) { /* library batch: everything straight into the series */
-      let ok = 0, err = ''; for (let i = 0; i < srcs.length; i++) { try { busy(t(`Προϊόν ${i + 1} από ${srcs.length}…`, `Product ${i + 1} of ${srcs.length}…`)); const r = await make(srcs[i]); series.push(Object.assign(r, { name: fname(series.length + 1) })); ok++ } catch (e) { err = e.message } }
+      let ok = 0, err = ''; for (let i = 0; i < srcs.length; i++) { try { busy(t(`Προϊόν ${i + 1} από ${srcs.length}…`, `Product ${i + 1} of ${srcs.length}…`)); const r = await make(srcs[i]); series.push(Object.assign(r, { name: fname(series.length + 1, r.png) })); ok++ } catch (e) { err = e.message } }
       busy(null); serUi(); openSer(); $('serSt').textContent = t(`Μπήκαν ${ok} προϊόντα.`, `${ok} products added.`) + (err ? ' ' + err : ''); return;
     }
     try { cur = await make(srcs[0]); cur.src = srcs[0]; busy(null); showRes() }
@@ -305,12 +312,12 @@
   }
   function showRes() {
     $('shoot').hidden = true; $('result').hidden = false; $('resImg').src = cur.url;
-    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${st.bg.toUpperCase()}${cur.ai ? ' · ✨ AI' : ''}`;
+    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${cur.png ? t('PNG χωρίς φόντο', 'PNG, no background') : 'JPG ' + st.bg.toUpperCase()}${cur.ai ? ' · ✨ AI' : ''}`;
     $('resNote').textContent = cur.note || ''; $('resNote').className = 'note' + (cur.angle ? ' warn' : '');
   }
   function backToShoot() { $('result').hidden = true; $('shoot').hidden = false; if (!stream && get('ffprod_cam') === '1') camOn() }
   $('saveNext').onclick = async () => {
-    if (!cur) return; const name = fname(series.length + 1), f = new File([cur.blob], name, { type: 'image/jpeg' });
+    if (!cur) return; const name = fname(series.length + 1, cur.png), f = new File([cur.blob], name, { type: cur.blob.type });
     series.push(Object.assign(cur, { name })); serUi(); const item = cur; cur = null;
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }) } catch (e) { if (e && e.name !== 'AbortError') dl(f, name) } }
     else dl(item.blob, name);
@@ -322,12 +329,12 @@
   function serUi() { $('serN').textContent = $('serN2').textContent = series.length; $('serGrid').innerHTML = series.map((s, i) => `<figure><img src="${s.url}" alt=""><button data-x="${i}" aria-label="✕">✕</button><figcaption>${esc(s.name)}${s.ai ? ' ✨' : ''}</figcaption></figure>`).join('') }
   const openSer = () => { $('serSheet').hidden = false };
   $('serBtn').onclick = $('serBtn2').onclick = openSer;
-  $('serGrid').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const s = series.splice(+b.dataset.x, 1)[0]; if (s) URL.revokeObjectURL(s.url); series.forEach((s, i) => s.name = fname(i + 1)); serUi() };
+  $('serGrid').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const s = series.splice(+b.dataset.x, 1)[0]; if (s) URL.revokeObjectURL(s.url); series.forEach((s, i) => s.name = fname(i + 1, s.png)); serUi() };
   $('serAll').onclick = async () => {
-    if (!series.length) return; const F = series.map(s => new File([s.blob], s.name, { type: 'image/jpeg' }));
+    if (!series.length) return; const F = series.map(s => new File([s.blob], s.name, { type: s.blob.type }));
     if (navigator.canShare && navigator.canShare({ files: F })) { try { await navigator.share({ files: F }) } catch (e) { if (e && e.name !== 'AbortError') zipDl(F) } } else zipDl(F);
   };
-  $('serZip').onclick = () => { if (series.length) zipDl(series.map(s => new File([s.blob], s.name, { type: 'image/jpeg' }))) };
+  $('serZip').onclick = () => { if (series.length) zipDl(series.map(s => new File([s.blob], s.name, { type: s.blob.type }))) };
   $('serNew').onclick = () => { if (series.length && !confirm(t('Να ξεκινήσει νέα σειρά; Η τωρινή θα σβηστεί από εδώ.', 'Start a new series? The current one will be cleared here.'))) return; series.splice(0).forEach(s => URL.revokeObjectURL(s.url)); seriesRef = null; serUi(); $('serSheet').hidden = true };
   function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
   async function zipDl(F) { dl(await zip(F), ((st.pre || 'products').trim() || 'products') + '.zip'); $('serSt').textContent = t(`✓ ZIP με ${F.length} φωτογραφίες.`, `✓ ZIP with ${F.length} photos.`) }
@@ -348,7 +355,7 @@
 
   /* ---------- settings sheet ---------- */
   const BGS = [['#ffffff', t('Λευκό', 'White')], ['#f2f2f2', t('Γκρι', 'Grey')], ['#f4efe6', t('Κρεμ', 'Cream')], ['#111111', t('Μαύρο', 'Black')]];
-  const SEG = { sShd: ['shd', [['none', t('Καμία', 'None')], ['soft', t('Απαλή', 'Soft')], ['refl', t('Αντανάκλαση', 'Reflection')]]], sFmt: ['fmt', [['1:1', '2000×2000'], ['4:5', '1600×2000'], ['3:4', '1500×2000']]], sPos: ['pos', [['base', t('Ίδια βάση', 'Same base')], ['center', t('Κέντρο', 'Centred')]]] };
+  const SEG = { sOut: ['out', [['png', t('PNG χωρίς φόντο', 'PNG, no background')], ['jpg', t('JPG σε φόντο', 'JPG on background')]]], sShd: ['shd', [['none', t('Καμία', 'None')], ['soft', t('Απαλή', 'Soft')], ['refl', t('Αντανάκλαση', 'Reflection')]]], sFmt: ['fmt', [['1:1', '2000×2000'], ['4:5', '1600×2000'], ['3:4', '1500×2000']]], sPos: ['pos', [['base', t('Ίδια βάση', 'Same base')], ['center', t('Κέντρο', 'Centred')]]] };
   function setUi() {
     const custom = !BGS.some(b => b[0] === st.bg);
     $('sBg').innerHTML = BGS.map(([k, n]) => `<button data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background:${k}"></i>${n}</button>`).join('') + `<label style="${custom ? 'outline:2px solid #1a1815' : ''}"><i style="width:22px;height:22px;border-radius:50%;display:block;margin:0 auto 3px;border:1px solid #cfc8bc;background:${custom ? st.bg : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>${t('Άλλο', 'Other')}<input type="color" id="sBgC" value="${st.bg}"></label>`;
@@ -370,7 +377,7 @@
   $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
   $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
-  $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1)); serUi() };
+  $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1, s.png)); serUi() };
   $('setBtn').onclick = $('setBtn2').onclick = () => { setUi(); $('setSheet').hidden = false };
   document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) s.hidden = true }));
 
