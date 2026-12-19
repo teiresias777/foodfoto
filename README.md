@@ -2,6 +2,7 @@
 foodfoto
 
 ## Foodfoto Cam · changelog
+- **beta v2.62 · build 20261220.0135** — AI Studio v2.49: «Pick a style» has two rows — 🍽 Food (our scenes) on top and 📦 Product below (White e-shop, White reflection, Grey studio, Black premium: plain studio backgrounds only, no food scenes, with a product prompt that keeps label and text exact), plus a «No AI: Product Studio» tile.
 - **beta v2.61 · build 20261220.0125** — New **📦 Product Studio** (Product Studio v1.02), its own light screen opened from a card on the start screen (hidden test, only where AI Studio is on): products cut out on the device and placed on a plain colour (white default, light grey, cream, black or any colour; no AI credits), centred or on the same base line, soft shadow or reflection, margin slider, sizes 2000×2000 / 1600×2000 / 1500×2000; many photos at once with the same look; save all or download a ZIP; optional ✨ Studio look with AI (1 credit per product) where the real product is put back on top so labels never change.
 - **v2.40 · build 20261214.2335** — Voice guide removed from the app (the code is kept in cam/v2-voice.js for later).
 - **v2.39 · build 20261214.2140** — The AI cut-out is now the default when changing the background (the colour-only cut lost parts of a dish whose colour is close to the table, e.g. a yellow bowl on wood). «Χωρίς AI» stays available and is remembered if chosen.

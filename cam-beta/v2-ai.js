@@ -1,4 +1,5 @@
-/* Foodfoto Cam · AI Studio (v2.41, test) — by Lambros Kazan
+/* Foodfoto Cam · AI Studio (v2.49 · build 20261220.0135, test) — by Lambros Kazan
+   v2.49: «Pick a style» has two rows — 🍽 Food (our scenes) on top, 📦 Product (plain studio backgrounds only) below.
    The dish photo + a scene description go to Gemini (Nano Banana). "Exact dish" puts the real
    cut-out dish back on top, so the food itself never changes. "Keep this setup" saves a result
    as a reference: the next dishes are made in the same scene, light and props.
@@ -28,6 +29,13 @@
     [t('Θάλασσα', 'By the sea'), 'table by the sea in Greece, white and blue, bright summer light, sea softly visible in the background']
   ];
   const ASPECTS = [['1:1', 1], ['4:5', .8], ['5:4', 1.25], ['3:4', .75], ['4:3', 4 / 3], ['2:3', 2 / 3], ['3:2', 1.5], ['9:16', 9 / 16], ['16:9', 16 / 9]];
+  /* v2.49: a second row for products — plain studio backgrounds only, no food scenes */
+  const PREADY = [
+    [t('Λευκό e-shop', 'White e-shop'), 'seamless pure white studio background (#FFFFFF) edge to edge, soft even light from a large softbox, a soft natural contact shadow directly under the product, clean e-commerce packshot', '#ffffff'],
+    [t('Λευκό με αντανάκλαση', 'White reflection'), 'seamless pure white studio background, the product standing on glossy white acrylic with a subtle soft reflection under it, soft even studio light, premium catalogue look', 'linear-gradient(#fff 62%,#e9e9e9 62%,#fff)'],
+    [t('Γκρι στούντιο', 'Grey studio'), 'seamless light grey paper backdrop with a gentle gradient, soft studio light, soft contact shadow, clean minimal product photo', 'linear-gradient(#ececec,#cfcfcf)'],
+    [t('Μαύρο premium', 'Black premium'), 'seamless black background, the product on a glossy black surface with a soft reflection, elegant rim light on the edges, premium low key product photo', 'linear-gradient(#2a2a2a,#050505)']
+  ];
 const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara', 'ff_lowkey_studio', 'ff_greek_white_table'];
   const FMTS = [['photo', t('Όπως η φωτό', 'As photo'), null], ['4:5', 'Post 4:5', .8], ['9:16', 'Story / Reel 9:16', 9 / 16], ['1:1', t('Τετράγωνο', 'Square'), 1]];
   const st = { use: 'menu', ready: 0, credits: null, fmt: 'photo', mode: 'exact', results: [], pick: -1, setup: null, busy: false, cut: null, real: 100 };
@@ -46,6 +54,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   #xsBox .xsUse button{display:grid;gap:4px;justify-items:center;padding:12px 6px;border-radius:14px;font-size:13px;line-height:1.2;min-height:76px}
   #xsBox .xsUse button span{font-size:24px}
   #xsBox .xsUse button[aria-pressed=true],#xsBox .xsTiles button[aria-pressed=true]{outline:2px solid #c9a86a;background:#221d17}
+  #xsBox .xsRowL{font-size:13px;opacity:.8;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.08em}
   #xsBox .xsTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   #xsBox .xsTiles button{padding:6px;border-radius:14px;display:grid;gap:4px;font-size:12px;line-height:1.2}
   #xsBox .xsTiles i{display:block;aspect-ratio:4/3;border-radius:10px;background-size:cover;background-position:center;font-style:normal;display:grid;place-items:center;font-size:22px}
@@ -62,7 +71,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
     <div class="xsUse" id="xsUseFor"></div>
     <h4 class="xsH"><b>2</b>${t('Διάλεξε στυλ', 'Pick a style')}</h4>
     <div id="xsSetups"></div>
-    <div class="xsTiles" id="xsReady"></div>
+    <div id="xsReady"></div>
     <textarea id="xsPrompt" rows="3" hidden style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
     <h4 class="xsH"><b>3</b>${t('Φτιάξε', 'Create')}</h4>
     <button class="btnR xsGo" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
@@ -162,9 +171,12 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
     x.filter = 'blur(40px)'; x.drawImage(src, -cw * .1, -ch * .1, cw * 1.2, ch * 1.2); x.filter = 'none'; x.drawImage(src, ox, oy);
     return { c, x: ox, y: oy, w: W, h: H };
   }
+  const isProd = () => typeof st.ready === 'string' && st.ready[0] === 'p';
   function readyUi() {
-    $('xsReady').innerHTML = READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(../cam/bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
-      `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button>`;
+    $('xsReady').innerHTML = `<div class="xsRowL">🍽 Food</div><div class="xsTiles">` + READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(../cam/bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
+      `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button></div>` +
+      `<div class="xsRowL">📦 Product</div><div class="xsTiles">` + PREADY.map(([n, , bg], i) => `<button data-r="p${i}" aria-pressed="${st.setup == null && st.ready === 'p' + i}"><i style="background:${bg};border:1px solid rgba(255,255,255,.15)"></i>${n}</button>`).join('') +
+      ($('pdOpen') ? `<button data-r="ps"><i style="background:#f7f6f3;color:#1a1815">📦</i>${t('Χωρίς AI: Product Studio', 'No AI: Product Studio')}</button>` : '') + `</div>`;
     $('xsPrompt').hidden = st.ready !== 'c';
   }
   const USES = [['menu', '📋', t('Μενού / delivery', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
@@ -172,16 +184,18 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
   $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };
   (function hideSoc(n) { const s = $('xsSoc'); if (s) { if (!s.dataset.shown) s.hidden = true } else if (n < 50) setTimeout(() => hideSoc(n + 1), 100) })(0);
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.48 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.49 · build 20261220.0135 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };
   $('xsMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; modeUi(); showPick() };
-  $('xsReady').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.setup = null; st.ready = b.dataset.r === 'c' ? 'c' : +b.dataset.r; if (st.ready !== 'c') $('xsPrompt').value = READY[st.ready][1]; else { $('xsPrompt').value = ''; setTimeout(() => $('xsPrompt').focus(), 30) } readyUi(); setupsUi() };
+  $('xsReady').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r === 'ps') { const o = $('pdOpen'); if (o) o.click(); return }
+    st.setup = null; st.kind = 'food'; const r = b.dataset.r; st.ready = r === 'c' || r[0] === 'p' ? r : +r;
+    if (isProd()) $('xsPrompt').value = PREADY[+r.slice(1)][1]; else if (st.ready !== 'c') $('xsPrompt').value = READY[st.ready][1]; else { $('xsPrompt').value = ''; setTimeout(() => $('xsPrompt').focus(), 30) } readyUi(); setupsUi() };
   $('xsSetups').onclick = e => {
     const x = e.target.closest('[data-x]'); if (x) { e.preventDefault(); const L = sets(); L.splice(+x.dataset.x, 1); put(LS.sets, JSON.stringify(L)); st.setup = null; setupsUi(); return }
     const im = e.target.closest('img[data-i]'); if (!im) return; const i = +im.dataset.i; st.setup = st.setup === i ? null : i;
-    if (st.setup != null) { const s = sets()[i]; $('xsPrompt').value = s.prompt; st.mode = s.mode || st.mode; modeUi() }
+    if (st.setup != null) { const s = sets()[i]; $('xsPrompt').value = s.prompt; st.mode = s.mode || st.mode; st.kind = s.kind || 'food'; modeUi() } else st.kind = 'food';
     if (st.setup != null) st.ready = null; readyUi(); setupsUi();
   };
   $('r_aireal').oninput = e => { st.real = +e.target.value; $('o_aireal').textContent = st.real + '%'; showPick() };
@@ -211,6 +225,12 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   }
 
   function prompt(scene, withRef) {
+    if (isProd() || st.kind === 'product') { /* v2.49: products — never a food scene */
+      const keepP = st.mode === 'exact'
+        ? 'Keep the product EXACTLY as in the first image: same object, same shape, same label, same text and logos on it, same colours, same size and position in the frame and the same camera angle. Change ONLY the background, the surface under it and the lighting. Remove anything around it that is not the product.'
+        : 'It must stay exactly the same product with the same label and text, in the same position and size; you may improve the light and gloss on it like a top product photographer would.';
+      return `Professional e-commerce product photograph (packshot), as shot by a top studio product photographer. ${keepP} Background: ${scene}. Realistic light, true-to-life colours, sharp focus, crisp readable label. No added text, no props, no logos, no watermark, no people, no hands.`;
+    }
     const keep = st.mode === 'exact'
       ? 'Keep the food and the plate EXACTLY as in the first image: same dish, same ingredients, same shapes and colours, same portion, same plate. Keep the same framing, the same position and size of the plate in the frame and the same camera angle, so the plate sits exactly where it is now. Change ONLY the table surface, the background, the props around the plate and the lighting.'
       : 'It must stay the same dish with the same ingredients and plate, in the same position, size and camera angle; you may refine its styling (gloss, fresh garnish, appetising light) like a top food stylist would.';
@@ -294,11 +314,11 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   function longPress(u) { const el = $('xsRes').children[st.pick]; if (el) { el.src = u; el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } $('xsSt').textContent = t('Πάτα παρατεταμένα την εικόνα και διάλεξε «Αποθήκευση εικόνας».', 'Press and hold the image and choose “Save Image”.') }
   $('xsKeep').onclick = () => {
     if (st.pick < 0) return; const name = (prompt_ => prompt_ && prompt_.trim())(window.prompt(t('Όνομα για το στυλ (π.χ. «Κυρίως · μαύρο»):', 'Name for this style (e.g. “Mains · black”):'), t('Στυλ ', 'Style ') + (sets().length + 1)));
-    if (!name) return; const L = sets(); L.unshift({ name, prompt: $('xsPrompt').value.trim(), mode: st.mode, ref: scaled(view, 768, 'image/jpeg', .85) });
+    if (!name) return; const L = sets(); L.unshift({ name, prompt: $('xsPrompt').value.trim(), mode: st.mode, kind: isProd() ? 'product' : 'food', ref: scaled(view, 768, 'image/jpeg', .85) });
     while (L.length > 8) L.pop();
     try { localStorage.setItem(LS.sets, JSON.stringify(L)) } catch (e) { L.pop(); put(LS.sets, JSON.stringify(L)) }
     st.setup = 0; setupsUi(); $('xsSt').textContent = t(`⭐ Κράτησα το στυλ «${name}». Φωτογράφισε το επόμενο πιάτο — θα βγει στο ίδιο στήσιμο.`, `⭐ Saved style “${name}”. Shoot your next dish — it will come out in the same set-up.`);
   };
 
-  keyUi(); modeUi(); fmtUi(); useUi(); setupsUi(); readyUi(); costUi(); if (!$('xsPrompt').value) $('xsPrompt').value = READY[0][1];
+  keyUi(); modeUi(); fmtUi(); useUi(); setupsUi(); readyUi(); costUi(); setTimeout(readyUi, 0); /* again once Product Studio's card exists (it loads after this file) */ if (!$('xsPrompt').value) $('xsPrompt').value = READY[0][1];
 })();
