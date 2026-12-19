@@ -1,4 +1,6 @@
-/* Foodfoto Product · v1.01 · build 20261220.0145 · by Lambros Kazan — all rights reserved
+/* Foodfoto Product · v1.02 · build 20261220.0135 · by Lambros Kazan — all rights reserved
+   v1.02: AI has three levels — Off / Safe (real label, only light) / Full (default: the AI redoes light, angle, perspective
+   and clean-up; the result is then re-framed so every product of a series has the same size and base line).
    Products on clean white, fast: shoot → perfect white → save & next.
    - Cut-out on the device (BiRefNet lite on computers, U²-Net-p on phones — same as Foodfoto Cam).
    - Free: background colour, auto light + straighten (no AI), soft shadow / reflection, sizes, series ZIP.
@@ -9,7 +11,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.01', BUILD = '20261220.0145';
+  const VER = '1.02', BUILD = '20261220.0135';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -32,26 +34,27 @@
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
 
   /* ---------- settings ---------- */
-  const D = { cat: 'pharma', bg: '#ffffff', ai: true, ang: false, auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
+  const D = { cat: 'pharma', bg: '#ffffff', ai: 'full', auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
   /* product categories: each one sets its own ready settings (always white first), a shooting tip and an extra AI note */
   const CATS = [
-    { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10, ang: false },
+    { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
       tip: t('Ίσια μπροστά, στο ύψος της ετικέτας. Η ετικέτα να διαβάζεται.', 'Straight on, at label height. The label must be readable.'), ai: 'This is a pharmacy or supplement product: the label text, dosage and logos must stay perfectly sharp and readable.' },
-    { k: 'cosm', ic: '🧴', n: t('Καλλυντικά', 'Cosmetics'), set: { fmt: '4:5', pos: 'base', shd: 'refl', mar: 10, ang: false },
+    { k: 'cosm', ic: '🧴', n: t('Καλλυντικά', 'Cosmetics'), set: { fmt: '4:5', pos: 'base', shd: 'refl', mar: 10 },
       tip: t('Καθάρισε δαχτυλιές. Λίγο πιο ψηλά από τη μέση του προϊόντος.', 'Wipe off fingerprints. Slightly above the middle of the product.'), ai: 'This is a cosmetics product: clean premium beauty look, soft glossy highlights, elegant and minimal.' },
-    { k: 'drink', ic: '🍷', n: t('Ποτά · κρασί', 'Drinks · wine'), set: { fmt: '3:4', pos: 'base', shd: 'refl', mar: 8, ang: false },
+    { k: 'drink', ic: '🍷', n: t('Ποτά · κρασί', 'Drinks · wine'), set: { fmt: '3:4', pos: 'base', shd: 'refl', mar: 8 },
       tip: t('Μπουκάλι όρθιο, κινητό στο ύψος της ετικέτας. Φως από το πλάι για να φαίνεται το γυαλί.', 'Bottle upright, phone at label height. Side light so the glass shows.'), ai: 'This is a bottle (wine, spirits or drinks): keep the glass realistic with natural vertical highlights on its edges, keep the liquid colour true.' },
-    { k: 'food', ic: '🫙', n: t('Τρόφιμα · βάζα', 'Food · jars'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10, ang: false },
+    { k: 'food', ic: '🫙', n: t('Τρόφιμα · βάζα', 'Food · jars'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
       tip: t('Βάζα, λάδια, σάλτσες, συσκευασίες. Ίσια μπροστά, ετικέτα στο κέντρο.', 'Jars, oils, sauces, packs. Straight on, label in the centre.'), ai: 'This is a packaged food product (jar, bottle or pack): appetising, true colours, clean label.' },
-    { k: 'fashion', ic: '👜', n: t('Ρούχα · αξεσουάρ', 'Fashion · bags'), set: { fmt: '4:5', pos: 'center', shd: 'soft', mar: 8, ang: false },
+    { k: 'fashion', ic: '👜', n: t('Ρούχα · αξεσουάρ', 'Fashion · bags'), set: { fmt: '4:5', pos: 'center', shd: 'soft', mar: 8 },
       tip: t('Τσάντες, παπούτσια, ρούχα απλωμένα. Τράβα από λίγο ψηλότερα, όλο το αντικείμενο μέσα.', 'Bags, shoes, flat clothes. Shoot from a bit higher, the whole item inside.'), ai: 'This is a fashion item: show the real fabric or leather texture, natural colours, no mannequin, no model.' },
-    { k: 'jewel', ic: '💍', n: t('Κοσμήματα', 'Jewellery'), set: { fmt: '1:1', pos: 'center', shd: 'refl', mar: 18, ang: false },
+    { k: 'jewel', ic: '💍', n: t('Κοσμήματα', 'Jewellery'), set: { fmt: '1:1', pos: 'center', shd: 'refl', mar: 18 },
       tip: t('Πολύ κοντά, χωρίς ζουμ στο μέγιστο. Απαλό φως, όχι ήλιος.', 'Very close, not at full zoom. Soft light, no direct sun.'), ai: 'This is jewellery: crisp metal and stone detail, small natural sparkle, clean luxury look.' },
-    { k: 'other', ic: '📦', n: t('Άλλο', 'Other'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 8, ang: false },
+    { k: 'other', ic: '📦', n: t('Άλλο', 'Other'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 8 },
       tip: t('Το προϊόν να γεμίζει το πλαίσιο, ίσια γωνία.', 'Fill the frame with the product, straight angle.'), ai: '' }
   ];
   const cat = () => CATS.find(c => c.k === st.cat) || CATS[0];
   const st = Object.assign({}, D); try { Object.assign(st, JSON.parse(get('ffprod_set') || '{}')) } catch (e) {}
+  if (typeof st.ai !== 'string') st.ai = 'full'; delete st.ang;
   const saveSet = () => put('ffprod_set', JSON.stringify(st));
   const FMT = { '1:1': [2000, 2000], '4:5': [1600, 2000], '3:4': [1500, 2000] };
   const isWhite = () => st.bg.toLowerCase() === '#ffffff';
@@ -61,7 +64,7 @@
   const hasCode = () => !!(own() || tok());
   let credits = null;
   async function balance() { if (!tok() || own()) return creditsUi(); try { const r = await fetch(WORKER + '/ai/balance?token=' + encodeURIComponent(tok())); const j = await r.json(); if (r.ok) credits = j.credits; else if (r.status === 404) { put('ffcam_ai_tok', null); return gate() } } catch (e) {} creditsUi() }
-  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai ? ' gold' : '') }
+  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai !== 'off' ? ' gold' : '') }
   async function callGemini(model, body) {
     let r;
     if (own()) r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': own() }, body: JSON.stringify(body) });
@@ -224,26 +227,49 @@
   }
   function whiten(c) { if (!isWhite()) return; const x = c.getContext('2d', { willReadFrequently: true }), D = x.getImageData(0, 0, c.width, c.height), p = D.data; for (let i = 0; i < p.length; i += 4) if (p[i] > 238 && p[i + 1] > 238 && p[i + 2] > 238) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(D, 0, 0) }
   let seriesRef = null;
-  function aiPrompt(angle, withRef) {
-    const bg = isWhite() ? 'a seamless pure white studio background (#FFFFFF) edge to edge' : `a seamless plain studio background of exactly this colour: ${st.bg}`;
-    const shd = st.shd === 'refl' ? 'a soft natural contact shadow and a subtle soft reflection on a glossy acrylic surface of the same colour' : st.shd === 'none' ? 'no visible shadow' : 'a soft natural contact shadow directly under the product';
-    const keep = angle
-      ? 'Show the SAME product straight from the front, at eye level, perfectly upright, with vertical sides (correct the camera perspective and tilt). Keep its shape, label design, all text, logos and colours exactly the same, letter by letter. Keep it centred at the same size.'
-      : 'Do NOT change the product: same shape, same size, same position in the frame, same label, same text, same colours.';
-    const ref = withRef ? ' The second image is the approved first photo of this catalogue series: match its background, light direction, shadow and overall look exactly.' : '';
-    return `Professional e-commerce product packshot for an online shop catalogue, shot in a professional studio. ${cat().ai} ${keep} Make ${bg}, soft even studio light from large softboxes, ${shd}. True-to-life colours, crisp sharp label.${ref} No props, no added text, no logos, no watermark, no people, no hands.`;
+  function aiPrompt(full, withRef) {
+    const bg = isWhite() ? 'a seamless pure white studio background (#FFFFFF) edge to edge, no gradient, no vignette' : `a seamless plain studio background of exactly this colour: ${st.bg}, edge to edge`;
+    const shd = st.shd === 'refl' ? 'a soft natural contact shadow and a subtle soft reflection under the product on a glossy acrylic surface of the same colour' : st.shd === 'none' ? 'no visible shadow' : 'a soft natural contact shadow directly under the product';
+    const ref = withRef ? ' REFERENCE: the second image is the approved first photo of this catalogue series — match its camera height, light direction and softness, shadow, background and overall look exactly, so the whole series looks like one photoshoot.' : '';
+    if (!full) return `Professional e-commerce product packshot for an online shop catalogue. ${cat().ai} Do NOT change the product: same shape, size, position in the frame, label, text and colours. Make ${bg}, soft even studio light from large softboxes, ${shd}. True-to-life colours.${ref} No props, no added text, no watermark, no people, no hands.`;
+    return [
+      'Recreate this exact product as a high-end commercial e-commerce packshot, exactly as a top studio product photographer would shoot it for a premium online shop.',
+      'CAMERA: perfectly straight-on front view at the product\'s mid-height, long lens look (100 mm), no perspective distortion: vertical edges perfectly vertical and parallel, the product perfectly upright, centred and symmetrical. Correct any tilt, wrong camera angle, top-down view or wide-angle phone distortion of the input photo.',
+      'LIGHT: professional studio lighting — two large softboxes left and right and a soft top light: even, clean and flattering, smooth specular highlights that follow the product\'s shape, gentle edge highlights that separate it from the background, no harsh glare, no hot spots, neutral white balance, no colour cast, correct exposure, rich true-to-life colours.',
+      'CLEAN-UP: remove dust, fingerprints, scratches, dents, creases, price stickers, reflections of the room, hands and anything that is not the product.',
+      `BACKGROUND: ${bg}; ${shd}.`,
+      'PRODUCT FIDELITY (most important): it must be the SAME product — same shape and proportions, same materials, same colours, same cap or lid, same label design, logos and every word and number of the text, letter by letter. Do not invent, translate, add or change any text. Keep all text crisp and readable.',
+      cat().ai,
+      'Show the whole product, nothing cut off, with clear space around it.' + ref,
+      'No props, no added text, no watermark, no people, no hands.'
+    ].filter(Boolean).join(' ');
   }
-  async function aiRun(cut, W, H, angle) {
-    const sc = 1024 / Math.max(W, H), B = bare(cut, W * sc, H * sc);
-    const parts = [{ text: aiPrompt(angle, !!(st.lock && seriesRef)) }, { inlineData: { mimeType: 'image/jpeg', data: B.toDataURL('image/jpeg', .9).split(',')[1] } }];
+  /* full mode: find the product in the AI picture and re-frame it, so size and base line follow the settings (same for the whole series) */
+  function reframe(c, W, H) {
+    const x = c.getContext('2d', { willReadFrequently: true }), d = x.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height;
+    const bc = [parseInt(st.bg.slice(1, 3), 16), parseInt(st.bg.slice(3, 5), 16), parseInt(st.bg.slice(5, 7), 16)];
+    let x0 = w, y0 = h, x1 = -1, y1 = -1; const s = 2;
+    for (let y = 0; y < h; y += s) for (let xx = 0; xx < w; xx += s) { const i = (y * w + xx) * 4; if (Math.abs(d[i] - bc[0]) + Math.abs(d[i + 1] - bc[1]) + Math.abs(d[i + 2] - bc[2]) > 110) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y } }
+    if (x1 < 0 || x1 - x0 < w * .05) return c;
+    const R = rectOf({ width: x1 - x0 + 1, height: y1 - y0 + 1 }, W, H), k = R.h / (y1 - y0 + 1);
+    const o = mk(W, H), ox = o.getContext('2d'); ox.fillStyle = st.bg; ox.fillRect(0, 0, W, H); ox.imageSmoothingQuality = 'high';
+    ox.drawImage(c, R.x - x0 * k, R.y - y0 * k, w * k, h * k); return o;
+  }
+  async function aiRun(cut, W, H, full) {
+    const sc = (full ? 1536 : 1024) / Math.max(W, H), B = bare(cut, W * sc, H * sc);
+    const parts = [{ text: aiPrompt(full, !!(st.lock && seriesRef)) }, { inlineData: { mimeType: 'image/jpeg', data: B.toDataURL('image/jpeg', .9).split(',')[1] } }];
     if (st.lock && seriesRef) parts.push({ inlineData: { mimeType: 'image/jpeg', data: seriesRef.split(',')[1] } });
-    const model = get('ffcam_ai_model') || 'gemini-nano-banana-2.1';
-    const j = await callGemini(model === 'gemini-3-pro-image' && !own() ? 'gemini-nano-banana-2.1' : model, { contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: st.fmt, imageSize: '2K' } } });
+    const body = { contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: st.fmt, imageSize: '2K' } } };
+    const base = get('ffcam_ai_model') || 'gemini-nano-banana-2.1';
+    /* full mode with the owner's own key: the Pro image model keeps label text better; falls back if it fails */
+    let j; if (full && own()) { try { j = await callGemini('gemini-3-pro-image', body) } catch (e) { j = await callGemini(base === 'gemini-3-pro-image' ? 'gemini-nano-banana-2.1' : base, body) } }
+    else j = await callGemini(base === 'gemini-3-pro-image' && !own() ? 'gemini-nano-banana-2.1' : base, body);
     let u = null; for (const c of j.candidates || []) for (const p of (c.content && c.content.parts) || []) { const d = p.inlineData || p.inline_data; if (d && d.data) u = 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data }
     if (!u) throw new Error(t('Το AI δεν έστειλε εικόνα.', 'The AI sent no image.'));
     put('ffcam_ai_count', String(+(get('ffcam_ai_count') || 0) + 1));
-    const im = await loadImg(u), c = mk(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); whiten(c);
-    if (!angle) { const R = rectOf(cut, W, H); x.drawImage(shadeTransfer(cut, c, R), R.x, R.y, R.w, R.h) }
+    const im = await loadImg(u); let c = mk(W, H); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H);
+    if (full) { c = reframe(c, W, H); whiten(c); return c }
+    whiten(c); const R = rectOf(cut, W, H); x.drawImage(shadeTransfer(cut, c, R), R.x, R.y, R.w, R.h);
     return c;
   }
 
@@ -257,16 +283,17 @@
     busy(t('Κόβω το προϊόν…', 'Cutting out the product…')); await new Promise(r => setTimeout(r, 30));
     const { cut, plain } = await cutOut(im), [W, H] = FMT[st.fmt];
     let out = null, note = '', ai = false;
-    if ((st.ai || st.ang) && hasCode()) {
-      busy(st.ang ? t('✨ Το AI ισιώνει τη γωνία… (15–40″)', '✨ The AI is fixing the angle… (15–40 s)') : t('✨ AI φως στούντιο… (15–40″)', '✨ AI studio light… (15–40 s)'));
-      try { out = await aiRun(cut, W, H, st.ang); ai = true; if (st.ang) note = t('⚠️ Το AI ξαναζωγράφισε το προϊόν — έλεγξε την ετικέτα.', '⚠️ The AI redrew the product — check the label.') }
+    if (st.ai !== 'off' && hasCode()) {
+      const full = st.ai === 'full';
+      busy(full ? t('✨ Το AI φτιάχνει φως, γωνία και καθάρισμα… (20–60″)', '✨ The AI is fixing light, angle and clean-up… (20–60 s)') : t('✨ AI φως στούντιο… (15–40″)', '✨ AI studio light… (15–40 s)'));
+      try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
       catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε χωρίς AI.', ' — made without AI.') }
     }
     if (!out) out = composeFree(cut, W, H);
     if (!plain) note = (note ? note + ' ' : '') + t('Συμβουλή: σε απλό λευκό φόντο το κόψιμο βγαίνει πιο καθαρό.', 'Tip: on a plain white background the cut-out is cleaner.');
     if (st.lock && ai && !seriesRef) { const r = mk(768 * W / Math.max(W, H), 768 * H / Math.max(W, H)); r.getContext('2d').drawImage(out, 0, 0, r.width, r.height); seriesRef = r.toDataURL('image/jpeg', .85) }
     const blob = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .92));
-    return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ang };
+    return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ai === 'full' };
   }
   async function run(srcs) {
     if (srcs.length > 1) { /* library batch: everything straight into the series */
@@ -327,7 +354,7 @@
     $('sBg').innerHTML = BGS.map(([k, n]) => `<button data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background:${k}"></i>${n}</button>`).join('') + `<label style="${custom ? 'outline:2px solid #1a1815' : ''}"><i style="width:22px;height:22px;border-radius:50%;display:block;margin:0 auto 3px;border:1px solid #cfc8bc;background:${custom ? st.bg : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>${t('Άλλο', 'Other')}<input type="color" id="sBgC" value="${st.bg}"></label>`;
     $('sBgC').onchange = e => { st.bg = e.target.value.toLowerCase(); changed() };
     for (const id in SEG) { const [k, L] = SEG[id]; $(id).innerHTML = L.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; changed() } } }
-    $('sAi').checked = st.ai; $('sAng').checked = st.ang; $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
+    $('sAi').innerHTML = AIS.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st.ai === v}">${n}</button>`).join(''); $('sAiN').textContent = AIS.find(a => a[0] === st.ai)[2]; $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
     $('ver').textContent = `Foodfoto Product v${VER} · build ${BUILD} · by Lambros Kazan`;
   }
   function catUi() {
@@ -337,7 +364,10 @@
   $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set); seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
   function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
   $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
-  $('sAi').onchange = e => { st.ai = e.target.checked; changed() }; $('sAng').onchange = e => { st.ang = e.target.checked; changed() };
+  const AIS = [['full', t('✨ Πλήρες', '✨ Full'), t('Το AI φτιάχνει φως, γωνία, προοπτική και καθάρισμα. 1 μονάδα. Έλεγχε την ετικέτα.', 'The AI fixes light, angle, perspective and clean-up. 1 credit. Check the label.')],
+    ['safe', t('✨ Ασφαλές', '✨ Safe'), t('Μόνο φως και σκιά από το AI· η ετικέτα μένει 100% η αληθινή (για φάρμακα). 1 μονάδα.', 'Only light and shadow from the AI; the label stays 100% real (for medicines). 1 credit.')],
+    ['off', t('Χωρίς AI', 'No AI'), t('Δωρεάν: κόψιμο, αυτόματο φως και ίσιωμα στο κινητό.', 'Free: cut-out, auto light and straighten on the phone.')]];
+  $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
   $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
   $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1)); serUi() };
