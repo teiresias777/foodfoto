@@ -1,4 +1,4 @@
-/* Foodfoto Cam · Product Studio · v1.02 · build 20261220.0125 · by Lambros Kazan
+/* Foodfoto Cam · Product Studio · v1.03 · build 20261220.0150 · by Lambros Kazan
    Product photos on clean white for e-shops and catalogues. Its own light screen, separate from the dish tools.
    A · Clean white: the real product is cut out (AI on the device) and placed on pure white #FFFFFF, centred, same margin.
    B · Studio look (AI, uses credits): Gemini makes the studio light, contact shadow and reflection; the REAL product is put
@@ -7,7 +7,7 @@
    Hidden test like AI Studio: only where AI Studio is switched on (?ai). Backgrounds: plain colours only (white default),
    made on the phone with no AI credits — no textures or scenes, on purpose. */
 (function () {
-  const VER = '1.02', BUILD = '20261220.0125';
+  const VER = '1.03', BUILD = '20261220.0150';
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
   if (/[?&]ai\b/.test(location.search)) put('ffcam_ai', '1');
@@ -26,7 +26,7 @@
   /* ---------- entry: its own card on the start screen ---------- */
   const s1 = $('s1'); if (!s1) return;
   const card = document.createElement('button'); card.id = 'pdOpen'; card.type = 'button';
-  card.innerHTML = `<span style="font-size:30px">📦</span><span style="display:grid;text-align:left;gap:2px"><b style="font-size:17px">Product Studio</b><small style="font-size:13px;opacity:.75;font-weight:400">${t('Προϊόντα σε καθαρό λευκό, για e-shop και κατάλογο', 'Products on clean white, for e-shops and catalogues')}</small></span>`;
+  card.innerHTML = `<span style="font-size:30px">📦</span><span style="display:grid;text-align:left;gap:2px"><b style="font-size:17px">Foodfoto Product ↗</b><small style="font-size:13px;opacity:.75;font-weight:400">${t('Η εφαρμογή μας για προϊόντα σε λευκό φόντο', 'Our product app: products on clean white, for e-shops')}</small></span>`;
   card.style.cssText = 'display:flex;align-items:center;gap:14px;width:100%;margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:#f7f6f3;color:#1a1815;border:1px solid #c9a86a;cursor:pointer;font:inherit;min-height:72px';
   s1.appendChild(card);
 
@@ -146,7 +146,8 @@
   }
   $('pdMar').oninput = e => { st.mar = +e.target.value; $('pdMarO').textContent = st.mar + '%' };
   $('pdMar').onchange = () => { save(); layoutChanged() };
-  card.onclick = () => { ov.hidden = false; document.documentElement.style.overflow = 'hidden'; codeUi() };
+  /* v1.03: products now live in their own app, Foodfoto Product (/product/); this card opens it */
+  card.onclick = () => { location.href = '/product/' };
   $('pdClose').onclick = () => { ov.hidden = true; document.documentElement.style.overflow = '' };
 
   /* ---------- cut-out on the device (same models as the dish cut-out) ---------- */

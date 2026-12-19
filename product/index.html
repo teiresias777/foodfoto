@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Foodfoto Product · foodfoto.gr</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../cam/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Foodfoto Product">
+<!-- Foodfoto Product v1.01 · build 20261220.0145 · by Lambros Kazan -->
+<style>
+:root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.scr[hidden]{display:none}
+.top{display:flex;align-items:center;gap:8px;min-height:40px}
+.top b{font-size:16px}.top small{font-size:12px;color:var(--mut)}
+.pill{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap;cursor:pointer}
+.pill.gold{background:var(--gold);border-color:var(--gold)}
+.ib{min-width:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.btn{min-height:52px;border-radius:14px;border:1px solid #d8d2c7;background:#fff;font-size:16px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* shoot */
+.vf{position:relative;flex:1;margin:8px 0;border-radius:18px;overflow:hidden;background:#2b2824}
+.vf video,.vf .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf .ph{display:grid;place-items:center;text-align:center;color:#f4efe6;padding:20px;gap:12px;align-content:center}
+.guide{position:absolute;inset:12% 18% 10%;border:2px dashed rgba(255,255,255,.75);border-radius:14px;pointer-events:none}
+.guide::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-2px;border-bottom:2px solid rgba(201,168,106,.9)}
+.grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 66.6%/100% 1px no-repeat}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(20,18,15,.72);color:#f4efe6;font-size:14px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.hint.ok{background:rgba(47,125,74,.85)}
+.level{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.level i{position:absolute;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff;left:54px;transition:left .1s}
+.shootbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);background:#fff;padding:5px;cursor:pointer}
+.shutter i{display:block;width:100%;height:100%;border-radius:50%;background:var(--ink)}
+.side{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);cursor:pointer;background:none;border:0}
+.side span{font-size:24px}
+/* categories */
+.cats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #d8d2c7;background:#fff;font-size:14px;cursor:pointer;white-space:nowrap}
+.cats button span{font-size:17px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctip{font-size:12px;color:var(--mut);margin:4px 2px 0;min-height:1.3em}
+/* result */
+.res{flex:1;margin:8px 0;display:grid;place-items:center;min-height:0}
+.res img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:4px 0 8px;min-height:1.3em}
+.warn{color:#9a5a00}
+/* busy */
+#busy{position:fixed;inset:0;background:rgba(247,246,243,.92);display:grid;place-items:center;z-index:50;text-align:center}
+#busy[hidden]{display:none}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ink);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(1turn)}}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(26,24,21,.45);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sbox{width:100%;max-width:640px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:14px 16px max(18px,env(safe-area-inset-bottom))}
+.sbox h3{margin:2px 0 10px;font-size:18px;display:flex;align-items:center}
+.sbox h3 .ib{margin-left:auto}
+.lbl{font-size:13px;color:var(--mut);margin:12px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:42px;border-radius:10px;border:1px solid #d8d2c7;background:#fff;font-size:13px;padding:4px 6px;cursor:pointer;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg i{display:block;width:22px;height:22px;border-radius:50%;border:1px solid #cfc8bc;margin:0 auto 3px}
+.seg label{flex:1 1 0;min-height:42px;border-radius:10px;border:1px solid #d8d2c7;background:#fff;font-size:13px;display:grid;justify-items:center;align-content:center;position:relative;cursor:pointer}
+.seg label input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tog span{flex:1}.tog small{display:block;color:var(--mut);font-size:12px}
+.tog input{width:22px;height:22px;accent-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:12px;border:1px solid #d8d2c7;padding:0 12px;background:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sgrid figure{margin:0;position:relative}
+.sgrid img{width:100%;display:block;border-radius:8px;border:1px solid var(--line);background:#fff}
+.sgrid figcaption{font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgrid button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;cursor:pointer}
+.foot{font-size:11px;color:var(--mut);text-align:center;margin-top:14px}
+/* lock */
+#lock .box{margin:auto;max-width:380px;width:100%;text-align:center}
+#lock h1{font-size:26px;margin:8px 0 4px}
+</style>
+</head>
+<body>
+
+<section class="scr" id="lock" hidden>
+  <div class="box">
+    <div style="font-size:44px">📦</div>
+    <h1>Foodfoto Product</h1>
+    <p style="color:var(--mut);margin:0 0 18px" data-t="lockTxt">Φωτογραφίες προϊόντων σε λευκό φόντο. Προς το παρόν μόνο με κωδικό πρόσβασης.</p>
+    <input type="password" id="code" autocomplete="off" placeholder="κωδικός πρόσβασης">
+    <button class="btn pri" id="codeOk" style="width:100%;margin-top:10px">OK</button>
+    <p class="note" id="lockSt"></p>
+    <p class="foot"><a href="https://www.foodfoto.gr/" style="color:inherit">foodfoto.gr</a></p>
+  </div>
+</section>
+
+<section class="scr" id="shoot" hidden>
+  <div class="top"><div><b>📦 Foodfoto Product</b><br><small>by Lambros Kazan</small></div>
+    <span class="pill" id="credits"></span><span class="pill" id="serBtn">🗂 <b id="serN">0</b></span></div>
+  <div class="cats" id="cats"></div>
+  <div class="ctip" id="catTip"></div>
+  <div class="vf" id="vf">
+    <video id="vid" playsinline muted autoplay hidden></video>
+    <div class="ph" id="ph"><div style="font-size:40px">📷</div><div id="phTxt">Βάλε το προϊόν μπροστά σε λευκό χαρτί ή τοίχο, με φως από παράθυρο.</div><button class="btn pri" id="camOn">Άνοιξε την κάμερα</button></div>
+    <div class="grid" id="gridL" hidden></div><div class="guide" id="guide" hidden></div>
+    <div class="level" id="level" hidden><i></i></div>
+    <div class="hint" id="hint" hidden></div>
+  </div>
+  <div class="shootbar">
+    <label class="side"><span>🖼</span><b data-t="lib">Συλλογή</b><input type="file" accept="image/*" multiple id="fLib" hidden></label>
+    <button class="shutter" id="shutter" aria-label="Λήψη"><i></i></button>
+    <button class="side" id="setBtn"><span>⚙️</span><b data-t="set">Ρυθμίσεις</b></button>
+  </div>
+  <input type="file" accept="image/*" capture="environment" id="fCam" hidden>
+</section>
+
+<section class="scr" id="result" hidden>
+  <div class="top"><div><b id="resT">Έτοιμο</b><br><small id="resS"></small></div><span class="pill" id="serBtn2">🗂 <b id="serN2">0</b></span></div>
+  <div class="res"><img id="resImg" alt=""></div>
+  <p class="note" id="resNote"></p>
+  <button class="btn pri" id="saveNext" style="width:100%">✓ <span data-t="saveNext">Σώσε &amp; επόμενο</span></button>
+  <div class="row2" style="margin-top:8px">
+    <button class="btn" id="redo">↻ <span data-t="redo">Ξανά</span></button>
+    <button class="btn" id="setBtn2">⚙️ <span data-t="set">Ρυθμίσεις</span></button>
+  </div>
+</section>
+
+<div id="busy" hidden><div><div class="spin"></div><div id="busyT">…</div></div></div>
+
+<div class="sheet" id="setSheet" hidden><div class="sbox">
+  <h3><span data-t="set">Ρυθμίσεις</span><button class="ib" data-close>✕</button></h3>
+  <div class="lbl" data-t="bgL">Φόντο (δωρεάν)</div><div class="seg" id="sBg"></div>
+  <label class="tog"><span><b data-t="aiL">✨ AI φως στούντιο</b><small data-t="aiS">1 μονάδα ανά προϊόν. Το αληθινό προϊόν μένει — ετικέτα και γράμματα δεν αλλάζουν.</small></span><input type="checkbox" id="sAi"></label>
+  <label class="tog"><span><b data-t="angL">✨ AI διόρθωση γωνίας</b><small data-t="angS">Το AI ξαναζωγραφίζει το προϊόν ίσια. Έλεγξε πάντα την ετικέτα.</small></span><input type="checkbox" id="sAng"></label>
+  <label class="tog"><span><b data-t="autoL">Αυτόματο φως &amp; ίσιωμα (δωρεάν)</b><small data-t="autoS">Φωτίζει ένα σκοτεινό προϊόν και ισιώνει μικρή κλίση, χωρίς AI.</small></span><input type="checkbox" id="sAuto"></label>
+  <label class="tog"><span><b data-t="lockL">🔒 Κλείδωμα σειράς</b><small data-t="lockS">Όλα τα προϊόντα βγαίνουν με το ίδιο μέγεθος, θέση, σκιά και φως με το πρώτο.</small></span><input type="checkbox" id="sLock"></label>
+  <div class="lbl" data-t="shdL">Σκιά</div><div class="seg" id="sShd"></div>
+  <div class="lbl" data-t="fmtL">Μέγεθος</div><div class="seg" id="sFmt"></div>
+  <div class="lbl" data-t="posL">Θέση</div><div class="seg" id="sPos"></div>
+  <div class="lbl"><span data-t="marL">Περιθώριο</span>: <b id="sMarO"></b></div><input type="range" id="sMar" min="2" max="25" step="1">
+  <div class="lbl" data-t="preL">Όνομα αρχείων (π.χ. «vitamini» → vitamini-01.jpg)</div><input type="text" id="sPre" autocomplete="off" placeholder="product">
+  <p class="foot" id="ver"></p>
+</div></div>
+
+<div class="sheet" id="serSheet" hidden><div class="sbox">
+  <h3><span data-t="serT">Η σειρά μου</span><button class="ib" data-close>✕</button></h3>
+  <div class="sgrid" id="serGrid"></div>
+  <p class="note" id="serSt"></p>
+  <div class="row2"><button class="btn pri" id="serAll">⬇ <span data-t="all">Όλα</span></button><button class="btn" id="serZip">🗜 ZIP</button></div>
+  <button class="btn" id="serNew" style="width:100%;margin-top:8px" data-t="newSer">Νέα σειρά</button>
+  <p class="note" data-t="serNote">Η σειρά κρατιέται όσο είναι ανοιχτή η σελίδα.</p>
+</div></div>
+
+<script src="app.js?v=101"></script>
+</body>
+</html>

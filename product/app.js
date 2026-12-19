@@ -1,0 +1,350 @@
+/* Foodfoto Product · v1.01 · build 20261220.0145 · by Lambros Kazan — all rights reserved
+   Products on clean white, fast: shoot → perfect white → save & next.
+   - Cut-out on the device (BiRefNet lite on computers, U²-Net-p on phones — same as Foodfoto Cam).
+   - Free: background colour, auto light + straighten (no AI), soft shadow / reflection, sizes, series ZIP.
+   - ✨ AI studio light (1 credit): Gemini makes studio light and shadow; the REAL product is put back on top and only
+     takes the AI's soft light (low-frequency shading transfer), so labels and text stay exactly real.
+   - ✨ AI angle (option): Gemini redraws the product straight — the label must be checked.
+   - Series lock: same size, position, shadow and light as the first product (the first AI result is the reference).
+   Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
+(function () {
+  'use strict';
+  const VER = '1.01', BUILD = '20261220.0145';
+  const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
+  const $ = id => document.getElementById(id);
+  const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
+  const EN = (get('ffcam_lang') || 'en') === 'en';
+  const t = (el, en) => EN ? en : el;
+  const MOBILE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- text ---------- */
+  const TX = {
+    lockTxt: 'Product photos on a clean white background. For now with an access code only.', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
+    bgL: 'Background (free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
+    angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
+    lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
+    preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
+  };
+  if (EN) document.querySelectorAll('[data-t]').forEach(el => { const v = TX[el.dataset.t]; if (v) el.textContent = v });
+  if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
+
+  /* ---------- settings ---------- */
+  const D = { cat: 'pharma', bg: '#ffffff', ai: true, ang: false, auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
+  /* product categories: each one sets its own ready settings (always white first), a shooting tip and an extra AI note */
+  const CATS = [
+    { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10, ang: false },
+      tip: t('Ίσια μπροστά, στο ύψος της ετικέτας. Η ετικέτα να διαβάζεται.', 'Straight on, at label height. The label must be readable.'), ai: 'This is a pharmacy or supplement product: the label text, dosage and logos must stay perfectly sharp and readable.' },
+    { k: 'cosm', ic: '🧴', n: t('Καλλυντικά', 'Cosmetics'), set: { fmt: '4:5', pos: 'base', shd: 'refl', mar: 10, ang: false },
+      tip: t('Καθάρισε δαχτυλιές. Λίγο πιο ψηλά από τη μέση του προϊόντος.', 'Wipe off fingerprints. Slightly above the middle of the product.'), ai: 'This is a cosmetics product: clean premium beauty look, soft glossy highlights, elegant and minimal.' },
+    { k: 'drink', ic: '🍷', n: t('Ποτά · κρασί', 'Drinks · wine'), set: { fmt: '3:4', pos: 'base', shd: 'refl', mar: 8, ang: false },
+      tip: t('Μπουκάλι όρθιο, κινητό στο ύψος της ετικέτας. Φως από το πλάι για να φαίνεται το γυαλί.', 'Bottle upright, phone at label height. Side light so the glass shows.'), ai: 'This is a bottle (wine, spirits or drinks): keep the glass realistic with natural vertical highlights on its edges, keep the liquid colour true.' },
+    { k: 'food', ic: '🫙', n: t('Τρόφιμα · βάζα', 'Food · jars'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10, ang: false },
+      tip: t('Βάζα, λάδια, σάλτσες, συσκευασίες. Ίσια μπροστά, ετικέτα στο κέντρο.', 'Jars, oils, sauces, packs. Straight on, label in the centre.'), ai: 'This is a packaged food product (jar, bottle or pack): appetising, true colours, clean label.' },
+    { k: 'fashion', ic: '👜', n: t('Ρούχα · αξεσουάρ', 'Fashion · bags'), set: { fmt: '4:5', pos: 'center', shd: 'soft', mar: 8, ang: false },
+      tip: t('Τσάντες, παπούτσια, ρούχα απλωμένα. Τράβα από λίγο ψηλότερα, όλο το αντικείμενο μέσα.', 'Bags, shoes, flat clothes. Shoot from a bit higher, the whole item inside.'), ai: 'This is a fashion item: show the real fabric or leather texture, natural colours, no mannequin, no model.' },
+    { k: 'jewel', ic: '💍', n: t('Κοσμήματα', 'Jewellery'), set: { fmt: '1:1', pos: 'center', shd: 'refl', mar: 18, ang: false },
+      tip: t('Πολύ κοντά, χωρίς ζουμ στο μέγιστο. Απαλό φως, όχι ήλιος.', 'Very close, not at full zoom. Soft light, no direct sun.'), ai: 'This is jewellery: crisp metal and stone detail, small natural sparkle, clean luxury look.' },
+    { k: 'other', ic: '📦', n: t('Άλλο', 'Other'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 8, ang: false },
+      tip: t('Το προϊόν να γεμίζει το πλαίσιο, ίσια γωνία.', 'Fill the frame with the product, straight angle.'), ai: '' }
+  ];
+  const cat = () => CATS.find(c => c.k === st.cat) || CATS[0];
+  const st = Object.assign({}, D); try { Object.assign(st, JSON.parse(get('ffprod_set') || '{}')) } catch (e) {}
+  const saveSet = () => put('ffprod_set', JSON.stringify(st));
+  const FMT = { '1:1': [2000, 2000], '4:5': [1600, 2000], '3:4': [1500, 2000] };
+  const isWhite = () => st.bg.toLowerCase() === '#ffffff';
+
+  /* ---------- access (same code as Foodfoto Cam AI Studio) ---------- */
+  const own = () => get('ffcam_gkey'), tok = () => get('ffcam_ai_tok');
+  const hasCode = () => !!(own() || tok());
+  let credits = null;
+  async function balance() { if (!tok() || own()) return creditsUi(); try { const r = await fetch(WORKER + '/ai/balance?token=' + encodeURIComponent(tok())); const j = await r.json(); if (r.ok) credits = j.credits; else if (r.status === 404) { put('ffcam_ai_tok', null); return gate() } } catch (e) {} creditsUi() }
+  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai ? ' gold' : '') }
+  async function callGemini(model, body) {
+    let r;
+    if (own()) r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': own() }, body: JSON.stringify(body) });
+    else if (tok()) {
+      r = await fetch(WORKER + '/ai/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: tok(), model }, body)) });
+      const left = r.headers.get('X-Credits-Left'); if (left != null) { credits = +left; creditsUi() }
+      if (r.status === 402) { credits = 0; creditsUi(); throw new Error(t('Τελείωσαν οι μονάδες AI.', 'You are out of AI credits.')) }
+      if (r.status === 429) throw new Error(t('Πολλά αιτήματα — περίμενε ένα λεπτό.', 'Too many requests — wait a minute.'));
+    } else throw new Error(t('Χρειάζεται κωδικός.', 'Access code needed.'));
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+    return j;
+  }
+  function gate() { const ok = hasCode(); $('lock').hidden = ok; $('shoot').hidden = !ok; if (ok) { creditsUi(); balance() } }
+  $('codeOk').onclick = () => { const v = $('code').value.trim(); if (v.length < 10) { $('lockSt').textContent = t('Λάθος κωδικός.', 'Wrong code.'); return } if (/^AIza/.test(v)) put('ffcam_gkey', v); else put('ffcam_ai_tok', v); put('ffcam_ai', '1'); gate() };
+
+  /* ---------- camera ---------- */
+  let stream = null, hintT = 0, tilt = null;
+  async function camOn() {
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { try { await DeviceOrientationEvent.requestPermission() } catch (e) {} }
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      const v = $('vid'); v.srcObject = stream; v.hidden = false; await v.play().catch(() => {});
+      $('ph').hidden = true; $('guide').hidden = $('gridL').hidden = false; $('level').hidden = tilt == null; put('ffprod_cam', '1'); clearInterval(hintT); hintT = setInterval(hints, 400);
+    } catch (e) { $('phTxt').textContent = t('Η κάμερα δεν άνοιξε εδώ. Πάτα το κουμπί λήψης για την κάμερα του κινητού.', 'The camera did not open here. Tap the shutter to use the phone camera.'); $('camOn').hidden = true }
+  }
+  $('camOn').onclick = camOn;
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt = { g: e.gamma, b: e.beta }; if (stream) $('level').hidden = false; const i = $('level').firstElementChild; i.style.left = Math.max(0, Math.min(108, 54 + e.gamma * 4)) + 'px' });
+  const probe = mk(48, 48), px = probe.getContext('2d', { willReadFrequently: true });
+  function hints() {
+    const v = $('vid'); if (!v.videoWidth) return; px.drawImage(v, 0, 0, 48, 48); const d = px.getImageData(0, 0, 48, 48).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; L /= 2304;
+    let m = '', ok = false;
+    if (tilt && Math.abs(tilt.g) > 4) m = t('Ίσιωσε το κινητό ↔', 'Level the phone ↔');
+    else if (tilt && tilt.b != null && Math.abs(tilt.b - 85) > 18) m = t('Κράτα το κινητό όρθιο, στο ύψος του προϊόντος', 'Hold the phone upright, at product height');
+    else if (L < 70) m = t('Λίγο φως — πήγαινε πιο κοντά στο παράθυρο', 'Too dark — move closer to the window');
+    else if (L > 235) m = t('Πολύ φως — λίγο πιο μακριά από το φως', 'Too bright — move a bit away from the light');
+    else { m = t('Ίσια · φως καλό', 'Level · good light'); ok = true }
+    const h = $('hint'); h.hidden = false; h.textContent = m; h.className = 'hint' + (ok ? ' ok' : '');
+  }
+  function grab() { const v = $('vid'); const c = mk(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0); return c }
+  $('shutter').onclick = () => { if (stream && $('vid').videoWidth) run([grab()]); else $('fCam').click() };
+  $('fCam').onchange = e => { if (e.target.files.length) run([...e.target.files]); e.target.value = '' };
+  $('fLib').onchange = e => { if (e.target.files.length) run([...e.target.files]); e.target.value = '' };
+
+  /* ---------- cut-out models (same as Foodfoto Cam) ---------- */
+  const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js', AIM = 'studioludens/birefnet-lite-512';
+  const ORTV = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/', U2 = 'https://huggingface.co/BritishWerewolf/U-2-Netp/resolve/main/onnx/model.onnx';
+  const aiP = {}; let u2P = null;
+  function loadAI(dev) { if (!aiP[dev]) aiP[dev] = (async () => { const T = await import(TJS); T.env.allowLocalModels = false; return T.pipeline('background-removal', AIM, { device: dev, dtype: 'fp16' }) })().catch(e => { delete aiP[dev]; throw e }); return aiP[dev] }
+  function loadU2() { if (!u2P) u2P = (async () => { const ort = await import(ORTV + 'ort.wasm.min.mjs'); ort.env.wasm.wasmPaths = ORTV; ort.env.wasm.numThreads = 1; const s = await ort.InferenceSession.create(U2, { executionProviders: ['wasm'] }); return { ort, s } })().catch(e => { u2P = null; throw e }); return u2P }
+  async function runU2(src) {
+    const { ort, s } = await loadU2(), Z = 320, c = mk(Z, Z), x = c.getContext('2d'); x.drawImage(src, 0, 0, Z, Z);
+    const p = x.getImageData(0, 0, Z, Z).data, f = new Float32Array(3 * Z * Z), m = [.485, .456, .406], sd = [.229, .224, .225];
+    for (let i = 0; i < Z * Z; i++) for (let k = 0; k < 3; k++) f[k * Z * Z + i] = (p[i * 4 + k] / 255 - m[k]) / sd[k];
+    const o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, Z, Z]) }), y = o[s.outputNames[0]].data;
+    let mn = Infinity, mx = -Infinity; for (const v of y) { if (v < mn) mn = v; if (v > mx) mx = v } const d = new Float32Array(Z * Z), r = (mx - mn) || 1; for (let i = 0; i < Z * Z; i++) d[i] = (y[i] - mn) / r;
+    return { d, w: Z, h: Z };
+  }
+  let gpu = null; async function hasGpu() { if (gpu === null) { try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()) } catch (e) { gpu = false } } return gpu }
+  async function aiMask(c) {
+    if (window.__ffMask) return window.__ffMask(c); /* test hook only */
+    let res = null, err = null;
+    if (!MOBILE) for (const dev of (await hasGpu()) ? ['webgpu', 'wasm'] : ['wasm']) {
+      try { const seg = await loadAI(dev), out = await seg(c), w = out.width, h = out.height, ch = out.channels || 4, s = out.data, d = new Float32Array(w * h); for (let i = 0; i < w * h; i++) d[i] = s[i * ch + ch - 1] / 255; res = { d, w, h }; break } catch (e) { err = e }
+    }
+    if (!res) { try { res = await runU2(c) } catch (e) { err = e } }
+    if (!res) throw err || new Error('cut-out');
+    return res;
+  }
+
+  /* ---------- cut-out → straighten → auto light ---------- */
+  async function cutOut(im) {
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.min(1, 2000 / Math.max(iw, ih)), W = Math.round(iw * k), H = Math.round(ih * k);
+    const src = mk(W, H), sx = src.getContext('2d', { willReadFrequently: true }); sx.imageSmoothingQuality = 'high'; sx.drawImage(im, 0, 0, W, H);
+    const k2 = Math.min(1, 1024 / Math.max(W, H)), sm = mk(W * k2, H * k2); sm.getContext('2d').drawImage(src, 0, 0, sm.width, sm.height);
+    const r = await aiMask(sm);
+    const mc = mk(r.w, r.h), mx = mc.getContext('2d'), md = mx.createImageData(r.w, r.h); for (let i = 0; i < r.w * r.h; i++) { md.data[i * 4] = Math.round(r.d[i] * 255); md.data[i * 4 + 3] = 255 } mx.putImageData(md, 0, 0);
+    const big = mk(W, H), bx = big.getContext('2d', { willReadFrequently: true }); bx.imageSmoothingQuality = 'high'; bx.drawImage(mc, 0, 0, W, H);
+    const A = bx.getImageData(0, 0, W, H).data, P = sx.getImageData(0, 0, W, H), p = P.data;
+    const bs = [[], [], []], step = Math.max(2, Math.round((W + H) / 400)), smp = (x, y) => { const i = (y * W + x) * 4; bs[0].push(p[i]); bs[1].push(p[i + 1]); bs[2].push(p[i + 2]) };
+    for (let x = 0; x < W; x += step) { smp(x, 2); smp(x, H - 3) } for (let y = 0; y < H; y += step) { smp(2, y); smp(W - 3, y) }
+    const med = a => { a.sort((u, v) => u - v); return a[a.length >> 1] }, B = bs.map(med);
+    let dev = 0; for (let i = 0; i < bs[0].length; i++) dev += Math.abs(bs[0][i] - B[0]) + Math.abs(bs[1][i] - B[1]) + Math.abs(bs[2][i] - B[2]); dev /= bs[0].length;
+    const plain = dev < 28; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+      const a0 = A[i] / 255; let a;
+      if (a0 <= .03) a = 0; else if (a0 >= .97) a = 1;
+      else if (plain) { const d = Math.abs(p[i] - B[0]) + Math.abs(p[i + 1] - B[1]) + Math.abs(p[i + 2] - B[2]); a = Math.min(1, Math.max(0, (d - dev - 10) / 45)); if (a0 > .6) a = Math.max(a, (a0 - .6) * 2.5) }
+      else a = Math.min(1, Math.max(0, (a0 - .3) / .4));
+      if (plain && a > .05 && a < 1) for (let c = 0; c < 3; c++) p[i + c] = Math.min(255, Math.max(0, Math.round((p[i + c] - (1 - a) * B[c]) / a)));
+      p[i + 3] = Math.round(a * 255);
+      if (a > .3) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+    }
+    if (x1 < 0) throw new Error(t('Δεν βρέθηκε προϊόν στη φωτογραφία.', 'No product found in the photo.'));
+    sx.putImageData(P, 0, 0);
+    let cut = crop(src, x0, y0, x1, y1);
+    if (st.auto) { cut = straighten(cut); autoLight(cut) }
+    return { cut, plain };
+  }
+  function crop(c, x0, y0, x1, y1) { const o = mk(x1 - x0 + 5, y1 - y0 + 5); o.getContext('2d').drawImage(c, -x0 + 2, -y0 + 2); return o }
+  function bboxOf(c) { const W = c.width, H = c.height, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0, i = 3; y < H; y++) for (let x = 0; x < W; x++, i += 4) if (d[i] > 76) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } return x1 < 0 ? null : [x0, y0, x1, y1] }
+  /* free straighten: the product's main axis from its shape; tall things only, up to 12° */
+  function straighten(c) {
+    const W = c.width, H = c.height, s = Math.max(1, Math.round(Math.max(W, H) / 300)), d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    let n = 0, mx = 0, my = 0; for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) if (d[(y * W + x) * 4 + 3] > 127) { n++; mx += x; my += y }
+    if (n < 50) return c; mx /= n; my /= n; let a = 0, b = 0, cc = 0;
+    for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) if (d[(y * W + x) * 4 + 3] > 127) { const dx = x - mx, dy = y - my; a += dx * dx; b += dy * dy; cc += dx * dy }
+    const l1 = (a + b) / 2 + Math.sqrt(((a - b) / 2) ** 2 + cc * cc), l2 = (a + b) / 2 - Math.sqrt(((a - b) / 2) ** 2 + cc * cc);
+    if (l2 <= 0 || l1 / l2 < 1.8 || b < a) return c;
+    const ang = Math.atan2(l1 - a, cc) * 180 / Math.PI, tiltDeg = ang > 0 ? ang - 90 : ang + 90;
+    if (Math.abs(tiltDeg) < .6 || Math.abs(tiltDeg) > 12) return c;
+    const r = -tiltDeg * Math.PI / 180, cs = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r)), o = mk(W * cs + H * sn, W * sn + H * cs), ox = o.getContext('2d');
+    ox.imageSmoothingQuality = 'high'; ox.translate(o.width / 2, o.height / 2); ox.rotate(r); ox.drawImage(c, -W / 2, -H / 2);
+    const bb = bboxOf(o); return bb ? crop(o, ...bb) : c;
+  }
+  /* free light: lift an under-exposed product (levels on luminance, colours kept) */
+  function autoLight(c) {
+    const x = c.getContext('2d', { willReadFrequently: true }), D = x.getImageData(0, 0, c.width, c.height), p = D.data, h = new Uint32Array(256); let n = 0;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200) { h[Math.round(.3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2])]++; n++ }
+    if (n < 100) return; let s = 0, hi = 255, lo = 0; for (let v = 0; v < 256; v++) { s += h[v]; if (s >= n * .005 && !lo) lo = v; if (s >= n * .995) { hi = v; break } }
+    const g = Math.min(1.45, Math.max(1, 246 / Math.max(hi, 1))); if (g < 1.03) return;
+    const L = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) L[v] = Math.round(255 * Math.pow(Math.min(1, v * g / 255), .97));
+    for (let i = 0; i < p.length; i += 4) { p[i] = L[p[i]]; p[i + 1] = L[p[i + 1]]; p[i + 2] = L[p[i + 2]] } x.putImageData(D, 0, 0);
+  }
+
+  /* ---------- layout & composition ---------- */
+  let lockRect = null; /* in the locked series: the product height share and base line of the first product */
+  function rectOf(cut, W, H) {
+    const m = st.mar / 100, refl = st.shd === 'refl' ? .16 : 0, iw = W * (1 - 2 * m), ih = H * (1 - 2 * m) * (1 - refl);
+    const s = Math.min(iw / cut.width, ih / cut.height), w = cut.width * s, h = cut.height * s, x = (W - w) / 2;
+    const y = st.pos === 'base' ? H * (1 - m) - H * (1 - 2 * m) * refl - h : H * m + (ih - h) / 2;
+    return { x, y, w, h };
+  }
+  function shadow(x, R) {
+    const cx = R.x + R.w / 2, by = R.y + R.h;
+    const e = (a, rx, ry, oy) => { x.save(); x.translate(cx, by + oy); x.scale(1, ry / rx); const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.55, `rgba(0,0,0,${a * .35})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, 7); x.fill(); x.restore() };
+    e(.22, R.w * .58, Math.max(4, R.w * .075), -R.w * .01); e(.35, R.w * .38, Math.max(2, R.w * .024), -R.w * .004);
+  }
+  function reflection(x, cut, R) {
+    const rh = R.h * .35, c = mk(R.w, rh), cx = c.getContext('2d'); cx.save(); cx.translate(0, R.h); cx.scale(1, -1); cx.drawImage(cut, 0, 0, R.w, R.h); cx.restore();
+    const g = cx.createLinearGradient(0, 0, 0, rh); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.globalCompositeOperation = 'destination-in'; cx.fillStyle = g; cx.fillRect(0, 0, R.w, rh);
+    x.drawImage(c, R.x, R.y + R.h + 1);
+  }
+  function composeFree(cut, W, H) {
+    const c = mk(W, H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
+    const R = rectOf(cut, W, H); if (st.shd === 'soft') shadow(x, R); else if (st.shd === 'refl') reflection(x, cut, R);
+    x.drawImage(cut, R.x, R.y, R.w, R.h); return c;
+  }
+  function bare(cut, W, H) { const c = mk(W, H), x = c.getContext('2d'); x.fillStyle = st.bg; x.fillRect(0, 0, W, H); const R = rectOf(cut, W, H); x.drawImage(cut, R.x, R.y, R.w, R.h); return c }
+  /* the real product takes only the AI's soft light: gain = blur(AI) / blur(real), kept gentle */
+  function shadeTransfer(cut, ai, R) {
+    const w = Math.round(R.w), h = Math.round(R.h), P = mk(w, h), px = P.getContext('2d', { willReadFrequently: true }); px.imageSmoothingQuality = 'high'; px.drawImage(cut, 0, 0, w, h);
+    const sw = Math.max(8, Math.round(w / 40)), sh = Math.max(8, Math.round(h / 40)), a = mk(sw, sh), b = mk(sw, sh), ax = a.getContext('2d', { willReadFrequently: true }), bx = b.getContext('2d', { willReadFrequently: true });
+    ax.imageSmoothingQuality = bx.imageSmoothingQuality = 'high'; ax.drawImage(ai, R.x, R.y, R.w, R.h, 0, 0, sw, sh); bx.drawImage(P, 0, 0, sw, sh);
+    const ad = ax.getImageData(0, 0, sw, sh).data, bd = bx.getImageData(0, 0, sw, sh).data, G = mk(sw, sh), gx = G.getContext('2d', { willReadFrequently: true }), gd = gx.createImageData(sw, sh);
+    for (let i = 0; i < ad.length; i += 4) { const al = bd[i + 3] / 255; for (let k = 0; k < 3; k++) { let g = 1; if (al > .6) { const rv = bd[i + k] / al; g = (ad[i + k] + 4) / (rv + 4); g = 1 + (Math.min(1.35, Math.max(.75, g)) - 1) * .8 } gd.data[i + k] = Math.round(g * 127.5) } gd.data[i + 3] = 255 }
+    gx.putImageData(gd, 0, 0); const GB = mk(w, h), gbx = GB.getContext('2d', { willReadFrequently: true }); gbx.imageSmoothingQuality = 'high'; gbx.drawImage(G, 0, 0, w, h);
+    const g = gbx.getImageData(0, 0, w, h).data, D = px.getImageData(0, 0, w, h), p = D.data;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3]) for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, p[i + k] * g[i + k] / 127.5);
+    px.putImageData(D, 0, 0); return P;
+  }
+  function whiten(c) { if (!isWhite()) return; const x = c.getContext('2d', { willReadFrequently: true }), D = x.getImageData(0, 0, c.width, c.height), p = D.data; for (let i = 0; i < p.length; i += 4) if (p[i] > 238 && p[i + 1] > 238 && p[i + 2] > 238) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(D, 0, 0) }
+  let seriesRef = null;
+  function aiPrompt(angle, withRef) {
+    const bg = isWhite() ? 'a seamless pure white studio background (#FFFFFF) edge to edge' : `a seamless plain studio background of exactly this colour: ${st.bg}`;
+    const shd = st.shd === 'refl' ? 'a soft natural contact shadow and a subtle soft reflection on a glossy acrylic surface of the same colour' : st.shd === 'none' ? 'no visible shadow' : 'a soft natural contact shadow directly under the product';
+    const keep = angle
+      ? 'Show the SAME product straight from the front, at eye level, perfectly upright, with vertical sides (correct the camera perspective and tilt). Keep its shape, label design, all text, logos and colours exactly the same, letter by letter. Keep it centred at the same size.'
+      : 'Do NOT change the product: same shape, same size, same position in the frame, same label, same text, same colours.';
+    const ref = withRef ? ' The second image is the approved first photo of this catalogue series: match its background, light direction, shadow and overall look exactly.' : '';
+    return `Professional e-commerce product packshot for an online shop catalogue, shot in a professional studio. ${cat().ai} ${keep} Make ${bg}, soft even studio light from large softboxes, ${shd}. True-to-life colours, crisp sharp label.${ref} No props, no added text, no logos, no watermark, no people, no hands.`;
+  }
+  async function aiRun(cut, W, H, angle) {
+    const sc = 1024 / Math.max(W, H), B = bare(cut, W * sc, H * sc);
+    const parts = [{ text: aiPrompt(angle, !!(st.lock && seriesRef)) }, { inlineData: { mimeType: 'image/jpeg', data: B.toDataURL('image/jpeg', .9).split(',')[1] } }];
+    if (st.lock && seriesRef) parts.push({ inlineData: { mimeType: 'image/jpeg', data: seriesRef.split(',')[1] } });
+    const model = get('ffcam_ai_model') || 'gemini-nano-banana-2.1';
+    const j = await callGemini(model === 'gemini-3-pro-image' && !own() ? 'gemini-nano-banana-2.1' : model, { contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: st.fmt, imageSize: '2K' } } });
+    let u = null; for (const c of j.candidates || []) for (const p of (c.content && c.content.parts) || []) { const d = p.inlineData || p.inline_data; if (d && d.data) u = 'data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data }
+    if (!u) throw new Error(t('Το AI δεν έστειλε εικόνα.', 'The AI sent no image.'));
+    put('ffcam_ai_count', String(+(get('ffcam_ai_count') || 0) + 1));
+    const im = await loadImg(u), c = mk(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); whiten(c);
+    if (!angle) { const R = rectOf(cut, W, H); x.drawImage(shadeTransfer(cut, c, R), R.x, R.y, R.w, R.h) }
+    return c;
+  }
+
+  /* ---------- run ---------- */
+  const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(t('Δεν ανοίγει η εικόνα.', 'Cannot open the image.'))); if (src instanceof Blob) { const u = URL.createObjectURL(src); i.src = u } else i.src = src });
+  const busy = m => { $('busy').hidden = !m; if (m) $('busyT').textContent = m };
+  const series = []; let cur = null, queue = [];
+  function fname(n) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.jpg` }
+  async function make(srcCanvasOrFile) {
+    const im = srcCanvasOrFile instanceof HTMLCanvasElement ? srcCanvasOrFile : await loadImg(srcCanvasOrFile);
+    busy(t('Κόβω το προϊόν…', 'Cutting out the product…')); await new Promise(r => setTimeout(r, 30));
+    const { cut, plain } = await cutOut(im), [W, H] = FMT[st.fmt];
+    let out = null, note = '', ai = false;
+    if ((st.ai || st.ang) && hasCode()) {
+      busy(st.ang ? t('✨ Το AI ισιώνει τη γωνία… (15–40″)', '✨ The AI is fixing the angle… (15–40 s)') : t('✨ AI φως στούντιο… (15–40″)', '✨ AI studio light… (15–40 s)'));
+      try { out = await aiRun(cut, W, H, st.ang); ai = true; if (st.ang) note = t('⚠️ Το AI ξαναζωγράφισε το προϊόν — έλεγξε την ετικέτα.', '⚠️ The AI redrew the product — check the label.') }
+      catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε χωρίς AI.', ' — made without AI.') }
+    }
+    if (!out) out = composeFree(cut, W, H);
+    if (!plain) note = (note ? note + ' ' : '') + t('Συμβουλή: σε απλό λευκό φόντο το κόψιμο βγαίνει πιο καθαρό.', 'Tip: on a plain white background the cut-out is cleaner.');
+    if (st.lock && ai && !seriesRef) { const r = mk(768 * W / Math.max(W, H), 768 * H / Math.max(W, H)); r.getContext('2d').drawImage(out, 0, 0, r.width, r.height); seriesRef = r.toDataURL('image/jpeg', .85) }
+    const blob = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .92));
+    return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ang };
+  }
+  async function run(srcs) {
+    if (srcs.length > 1) { /* library batch: everything straight into the series */
+      let ok = 0, err = ''; for (let i = 0; i < srcs.length; i++) { try { busy(t(`Προϊόν ${i + 1} από ${srcs.length}…`, `Product ${i + 1} of ${srcs.length}…`)); const r = await make(srcs[i]); series.push(Object.assign(r, { name: fname(series.length + 1) })); ok++ } catch (e) { err = e.message } }
+      busy(null); serUi(); openSer(); $('serSt').textContent = t(`Μπήκαν ${ok} προϊόντα.`, `${ok} products added.`) + (err ? ' ' + err : ''); return;
+    }
+    try { cur = await make(srcs[0]); cur.src = srcs[0]; busy(null); showRes() }
+    catch (e) { busy(null); alert(e.message || String(e)) }
+  }
+  function showRes() {
+    $('shoot').hidden = true; $('result').hidden = false; $('resImg').src = cur.url;
+    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${st.bg.toUpperCase()}${cur.ai ? ' · ✨ AI' : ''}`;
+    $('resNote').textContent = cur.note || ''; $('resNote').className = 'note' + (cur.angle ? ' warn' : '');
+  }
+  function backToShoot() { $('result').hidden = true; $('shoot').hidden = false; if (!stream && get('ffprod_cam') === '1') camOn() }
+  $('saveNext').onclick = async () => {
+    if (!cur) return; const name = fname(series.length + 1), f = new File([cur.blob], name, { type: 'image/jpeg' });
+    series.push(Object.assign(cur, { name })); serUi(); const item = cur; cur = null;
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }) } catch (e) { if (e && e.name !== 'AbortError') dl(f, name) } }
+    else dl(item.blob, name);
+    backToShoot();
+  };
+  $('redo').onclick = () => { if (cur) URL.revokeObjectURL(cur.url); cur = null; backToShoot() };
+
+  /* ---------- series ---------- */
+  function serUi() { $('serN').textContent = $('serN2').textContent = series.length; $('serGrid').innerHTML = series.map((s, i) => `<figure><img src="${s.url}" alt=""><button data-x="${i}" aria-label="✕">✕</button><figcaption>${esc(s.name)}${s.ai ? ' ✨' : ''}</figcaption></figure>`).join('') }
+  const openSer = () => { $('serSheet').hidden = false };
+  $('serBtn').onclick = $('serBtn2').onclick = openSer;
+  $('serGrid').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const s = series.splice(+b.dataset.x, 1)[0]; if (s) URL.revokeObjectURL(s.url); series.forEach((s, i) => s.name = fname(i + 1)); serUi() };
+  $('serAll').onclick = async () => {
+    if (!series.length) return; const F = series.map(s => new File([s.blob], s.name, { type: 'image/jpeg' }));
+    if (navigator.canShare && navigator.canShare({ files: F })) { try { await navigator.share({ files: F }) } catch (e) { if (e && e.name !== 'AbortError') zipDl(F) } } else zipDl(F);
+  };
+  $('serZip').onclick = () => { if (series.length) zipDl(series.map(s => new File([s.blob], s.name, { type: 'image/jpeg' }))) };
+  $('serNew').onclick = () => { if (series.length && !confirm(t('Να ξεκινήσει νέα σειρά; Η τωρινή θα σβηστεί από εδώ.', 'Start a new series? The current one will be cleared here.'))) return; series.splice(0).forEach(s => URL.revokeObjectURL(s.url)); seriesRef = null; serUi(); $('serSheet').hidden = true };
+  function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000) }
+  async function zipDl(F) { dl(await zip(F), ((st.pre || 'products').trim() || 'products') + '.zip'); $('serSt').textContent = t(`✓ ZIP με ${F.length} φωτογραφίες.`, `✓ ZIP with ${F.length} photos.`) }
+  const CRC = (() => { const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0 } return T })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0 };
+  async function zip(F) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0; const N = new Date(), dt = (N.getHours() << 11) | (N.getMinutes() << 5) | (N.getSeconds() >> 1), dd = ((N.getFullYear() - 1980) << 9) | ((N.getMonth() + 1) << 5) | N.getDate();
+    for (const f of F) {
+      const d = new Uint8Array(await f.arrayBuffer()), n = enc.encode(f.name), c = crc32(d);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+      parts.push(h.buffer, n, d);
+      const e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(12, dt, true); e.setUint16(14, dd, true); e.setUint32(16, c, true); e.setUint32(20, d.length, true); e.setUint32(24, d.length, true); e.setUint16(28, n.length, true); e.setUint32(42, off, true);
+      cen.push(e.buffer, n); off += 30 + n.length + d.length;
+    }
+    const cs = cen.reduce((s, b) => s + b.byteLength, 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, F.length, true); end.setUint16(10, F.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, end.buffer], { type: 'application/zip' });
+  }
+
+  /* ---------- settings sheet ---------- */
+  const BGS = [['#ffffff', t('Λευκό', 'White')], ['#f2f2f2', t('Γκρι', 'Grey')], ['#f4efe6', t('Κρεμ', 'Cream')], ['#111111', t('Μαύρο', 'Black')]];
+  const SEG = { sShd: ['shd', [['none', t('Καμία', 'None')], ['soft', t('Απαλή', 'Soft')], ['refl', t('Αντανάκλαση', 'Reflection')]]], sFmt: ['fmt', [['1:1', '2000×2000'], ['4:5', '1600×2000'], ['3:4', '1500×2000']]], sPos: ['pos', [['base', t('Ίδια βάση', 'Same base')], ['center', t('Κέντρο', 'Centred')]]] };
+  function setUi() {
+    const custom = !BGS.some(b => b[0] === st.bg);
+    $('sBg').innerHTML = BGS.map(([k, n]) => `<button data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background:${k}"></i>${n}</button>`).join('') + `<label style="${custom ? 'outline:2px solid #1a1815' : ''}"><i style="width:22px;height:22px;border-radius:50%;display:block;margin:0 auto 3px;border:1px solid #cfc8bc;background:${custom ? st.bg : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>${t('Άλλο', 'Other')}<input type="color" id="sBgC" value="${st.bg}"></label>`;
+    $('sBgC').onchange = e => { st.bg = e.target.value.toLowerCase(); changed() };
+    for (const id in SEG) { const [k, L] = SEG[id]; $(id).innerHTML = L.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; changed() } } }
+    $('sAi').checked = st.ai; $('sAng').checked = st.ang; $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
+    $('ver').textContent = `Foodfoto Product v${VER} · build ${BUILD} · by Lambros Kazan`;
+  }
+  function catUi() {
+    $('cats').innerHTML = CATS.map(c => `<button data-c="${c.k}" aria-pressed="${st.cat === c.k}"><span>${c.ic}</span>${c.n}</button>`).join('');
+    $('catTip').textContent = cat().tip;
+  }
+  $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set); seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
+  function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
+  $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
+  $('sAi').onchange = e => { st.ai = e.target.checked; changed() }; $('sAng').onchange = e => { st.ang = e.target.checked; changed() };
+  $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
+  $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
+  $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1)); serUi() };
+  $('setBtn').onclick = $('setBtn2').onclick = () => { setUi(); $('setSheet').hidden = false };
+  document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) s.hidden = true }));
+
+  setUi(); catUi(); serUi(); gate();
+  if (hasCode() && get('ffprod_cam') === '1' && !MOBILE) camOn();
+  window.FFProduct = { VER, BUILD, _test: { cutOut, straighten, composeFree, shadeTransfer, st, series } };
+})();

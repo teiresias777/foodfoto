@@ -1,7 +1,11 @@
 # foodfoto
 foodfoto
 
+## Foodfoto Product · changelog
+- **v1.01 · build 20261220.0145** — New separate app at www.foodfoto.gr/product/ (locked with the AI Studio access code for now; opened from Foodfoto Cam). Product type first (Pharmacy, Cosmetics, Drinks · wine, Food · jars, Fashion · bags, Jewellery, Other), each with its own ready settings and shooting tip, white background by default. Camera with guide frame, level and light hints → cut-out on the device → free auto light + straighten → optional ✨ AI studio light (real product kept, only soft light transferred, labels exact) or ✨ AI angle correction (check the label) → «Save & next». Series lock (same size, position, shadow, light; first AI result is the reference), series view with Save all / ZIP. Settings: background colour (free), shadow, size, position, margin, file names.
+
 ## Foodfoto Cam · changelog
+- **beta v2.63 · build 20261220.0150** — The Product card (start screen) and the Product tile in AI Studio now open the new Foodfoto Product app.
 - **beta v2.62 · build 20261220.0135** — AI Studio v2.49: «Pick a style» has two rows — 🍽 Food (our scenes) on top and 📦 Product below (White e-shop, White reflection, Grey studio, Black premium: plain studio backgrounds only, no food scenes, with a product prompt that keeps label and text exact), plus a «No AI: Product Studio» tile.
 - **beta v2.61 · build 20261220.0125** — New **📦 Product Studio** (Product Studio v1.02), its own light screen opened from a card on the start screen (hidden test, only where AI Studio is on): products cut out on the device and placed on a plain colour (white default, light grey, cream, black or any colour; no AI credits), centred or on the same base line, soft shadow or reflection, margin slider, sizes 2000×2000 / 1600×2000 / 1500×2000; many photos at once with the same look; save all or download a ZIP; optional ✨ Studio look with AI (1 credit per product) where the real product is put back on top so labels never change.
 - **v2.40 · build 20261214.2335** — Voice guide removed from the app (the code is kept in cam/v2-voice.js for later).

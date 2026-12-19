@@ -176,7 +176,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
     $('xsReady').innerHTML = `<div class="xsRowL">🍽 Food</div><div class="xsTiles">` + READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(../cam/bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
       `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button></div>` +
       `<div class="xsRowL">📦 Product</div><div class="xsTiles">` + PREADY.map(([n, , bg], i) => `<button data-r="p${i}" aria-pressed="${st.setup == null && st.ready === 'p' + i}"><i style="background:${bg};border:1px solid rgba(255,255,255,.15)"></i>${n}</button>`).join('') +
-      ($('pdOpen') ? `<button data-r="ps"><i style="background:#f7f6f3;color:#1a1815">📦</i>${t('Χωρίς AI: Product Studio', 'No AI: Product Studio')}</button>` : '') + `</div>`;
+      ($('pdOpen') ? `<button data-r="ps"><i style="background:#f7f6f3;color:#1a1815">📦</i>${t('Εφαρμογή Foodfoto Product ↗', 'Foodfoto Product app ↗')}</button>` : '') + `</div>`;
     $('xsPrompt').hidden = st.ready !== 'c';
   }
   const USES = [['menu', '📋', t('Μενού / delivery', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
