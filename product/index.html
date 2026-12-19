@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f7f6f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Foodfoto Product">
-<!-- Foodfoto Product v1.03 · build 20261220.0140 · by Lambros Kazan -->
+<!-- Foodfoto Product v1.04 · build 20261220.0145 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -52,6 +52,13 @@ button,input,select{font:inherit;color:inherit}
 .cats button span{font-size:17px}
 .cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctip{font-size:12px;color:var(--mut);margin:4px 2px 0;min-height:1.3em}
+/* levels */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.tiers button,#sAi button{display:grid;gap:1px;justify-items:center;min-height:50px;border-radius:12px;border:1px solid #d8d2c7;background:#fff;cursor:pointer;padding:4px;line-height:1.2}
+.tiers b,#sAi b{font-size:14px}.tiers small,#sAi small{font-size:12px;color:var(--mut)}
+.tiers button[aria-pressed=true],#sAi button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tiers button[aria-pressed=true] small,#sAi button[aria-pressed=true] small{color:#d8d2c7}
+#sAi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 /* result */
 .res{flex:1;margin:8px 0;display:grid;place-items:center;min-height:0}
 .res img{max-width:100%;max-height:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
@@ -110,6 +117,8 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
     <span class="pill" id="credits"></span><span class="pill" id="serBtn">🗂 <b id="serN">0</b></span></div>
   <div class="cats" id="cats"></div>
   <div class="ctip" id="catTip"></div>
+  <div class="tiers" id="tiers"></div>
+  <div class="ctip" id="tierTxt" style="margin-top:2px"></div>
   <div class="vf" id="vf">
     <video id="vid" playsinline muted autoplay hidden></video>
     <div class="ph" id="ph"><div style="font-size:40px">📷</div><div id="phTxt">Βάλε το προϊόν μπροστά σε λευκό χαρτί ή τοίχο, με φως από παράθυρο.</div><button class="btn pri" id="camOn">Άνοιξε την κάμερα</button></div>
@@ -142,7 +151,7 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <h3><span data-t="set">Ρυθμίσεις</span><button class="ib" data-close>✕</button></h3>
   <div class="lbl" data-t="outL">Αρχείο</div><div class="seg" id="sOut"></div>
   <div class="lbl" data-t="bgL">Φόντο (για JPG, δωρεάν)</div><div class="seg" id="sBg"></div>
-  <div class="lbl">✨ AI</div><div class="seg" id="sAi"></div><p class="note" id="sAiN" style="text-align:left"></p>
+  <div class="lbl" data-t="lvlL">Επίπεδο · τιμή</div><div class="seg" id="sAi"></div><p class="note" id="sAiN" style="text-align:left"></p>
   <label class="tog"><span><b data-t="autoL">Αυτόματο φως &amp; ίσιωμα (δωρεάν)</b><small data-t="autoS">Φωτίζει ένα σκοτεινό προϊόν και ισιώνει μικρή κλίση, χωρίς AI.</small></span><input type="checkbox" id="sAuto"></label>
   <label class="tog"><span><b data-t="lockL">🔒 Κλείδωμα σειράς</b><small data-t="lockS">Όλα τα προϊόντα βγαίνουν με το ίδιο μέγεθος, θέση, σκιά και φως με το πρώτο.</small></span><input type="checkbox" id="sLock"></label>
   <div class="lbl" data-t="shdL">Σκιά</div><div class="seg" id="sShd"></div>
@@ -162,6 +171,6 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <p class="note" data-t="serNote">Η σειρά κρατιέται όσο είναι ανοιχτή η σελίδα.</p>
 </div></div>
 
-<script src="app.js?v=103"></script>
+<script src="app.js?v=104"></script>
 </body>
 </html>

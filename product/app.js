@@ -1,4 +1,7 @@
-/* Foodfoto Product · v1.03 · build 20261220.0140
+/* Foodfoto Product · v1.04 · build 20261220.0145
+   v1.04: three clear levels on the camera screen with their price — Free (0), Simple ✨ (1 credit: AI light, real label),
+   Premium ✨✨ (1 credit: AI redoes light, angle, clean-up); tighter edges on the AI cut-out; no plain-background tip after Premium.
+   (was v1.03 · build 20261220.0140)
    v1.03: ✨ Full no longer lets the AI draw studio gear: the AI picture is cut out again on the phone, so only the product is
    kept; output as transparent PNG (default) or JPG on white.
    (was v1.02 · build 20261220.0135) · by Lambros Kazan — all rights reserved
@@ -14,7 +17,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.03', BUILD = '20261220.0140';
+  const VER = '1.04', BUILD = '20261220.0145';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -28,7 +31,7 @@
   /* ---------- text ---------- */
   const TX = {
     lockTxt: 'Product photos on a clean white background. For now with an access code only.', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
-    outL: 'File', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
+    outL: 'File', lvlL: 'Level · price', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
     lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
     preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
@@ -80,7 +83,7 @@
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
     return j;
   }
-  function gate() { const ok = hasCode(); $('lock').hidden = ok; $('shoot').hidden = !ok; if (ok) { creditsUi(); balance() } }
+  function gate() { const ok = hasCode(); $('lock').hidden = ok; $('shoot').hidden = !ok; if (ok) { creditsUi(); tierUi(); balance() } }
   $('codeOk').onclick = () => { const v = $('code').value.trim(); if (v.length < 10) { $('lockSt').textContent = t('Λάθος κωδικός.', 'Wrong code.'); return } if (/^AIza/.test(v)) put('ffcam_gkey', v); else put('ffcam_ai_tok', v); put('ffcam_ai', '1'); gate() };
 
   /* ---------- camera ---------- */
@@ -157,6 +160,7 @@
       else if (plain) { const d = Math.abs(p[i] - B[0]) + Math.abs(p[i + 1] - B[1]) + Math.abs(p[i + 2] - B[2]); a = Math.min(1, Math.max(0, (d - dev - 10) / 45)); if (a0 > .6) a = Math.max(a, (a0 - .6) * 2.5) }
       else a = Math.min(1, Math.max(0, (a0 - .3) / .4));
       if (plain && a > .05 && a < 1) for (let c = 0; c < 3; c++) p[i + c] = Math.min(255, Math.max(0, Math.round((p[i + c] - (1 - a) * B[c]) / a)));
+      if (noAuto && a < 1) a = a * a; /* AI result: tighter edge, no light rim */
       p[i + 3] = Math.round(a * 255);
       if (a > .3) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
     }
@@ -289,15 +293,15 @@
     let out = null, note = '', ai = false;
     if (st.ai !== 'off' && hasCode()) {
       const full = st.ai === 'full';
-      busy(full ? t('✨ Το AI φτιάχνει φως, γωνία και καθάρισμα… (20–60″)', '✨ The AI is fixing light, angle and clean-up… (20–60 s)') : t('✨ AI φως στούντιο… (15–40″)', '✨ AI studio light… (15–40 s)'));
+      busy(full ? t('✨✨ Premium: φως, γωνία και καθάρισμα… (20–60″)', '✨✨ Premium: light, angle and clean-up… (20–60 s)') : t('✨ Απλό: φως στούντιο… (15–40″)', '✨ Simple: studio light… (15–40 s)'));
       try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
-      catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε χωρίς AI.', ' — made without AI.') }
+      catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε δωρεάν, χωρίς AI (καμία χρέωση).', ' — made free, without AI (no charge).') }
     }
     const png = st.out === 'png';
     if (out && out.bg && !png) out = out.bg;
     else if (out && out.R && png) { const o = mk(W, H); o.getContext('2d').drawImage(out.cut, out.R.x, out.R.y, out.R.w, out.R.h); out = o }
     else { const pc = (out && out.cut) || cut; out = png ? onClear(pc, W, H) : composeFree(pc, W, H) }
-    if (!plain) note = (note ? note + ' ' : '') + t('Συμβουλή: σε απλό λευκό φόντο το κόψιμο βγαίνει πιο καθαρό.', 'Tip: on a plain white background the cut-out is cleaner.');
+    if (!plain && !(ai && st.ai === 'full')) note = (note ? note + ' ' : '') + t('Συμβουλή: σε απλό λευκό φόντο το κόψιμο βγαίνει πιο καθαρό.', 'Tip: on a plain white background the cut-out is cleaner.');
     if (st.lock && ai && !seriesRef) { const r = mk(768 * W / Math.max(W, H), 768 * H / Math.max(W, H)), rx = r.getContext('2d'); rx.fillStyle = '#fff'; rx.fillRect(0, 0, r.width, r.height); rx.drawImage(out, 0, 0, r.width, r.height); seriesRef = r.toDataURL('image/jpeg', .85) }
     const blob = await new Promise(ok => out.toBlob(ok, png ? 'image/png' : 'image/jpeg', .92));
     return { blob, url: URL.createObjectURL(blob), ai, note, angle: ai && st.ai === 'full', png };
@@ -312,7 +316,7 @@
   }
   function showRes() {
     $('shoot').hidden = true; $('result').hidden = false; $('resImg').src = cur.url;
-    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${cur.png ? t('PNG χωρίς φόντο', 'PNG, no background') : 'JPG ' + st.bg.toUpperCase()}${cur.ai ? ' · ✨ AI' : ''}`;
+    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${cur.png ? t('PNG χωρίς φόντο', 'PNG, no background') : 'JPG ' + st.bg.toUpperCase()}${cur.ai ? (cur.angle ? ' · Premium ✨✨' : ' · ' + t('Απλό ✨', 'Simple ✨')) : ' · ' + t('Δωρεάν', 'Free')}`;
     $('resNote').textContent = cur.note || ''; $('resNote').className = 'note' + (cur.angle ? ' warn' : '');
   }
   function backToShoot() { $('result').hidden = true; $('shoot').hidden = false; if (!stream && get('ffprod_cam') === '1') camOn() }
@@ -361,7 +365,7 @@
     $('sBg').innerHTML = BGS.map(([k, n]) => `<button data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background:${k}"></i>${n}</button>`).join('') + `<label style="${custom ? 'outline:2px solid #1a1815' : ''}"><i style="width:22px;height:22px;border-radius:50%;display:block;margin:0 auto 3px;border:1px solid #cfc8bc;background:${custom ? st.bg : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>${t('Άλλο', 'Other')}<input type="color" id="sBgC" value="${st.bg}"></label>`;
     $('sBgC').onchange = e => { st.bg = e.target.value.toLowerCase(); changed() };
     for (const id in SEG) { const [k, L] = SEG[id]; $(id).innerHTML = L.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; changed() } } }
-    $('sAi').innerHTML = AIS.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st.ai === v}">${n}</button>`).join(''); $('sAiN').textContent = AIS.find(a => a[0] === st.ai)[2]; $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
+    tierUi(); $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
     $('ver').textContent = `Foodfoto Product v${VER} · build ${BUILD} · by Lambros Kazan`;
   }
   function catUi() {
@@ -371,9 +375,17 @@
   $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set); seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
   function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
   $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
-  const AIS = [['full', t('✨ Πλήρες', '✨ Full'), t('Το AI φτιάχνει φως, γωνία, προοπτική και καθάρισμα. 1 μονάδα. Έλεγχε την ετικέτα.', 'The AI fixes light, angle, perspective and clean-up. 1 credit. Check the label.')],
-    ['safe', t('✨ Ασφαλές', '✨ Safe'), t('Μόνο φως και σκιά από το AI· η ετικέτα μένει 100% η αληθινή (για φάρμακα). 1 μονάδα.', 'Only light and shadow from the AI; the label stays 100% real (for medicines). 1 credit.')],
-    ['off', t('Χωρίς AI', 'No AI'), t('Δωρεάν: κόψιμο, αυτόματο φως και ίσιωμα στο κινητό.', 'Free: cut-out, auto light and straighten on the phone.')]];
+  /* the three levels, with what each one does and costs (1 credit = 1 AI image, shown to customers);
+     with the owner's own key the real Google cost is shown instead: Simple ~$0.05, Premium (Pro model) ~$0.13 */
+  const AIS = [
+    ['off', t('Δωρεάν', 'Free'), () => t('0 μονάδες', '0 credits'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Χωρίς AI.', 'Cut-out, straighten and auto light on the phone. No AI.')],
+    ['safe', t('Απλό ✨', 'Simple ✨'), () => own() ? '~$0.05' : t('1 μονάδα', '1 credit'), t('Το AI βάζει φως και σκιά στούντιο. Η ετικέτα μένει 100% η αληθινή — σωστό για φάρμακα.', 'The AI adds studio light and shadow. The label stays 100% real — right for medicines.')],
+    ['full', 'Premium ✨✨', () => own() ? '~$0.13' : t('1 μονάδα', '1 credit'), t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.')]];
+  function tierUi() {
+    const h = AIS.map(([v, n, c]) => `<button data-v="${v}" aria-pressed="${st.ai === v}"><b>${n}</b><small>${c()}</small></button>`).join('');
+    $('tiers').innerHTML = h; $('sAi').innerHTML = h; const d = AIS.find(a => a[0] === st.ai)[3]; $('tierTxt').textContent = d; $('sAiN').textContent = d;
+  }
+  $('tiers').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
   $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
