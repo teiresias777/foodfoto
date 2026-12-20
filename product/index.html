@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f7f6f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Foodfoto Product">
-<!-- Foodfoto Product v1.09 · build 20261221.0035 · by Lambros Kazan -->
+<!-- Foodfoto Product v1.10 · build 20261221.0100 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -101,6 +101,16 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
 /* lock */
 #lock .box{margin:auto;max-width:380px;width:100%;text-align:center}
 #lock h1{font-size:26px;margin:8px 0 4px}
+/* v1.10: what it does, at a glance */
+.intro{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 4px;position:relative}
+.intro figure{margin:0;text-align:center;width:31%}
+.intro .c{width:64px;height:64px;margin:0 auto;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff}
+.intro .c img{width:100%;height:100%;object-fit:cover}.intro .c.k{background:conic-gradient(#e9e6e0 25%,#fff 0 50%,#e9e6e0 0 75%,#fff 0) 0 0/12px 12px}.intro .c.k img,.intro .c.p img{object-fit:contain;padding:5%}
+.intro figcaption{font-size:11.5px;line-height:1.25;color:var(--mut);margin-top:3px}.intro figcaption b{display:block;color:var(--ink);font-size:12.5px}
+.intro .ar{color:var(--mut);font-size:16px;margin-top:-26px}
+.introbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 8px 8px;margin-top:8px;position:relative}
+.introbox .x{position:absolute;top:2px;right:6px;border:0;background:none;font-size:18px;color:var(--mut);cursor:pointer}
+.introbox a,.box a.how{display:block;text-align:center;font-size:13px;color:var(--ink);margin-top:4px}
 </style>
 </head>
 <body>
@@ -109,7 +119,9 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <div class="box">
     <div style="font-size:44px">📦</div>
     <h1>Foodfoto Product</h1>
-    <p style="color:var(--mut);margin:0 0 18px" data-t="lockTxt">Φωτογραφίες προϊόντων σε λευκό φόντο. Προς το παρόν μόνο με κωδικό πρόσβασης.</p>
+    <div class="intro"><figure><div class="c"><img src="tutorial/before.jpg" alt=""></div><figcaption><b data-t="i1">Η φωτό σου</b><span data-t="i1s">με το κινητό</span></figcaption></figure><span class="ar">→</span><figure><div class="c k"><img src="tutorial/simple.png" alt=""></div><figcaption><b data-t="i2">Απλό</b><span data-t="i2s">PNG, δωρεάν</span></figcaption></figure><span class="ar">→</span><figure><div class="c p"><img src="tutorial/premium.jpg" alt=""></div><figcaption><b>Premium ✨✨</b><span data-t="i3s">στούντιο, με AI</span></figcaption></figure></div>
+    <a class="how" href="tutorial/" data-t="how2">Δες πώς δουλεύει →</a>
+    <p style="color:var(--mut);margin:12px 0 18px" data-t="lockTxt">Φωτογραφίες προϊόντων σε λευκό φόντο. Προς το παρόν μόνο με κωδικό πρόσβασης.</p>
     <input type="password" id="code" autocomplete="off" placeholder="κωδικός πρόσβασης">
     <button class="btn pri" id="codeOk" style="width:100%;margin-top:10px">OK</button>
     <p class="note" id="lockSt"></p>
@@ -120,6 +132,7 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
 <section class="scr" id="shoot" hidden>
   <div class="top"><div><b>📦 Foodfoto Product</b><br><small>by Lambros Kazan · <a href="tutorial/" target="_top" style="color:inherit" data-t="how">Πώς δουλεύει;</a></small></div>
     <span class="pill" id="credits"></span><span class="pill" id="serBtn">🗂 <b id="serN">0</b></span></div>
+  <div class="introbox" id="introBox" hidden><button class="x" id="introX" aria-label="close">×</button><div class="intro"><figure><div class="c"><img src="tutorial/before.jpg" alt=""></div><figcaption><b data-t="i1">Η φωτό σου</b><span data-t="i1s">με το κινητό</span></figcaption></figure><span class="ar">→</span><figure><div class="c k"><img src="tutorial/simple.png" alt=""></div><figcaption><b data-t="i2">Απλό</b><span data-t="i2s">PNG, δωρεάν</span></figcaption></figure><span class="ar">→</span><figure><div class="c p"><img src="tutorial/premium.jpg" alt=""></div><figcaption><b>Premium ✨✨</b><span data-t="i3s">στούντιο, με AI</span></figcaption></figure></div><a href="tutorial/" target="_top" data-t="how2">Δες πώς δουλεύει →</a></div>
   <div class="cats" id="cats"></div>
   <div class="ctip" id="catTip"></div>
   <div class="tiers" id="tiers"></div>
@@ -158,6 +171,7 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <div class="lbl" data-t="bgL">Φόντο (για JPG, δωρεάν)</div><div class="seg" id="sBg"></div>
   <div class="lbl" data-t="lvlL">Επίπεδο · τιμή</div><div class="seg" id="sAi"></div><p class="note" id="sAiN" style="text-align:left"></p>
   <label class="tog"><span><b data-t="autoL">Αυτόματο φως &amp; ίσιωμα (δωρεάν)</b><small data-t="autoS">Φωτίζει ένα σκοτεινό προϊόν και ισιώνει μικρή κλίση, χωρίς AI.</small></span><input type="checkbox" id="sAuto"></label>
+  <label class="tog"><span><b data-t="labL">🏷 Αληθινή ετικέτα</b><small data-t="labS">Το Premium κρατά την αληθινή ετικέτα της φωτογραφίας σου — κάθε γράμμα και αριθμός μένει ίδιος. Στο φαρμακείο είναι πάντα ανοιχτό.</small></span><input type="checkbox" id="sLab"></label>
   <label class="tog"><span><b data-t="lockL">🔒 Κλείδωμα σειράς</b><small data-t="lockS">Όλα τα προϊόντα βγαίνουν με το ίδιο μέγεθος, θέση, σκιά και φως με το πρώτο.</small></span><input type="checkbox" id="sLock"></label>
   <div class="lbl" data-t="shdL">Σκιά</div><div class="seg" id="sShd"></div>
   <div class="lbl" data-t="fmtL">Μέγεθος</div><div class="seg" id="sFmt"></div>
@@ -176,6 +190,6 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <p class="note" data-t="serNote">Η σειρά κρατιέται όσο είναι ανοιχτή η σελίδα.</p>
 </div></div>
 
-<script src="app.js?v=109"></script>
+<script src="app.js?v=110"></script>
 </body>
 </html>

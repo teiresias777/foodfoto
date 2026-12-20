@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.09', BUILD = '20261221.0035';
+  const VER = '1.10', BUILD = '20261221.0100';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -37,14 +37,14 @@
     lockTxt: 'Product photos on a clean white background. For now with an access code only.', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
     outL: 'File', lvlL: 'Level · price', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
-    lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
-    how: 'How it works?', preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
+    labL: '🏷 Real label', labS: 'Premium keeps the real label of your photo — every letter and number stays as it is. Always on for pharmacy.', lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
+    how: 'How it works?', how2: 'See how it works →', i1: 'Your photo', i1s: 'with the phone', i2: 'Simple', i2s: 'PNG, free', i3s: 'studio, with AI', preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
   };
   if (EN) document.querySelectorAll('[data-t]').forEach(el => { const v = TX[el.dataset.t]; if (v) el.textContent = v });
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
 
   /* ---------- settings ---------- */
-  const D = { cat: 'pharma', out: 'png', bg: '#ffffff', ai: 'full', auto: true, lock: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
+  const D = { cat: 'pharma', out: 'png', bg: '#ffffff', ai: 'full', auto: true, lock: true, lab: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
   /* product categories: each one sets its own ready settings (always white first), a shooting tip and an extra AI note */
   const CATS = [
     { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
@@ -64,7 +64,7 @@
   ];
   const cat = () => CATS.find(c => c.k === st.cat) || CATS[0];
   const st = Object.assign({}, D); try { Object.assign(st, JSON.parse(get('ffprod_set') || '{}')) } catch (e) {}
-  if (typeof st.ai !== 'string') st.ai = 'full'; if (st.ai === 'off') st.ai = 'safe'; /* v1.09: Free merged into Simple */ delete st.ang;
+  if (typeof st.ai !== 'string') st.ai = 'full'; if (st.ai === 'off') st.ai = 'safe'; if (typeof st.lab !== 'boolean') st.lab = true; /* v1.09: Free merged into Simple */ delete st.ang;
   const saveSet = () => put('ffprod_set', JSON.stringify(st));
   const FMT = { '1:1': [2000, 2000], '4:5': [1600, 2000], '3:4': [1500, 2000] };
   const outPng = () => st.ai === 'safe' || st.out === 'png';
@@ -240,22 +240,91 @@
   }
   function whiten(c) { if (!isWhite()) return; const x = c.getContext('2d', { willReadFrequently: true }), D = x.getImageData(0, 0, c.width, c.height), p = D.data; for (let i = 0; i < p.length; i += 4) if (p[i] > 238 && p[i + 1] > 238 && p[i + 2] > 238) p[i] = p[i + 1] = p[i + 2] = 255; x.putImageData(D, 0, 0) }
   let seriesRef = null;
-  function aiPrompt(full, withRef) {
+  function aiPrompt(full, withRef, hasLab) {
     const bg = isWhite() ? 'a seamless pure white studio background (#FFFFFF) edge to edge, no gradient, no vignette' : `a seamless plain studio background of exactly this colour: ${st.bg}, edge to edge`;
     const shd = st.shd === 'refl' ? 'a soft natural contact shadow and a subtle soft reflection under the product on a glossy acrylic surface of the same colour' : st.shd === 'none' ? 'no visible shadow' : 'a soft natural contact shadow directly under the product';
-    const ref = withRef ? ' REFERENCE: the second image is the approved first photo of this catalogue series — match its camera height, light direction and softness, shadow, background and overall look exactly, so the whole series looks like one photoshoot.' : '';
+    const lock = full && labOn(), withLab = full && lock && hasLab;
+    const ref = withRef ? ` REFERENCE: image ${withLab ? 3 : 2} is the approved first photo of this catalogue series — match its camera height, light direction and softness, shadow, background and overall look exactly, so the whole series looks like one photoshoot.` : '';
     if (!full) return `Professional e-commerce product packshot for an online shop catalogue. ${cat().ai} Do NOT change the product: same shape, size, position in the frame, label, text and colours. Make ${bg}, completely uniform and empty (no studio equipment, no lights, no walls), soft even studio light, ${shd}. True-to-life colours.${ref} No props, no added text, no watermark, no people, no hands.`;
     return [
       'Recreate this exact product as a high-end commercial e-commerce packshot, exactly as a top studio product photographer would shoot it for a premium online shop.',
-      'CAMERA: perfectly straight-on front view at the product\'s mid-height, long lens look (100 mm), no perspective distortion: vertical edges perfectly vertical and parallel, the product perfectly upright, centred and symmetrical. Correct any tilt, wrong camera angle, top-down view or wide-angle phone distortion of the input photo.',
+      lock ? 'CAMERA: keep EXACTLY the same camera angle, perspective, position, size and outline of the product as in the first image. Do not rotate, turn, tilt, move, re-frame or re-shape the product in any way — only the light, the glass, the materials and the clean-up change.' : 'CAMERA: perfectly straight-on front view at the product\'s mid-height, long lens look (100 mm), no perspective distortion: vertical edges perfectly vertical and parallel, the product perfectly upright, centred and symmetrical. Correct any tilt, wrong camera angle, top-down view or wide-angle phone distortion of the input photo.',
       'LIGHT: soft, even, high-end commercial studio light on the product: smooth specular highlights that follow its shape, gentle edge highlights, no harsh glare, no hot spots, neutral white balance, no colour cast, correct exposure, rich true-to-life colours. The lights themselves must NOT be visible.',
       'CLEAN-UP: remove dust, fingerprints, scratches, dents, creases, price stickers, reflections of the room, hands and anything that is not the product.',
       `BACKGROUND: ${bg}, completely uniform and empty: no studio equipment, no lights, no softboxes, no light tent, no walls, no corners, no floor line, no horizon, no table edge. Only the product on the background, with a faint soft shadow right under it.`,
+      withLab ? 'LABEL: image 2 is a sharp close-up of the real label of this exact product. Copy its text, numbers, logos and layout letter by letter onto the product. Never redraw, rewrite, invent or translate any text; if a word is too small to read, keep it as it is in the photo.' : '',
       'PRODUCT FIDELITY (most important): it must be the SAME product — same shape and proportions, same materials, same colours, same cap or lid, same label design, logos and every word and number of the text, letter by letter. Do not invent, translate, add or change any text. Keep all text crisp and readable.',
       cat().ai,
       'Show the whole product, nothing cut off, with clear space around it.' + ref,
       'No props, no added text, no watermark, no people, no hands.'
     ].filter(Boolean).join(' ');
+  }
+  /* v1.10 label lock: the real label goes back onto the Premium picture */
+  const labOn = () => st.lab || st.cat === 'pharma';
+  /* where the label is: strong edges (text, logos) joined into one solid block — the biggest one, holes filled, soft edge */
+  function textMask(c) {
+    const W = c.width, H = c.height, k = Math.min(1, 400 / Math.max(W, H)), w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
+    const s = mk(w, h), sx = s.getContext('2d', { willReadFrequently: true }); sx.drawImage(c, 0, 0, w, h);
+    const d = sx.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), A = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) { L[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]; A[i] = d[i * 4 + 3] > 200 }
+    const m = mk(w, h), mx = m.getContext('2d', { willReadFrequently: true }), md = mx.createImageData(w, h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!A[i - 1] || !A[i + 1] || !A[i - w] || !A[i + w]) continue; if (Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 38) md.data[i * 4 + 3] = 255 }
+    mx.putImageData(md, 0, 0);
+    const bl = (src, r) => { const b = mk(w, h), bx = b.getContext('2d', { willReadFrequently: true }); bx.filter = `blur(${r}px)`; bx.drawImage(src, 0, 0); bx.filter = 'none'; return bx.getImageData(0, 0, w, h).data };
+    /* 1) letters → dense areas  2) close the gaps between lines */
+    let a = bl(m, Math.max(2, w * .02)), B = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) B[i] = a[i * 4 + 3] > 26 && A[i];
+    for (let i = 0; i < w * h; i++) md.data[i * 4 + 3] = B[i] ? 255 : 0; mx.putImageData(md, 0, 0);
+    a = bl(m, Math.max(2, w * .035)); for (let i = 0; i < w * h; i++) B[i] = a[i * 4 + 3] > 90 && A[i];
+    /* biggest block only (the label, not the cap ridges) */
+    const lab = new Int32Array(w * h).fill(-1), st2 = []; let best = -1, bn = 0;
+    for (let i0 = 0, id = 0; i0 < w * h; i0++) { if (!B[i0] || lab[i0] >= 0) continue; let n = 0; st2.push(i0); lab[i0] = id;
+      while (st2.length) { const i = st2.pop(); n++; const x = i % w; for (const j of [i - w, i + w, x ? i - 1 : -1, x < w - 1 ? i + 1 : -1]) if (j >= 0 && j < w * h && B[j] && lab[j] < 0) { lab[j] = id; st2.push(j) } }
+      if (n > bn) { bn = n; best = id } id++ }
+    if (bn < w * h * .01) return null;
+    /* fill the holes inside it */
+    const out = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lab[y * w + x] !== best && (x === 0 || y === 0 || x === w - 1 || y === h - 1)) { out[y * w + x] = 1; st2.push(y * w + x) }
+    while (st2.length) { const i = st2.pop(), x = i % w; for (const j of [i - w, i + w, x ? i - 1 : -1, x < w - 1 ? i + 1 : -1]) if (j >= 0 && j < w * h && !out[j] && lab[j] !== best) { out[j] = 1; st2.push(j) } }
+    /* a label wraps round the product: where the block covers most of a row, take the whole row of the product */
+    for (let y = 0; y < h; y++) { let n = 0, p = 0; for (let x = 0; x < w; x++) { const i = y * w + x; if (A[i]) { p++; if (!out[i]) n++ } } if (p && n > p * .4) for (let x = 0; x < w; x++) out[y * w + x] = 0 }
+    for (let i = 0; i < w * h; i++) md.data[i * 4 + 3] = !out[i] && A[i] ? 255 : 0; mx.putImageData(md, 0, 0);
+    const f = mk(W, H), fx = f.getContext('2d'); fx.filter = `blur(${Math.max(1, w * .006 / k)}px)`; fx.imageSmoothingQuality = 'high'; fx.drawImage(m, 0, 0, W, H); fx.filter = 'none';
+    return f;
+  }
+  /* edges at low size, for lining the real photo up with the AI picture */
+  function edgesOf(c, w, h, grow) {
+    const s = mk(w, h), x = s.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), E = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) L[i] = d[i * 4 + 3] > 200 ? .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2] : -999;
+    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) { const i = y * w + xx; if (L[i] < 0 || L[i - 1] < 0 || L[i + 1] < 0 || L[i - w] < 0 || L[i + w] < 0) continue; E[i] = Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 45 }
+    if (!grow) return E; const G = new Uint8Array(w * h); for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) { const i = y * w + xx; G[i] = E[i] | E[i - 1] | E[i + 1] | E[i - w] | E[i + w] | E[i - w - 1] | E[i - w + 1] | E[i + w - 1] | E[i + w + 1] } return G;
+  }
+  /* the real product lined up on the AI product (small shift and scale search), with the AI light; only the label block is kept.
+     If the AI moved or re-shaped the product too much, the label cannot be locked safely → null */
+  function labelLock(real, ai) {
+    const w = ai.width, h = ai.height, R2 = mk(w, h), rx = R2.getContext('2d'); rx.imageSmoothingQuality = 'high'; rx.drawImage(real, 0, 0, w, h);
+    const M = textMask(R2); if (!M) return null;
+    const k = 300 / Math.max(w, h), sw = Math.round(w * k), sh = Math.round(h * k), Ea = edgesOf(ai, sw, sh, true), Er = edgesOf(R2, sw, sh, false), Mm = edgesOf(M, sw, sh, false);
+    const ms = mk(sw, sh), msx = ms.getContext('2d', { willReadFrequently: true }); msx.drawImage(M, 0, 0, sw, sh); const mdat = msx.getImageData(0, 0, sw, sh).data;
+    const P = []; for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const i = y * sw + x; if (Er[i] && mdat[i * 4 + 3] > 128) P.push(x, y) }
+    if (P.length < 120) return null; if (P.length > 3000) { const q = [], st3 = P.length / 3000; for (let i = 0; i < 1500; i++) { const j = Math.floor(i * st3) * 2; q.push(P[j], P[j + 1]) } P.length = 0; P.push(...q) } const cx = sw / 2, cy = sh / 2;
+    const score = (sx, sy, dx, dy) => { let n = 0; for (let i = 0; i < P.length; i += 2) { const X = Math.round(cx + (P[i] - cx) * sx + dx), Y = Math.round(cy + (P[i + 1] - cy) * sy + dy); if (X >= 0 && Y >= 0 && X < sw && Y < sh && Ea[Y * sw + X]) n++ } return n / (P.length / 2) };
+    let bs = { v: -1 }; const D = Math.round(Math.max(sw, sh) * .06);
+    for (let sx = .9; sx <= 1.101; sx += .025) for (let sy = .9; sy <= 1.101; sy += .025) for (let dx = -D; dx <= D; dx += 3) for (let dy = -D; dy <= D; dy += 3) { const v = score(sx, sy, dx, dy); if (v > bs.v) bs = { v, sx, sy, dx, dy } }
+    const c0 = bs; for (let sx = c0.sx - .02; sx <= c0.sx + .021; sx += .01) for (let sy = c0.sy - .02; sy <= c0.sy + .021; sy += .01) for (let dx = c0.dx - 2; dx <= c0.dx + 2; dx++) for (let dy = c0.dy - 2; dy <= c0.dy + 2; dy++) { const v = score(sx, sy, dx, dy); if (v > bs.v) bs = { v, sx, sy, dx, dy } }
+    /* and the other way round: the AI's own lettering inside the label must sit on the real lettering, or the AI wrote something else */
+    const tr = (src) => { const o = mk(w, h), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(w / 2 + bs.dx / k, h / 2 + bs.dy / k); x.scale(bs.sx, bs.sy); x.drawImage(src, -w / 2, -h / 2); return o };
+    const R3 = tr(R2), M3 = tr(M);
+    /* safe only if the AI kept the shape: most real letters land on AI letters and the size hardly changed */
+    labelLock.last = bs; if (bs.v < .82 || Math.abs(bs.sx - 1) > .08 || Math.abs(bs.sy - 1) > .08) return null;
+    const lit = shadeTransfer(R3, ai, { x: 0, y: 0, w, h }), lx = lit.getContext('2d');
+    lx.globalCompositeOperation = 'destination-in'; lx.drawImage(M3, 0, 0); lx.drawImage(ai, 0, 0);
+    const o = mk(w, h), ox = o.getContext('2d'); ox.drawImage(ai, 0, 0); ox.drawImage(lit, 0, 0); return o;
+  }
+  /* a sharp close-up of the label for the AI (v1.10, point 3) */
+  function labelCrop(cut) {
+    const M = textMask(cut); if (!M) return null; const bb = bboxOf(M); if (!bb) return null;
+    const [x0, y0, x1, y1] = bb, pw = (x1 - x0) * .06, ph = (y1 - y0) * .06, X = Math.max(0, x0 - pw), Y = Math.max(0, y0 - ph), Wd = Math.min(cut.width, x1 + pw) - X, Hd = Math.min(cut.height, y1 + ph) - Y;
+    const k = Math.min(1, 1536 / Math.max(Wd, Hd)), c = mk(Wd * k, Hd * k), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(cut, X, Y, Wd, Hd, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .92).split(',')[1];
   }
   /* full mode: find the product in the AI picture and re-frame it, so size and base line follow the settings (same for the whole series) */
   function reframe(c, W, H) {
@@ -270,7 +339,9 @@
   }
   async function aiRun(cut, W, H, full) {
     const sc = (full ? 1536 : 1024) / Math.max(W, H), B = bare(cut, W * sc, H * sc);
-    const parts = [{ text: aiPrompt(full, !!(st.lock && seriesRef)) }, { inlineData: { mimeType: 'image/jpeg', data: B.toDataURL('image/jpeg', .9).split(',')[1] } }];
+    const lab = full && labOn() ? labelCrop(cut) : null;
+    const parts = [{ text: aiPrompt(full, !!(st.lock && seriesRef), !!lab) }, { inlineData: { mimeType: 'image/jpeg', data: B.toDataURL('image/jpeg', .9).split(',')[1] } }];
+    if (lab) parts.push({ inlineData: { mimeType: 'image/jpeg', data: lab } });
     if (st.lock && seriesRef) parts.push({ inlineData: { mimeType: 'image/jpeg', data: seriesRef.split(',')[1] } });
     const body = { contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: st.fmt, imageSize: '2K' } } };
     const base = get('ffcam_ai_model') || 'gemini-nano-banana-2.1';
@@ -281,7 +352,7 @@
     if (!u) throw new Error(t('Το AI δεν έστειλε εικόνα.', 'The AI sent no image.'));
     put('ffcam_ai_count', String(+(get('ffcam_ai_count') || 0) + 1));
     const im = await loadImg(u); let c = mk(W, H); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H);
-    if (full) { busy(t('Καθαρίζω το αποτέλεσμα…', 'Cleaning the result…')); const r2 = await cutOut(c, true); return { cut: r2.cut } }
+    if (full) { busy(t('Καθαρίζω το αποτέλεσμα…', 'Cleaning the result…')); const r2 = await cutOut(c, true); if (!labOn()) return { cut: r2.cut }; busy(t('Βάζω την αληθινή ετικέτα…', 'Putting back the real label…')); const lk = labelLock(cut, r2.cut); return lk ? { cut: lk, locked: true } : { cut: r2.cut, unlock: true } }
     whiten(c); const R = rectOf(cut, W, H), lit = shadeTransfer(cut, c, R); x.drawImage(lit, R.x, R.y, R.w, R.h);
     return { bg: c, cut: lit, R };
   }
@@ -299,7 +370,7 @@
     if (st.ai === 'full' && hasCode()) {
       const full = st.ai === 'full';
       busy(full ? t('✨✨ Premium: φως, γωνία και καθάρισμα… (20–60″)', '✨✨ Premium: light, angle and clean-up… (20–60 s)') : t('✨ Απλό: φως στούντιο… (15–40″)', '✨ Simple: studio light… (15–40 s)'));
-      try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
+      try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = out.unlock ? t('⚠️ Το AI άλλαξε πολύ το σχήμα και δεν μπόρεσα να βάλω την αληθινή ετικέτα. Έλεγξε τα γράμματα ή πάτα «Ξανά».', '⚠️ The AI changed the shape too much, so the real label could not be put back. Check the lettering or press “Again”.') : out.locked ? t('🏷 Η ετικέτα είναι η αληθινή από τη φωτογραφία σου. Ρίξε μια ματιά στις άκρες της.', '🏷 The label is the real one from your photo. Have a look at its edges.') : t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
       catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε δωρεάν, χωρίς AI (καμία χρέωση).', ' — made free, without AI (no charge).') }
     }
     const png = outPng();
@@ -370,7 +441,7 @@
     $('sBg').innerHTML = BGS.map(([k, n]) => `<button data-bg="${k}" aria-pressed="${st.bg === k}"><i style="background:${k}"></i>${n}</button>`).join('') + `<label style="${custom ? 'outline:2px solid #1a1815' : ''}"><i style="width:22px;height:22px;border-radius:50%;display:block;margin:0 auto 3px;border:1px solid #cfc8bc;background:${custom ? st.bg : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i>${t('Άλλο', 'Other')}<input type="color" id="sBgC" value="${st.bg}"></label>`;
     $('sBgC').onchange = e => { st.bg = e.target.value.toLowerCase(); changed() };
     for (const id in SEG) { const [k, L] = SEG[id]; $(id).innerHTML = L.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; changed() } } }
-    tierUi(); $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
+    tierUi(); $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sLab').checked = labOn(); $('sLab').disabled = st.cat === 'pharma'; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
     $('ver').textContent = `Foodfoto Product v${VER} · build ${BUILD} · by Lambros Kazan`;
   }
   function catUi() {
@@ -384,22 +455,23 @@
      v1.07: credits, not money (Lambros, 21 Dec 2026): Simple 5, Premium 9 credits per image; 1 credit = 0,05 € (so 0,25 € / 0,45 €); real Google cost ~$0.05 / ~$0.13 */
   const AIS = [
     ['safe', t('Απλό', 'Simple'), () => t('Δωρεάν', 'Free'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Βγαίνει PNG χωρίς φόντο. Χωρίς AI, χωρίς χρέωση.', 'Cut-out, straighten and auto light on the phone. Comes out as PNG with no background. No AI, no charge.')],
-    ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.')]];
+    ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), () => (labOn() ? t('Το AI κάνει φως, γυαλί και καθάρισμα σαν στούντιο. Η ετικέτα μένει η αληθινή από τη φωτογραφία σου.', 'The AI does studio light, glass and clean-up. The label stays the real one from your photo.') : t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.'))]];
   /* v1.09 (Lambros, 21 Dec 2026): Simple = free on the phone, transparent PNG only; the background, file and shadow settings are for Premium */
   function simpleUi() { const on = st.ai === 'safe'; ['sOut', 'sBg', 'sShd'].forEach(id => { const el = $(id), l = el.previousElementSibling; el.hidden = on; if (l && l.classList.contains('lbl')) l.hidden = on }) }
   function tierUi() {
     const h = AIS.map(([v, n, c]) => `<button data-v="${v}" aria-pressed="${st.ai === v}"><b>${n}</b><small>${c()}</small></button>`).join('');
-    $('tiers').innerHTML = h; $('sAi').innerHTML = h; const d = AIS.find(a => a[0] === st.ai)[3]; $('tierTxt').textContent = d; $('sAiN').textContent = d; simpleUi();
+    $('tiers').innerHTML = h; $('sAi').innerHTML = h; let d = AIS.find(a => a[0] === st.ai)[3]; if (typeof d === 'function') d = d(); $('tierTxt').textContent = d; $('sAiN').textContent = d; simpleUi();
   }
   $('tiers').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
-  $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
+  $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLab').onchange = e => { st.lab = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
   $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
   $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1, s.png)); serUi() };
   $('setBtn').onclick = $('setBtn2').onclick = () => { setUi(); $('setSheet').hidden = false };
   document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) s.hidden = true }));
 
+  if (get('ffprod_intro') !== '0') $('introBox').hidden = false; $('introX').onclick = () => { $('introBox').hidden = true; put('ffprod_intro', '0') };
   setUi(); catUi(); serUi(); gate();
   if (hasCode() && get('ffprod_cam') === '1' && !MOBILE) camOn();
-  window.FFProduct = { VER, BUILD, _test: { cutOut, straighten, composeFree, shadeTransfer, st, series } };
+  window.FFProduct = { VER, BUILD, _test: { textMask, labelLock, labelCrop, cutOut, straighten, composeFree, shadeTransfer, st, series } };
 })();
