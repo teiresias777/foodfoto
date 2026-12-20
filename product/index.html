@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f7f6f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Foodfoto Product">
-<!-- Foodfoto Product v1.10 · build 20261221.0100 · by Lambros Kazan -->
+<!-- Foodfoto Product v1.11 · build 20261221.0055 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -22,6 +22,8 @@ button,input,select{font:inherit;color:inherit}
 .scr[hidden]{display:none}
 .top{display:flex;align-items:center;gap:8px;min-height:40px}
 .top b{font-size:16px}.top small{font-size:12px;color:var(--mut)}
+.howb{margin-left:auto;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--gold);color:var(--ink);text-decoration:none;white-space:nowrap}
+.howb+.pill{margin-left:0}.top.tw{flex-wrap:wrap;row-gap:2px}.top .tt{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vb{font-size:10.5px!important;color:var(--mut);white-space:nowrap}
 .pill{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap;cursor:pointer}
 .pill.gold{background:var(--gold);border-color:var(--gold)}
 .ib{min-width:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
@@ -118,9 +120,9 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
 <section class="scr" id="lock" hidden>
   <div class="box">
     <div style="font-size:44px">📦</div>
-    <h1>Foodfoto Product</h1>
+    <h1>Foodfoto Product</h1><p class="vb" id="vb2" style="margin:-2px 0 6px"></p>
     <div class="intro"><figure><div class="c"><img src="tutorial/before.jpg" alt=""></div><figcaption><b data-t="i1">Η φωτό σου</b><span data-t="i1s">με το κινητό</span></figcaption></figure><span class="ar">→</span><figure><div class="c k"><img src="tutorial/simple.png" alt=""></div><figcaption><b data-t="i2">Απλό</b><span data-t="i2s">PNG, δωρεάν</span></figcaption></figure><span class="ar">→</span><figure><div class="c p"><img src="tutorial/premium.jpg?v=102" alt=""></div><figcaption><b>Premium ✨✨</b><span data-t="i3s">στούντιο, με AI</span></figcaption></figure></div>
-    <a class="how" href="tutorial/" data-t="how2">Δες πώς δουλεύει →</a>
+    <a class="howb" href="tutorial/" style="display:inline-block;margin:8px auto 0"><span data-t="how">❓ Πώς δουλεύει</span></a>
     <p style="color:var(--mut);margin:12px 0 18px" data-t="lockTxt">Φωτογραφίες προϊόντων σε λευκό φόντο. Προς το παρόν μόνο με κωδικό πρόσβασης.</p>
     <input type="password" id="code" autocomplete="off" placeholder="κωδικός πρόσβασης">
     <button class="btn pri" id="codeOk" style="width:100%;margin-top:10px">OK</button>
@@ -130,7 +132,8 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
 </section>
 
 <section class="scr" id="shoot" hidden>
-  <div class="top"><div><b>📦 Foodfoto Product</b><br><small>by Lambros Kazan · <a href="tutorial/" target="_top" style="color:inherit" data-t="how">Πώς δουλεύει;</a></small></div>
+  <div class="top tw"><div class="tt"><b>📦 Foodfoto Product</b> <small class="vb" id="vb"></small></div><small>by Lambros Kazan</small>
+    <a class="howb" href="tutorial/" target="_top"><span data-t="how">❓ Πώς δουλεύει</span></a>
     <span class="pill" id="credits"></span><span class="pill" id="serBtn">🗂 <b id="serN">0</b></span></div>
   <div class="introbox" id="introBox" hidden><button class="x" id="introX" aria-label="close">×</button><div class="intro"><figure><div class="c"><img src="tutorial/before.jpg" alt=""></div><figcaption><b data-t="i1">Η φωτό σου</b><span data-t="i1s">με το κινητό</span></figcaption></figure><span class="ar">→</span><figure><div class="c k"><img src="tutorial/simple.png" alt=""></div><figcaption><b data-t="i2">Απλό</b><span data-t="i2s">PNG, δωρεάν</span></figcaption></figure><span class="ar">→</span><figure><div class="c p"><img src="tutorial/premium.jpg?v=102" alt=""></div><figcaption><b>Premium ✨✨</b><span data-t="i3s">στούντιο, με AI</span></figcaption></figure></div><a href="tutorial/" target="_top" data-t="how2">Δες πώς δουλεύει →</a></div>
   <div class="cats" id="cats"></div>
@@ -190,6 +193,6 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <p class="note" data-t="serNote">Η σειρά κρατιέται όσο είναι ανοιχτή η σελίδα.</p>
 </div></div>
 
-<script src="app.js?v=110"></script>
+<script src="app.js?v=111"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta name="description" content="Από μια φωτογραφία με το κινητό σε φωτογραφία προϊόντος για e-shop, σε λίγα δευτερόλεπτα.">
 <link rel="icon" href="../../cam/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f6f3">
-<!-- Foodfoto Product tutorial v1.02 · build 20261221.0050 · by Lambros Kazan -->
+<!-- Foodfoto Product tutorial v1.03 · build 20261221.0105 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -21,6 +21,7 @@ h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:26px 0 8px;text-align:
 h2{font-size:24px;margin:44px 0 6px;text-align:center}
 .sub{color:var(--mut);text-align:center;margin:0 0 18px;font-size:15px}
 /* before / after slider */
+.exs{display:flex;justify-content:center;gap:8px;margin:0 0 12px}.exs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:inherit;font-size:15px;cursor:pointer}.exs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ba{position:relative;width:min(100%,520px);aspect-ratio:3/4;margin:0 auto;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.1);touch-action:none;user-select:none;cursor:ew-resize}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ba .after{background:#fff}
@@ -57,25 +58,26 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
 </head>
 <body>
 <main>
-  <div class="top"><a href="https://www.foodfoto.gr/"><b>📦 Foodfoto Product</b></a><button class="lang" id="lang">English</button></div>
+  <div class="top"><a href="https://www.foodfoto.gr/"><b>📦 Foodfoto Product</b></a> <small style="font-size:10.5px;color:var(--mut)">tutorial v1.03 · build 20261221.0105</small><button class="lang" id="lang">English</button></div>
 
   <h1 data-t="h1">Από το κινητό σου, σε φωτογραφία για e-shop</h1>
   <p class="lead" data-t="lead">Βγάζεις το προϊόν όπως είναι, στο σπίτι ή στο μαγαζί. Η εφαρμογή το κόβει, το ισιώνει και το κάνει έτοιμο για πώληση.</p>
 
+  <div class="exs" id="exs"><button data-e="kef" aria-pressed="true">🥛 <span data-t="e1">Κεφίρ</span></button><button data-e="vit" aria-pressed="false">💊 <span data-t="e2">Βιταμίνη</span></button></div>
   <div class="ba" id="ba">
-    <img class="after" src="ba-after.jpg?v=102" alt="">
-    <img class="bef" src="ba-before.jpg" alt="">
+    <img class="after" id="baA" src="k-ba-after.jpg" alt="">
+    <img class="bef" id="baB" src="k-ba-before.jpg" alt="">
     <span class="tag tl" data-t="before">Πριν · κινητό</span><span class="tag tr" data-t="after">Μετά · Premium</span>
     <div class="bar"></div><div class="knob">⇆</div>
   </div>
   <p class="sub" style="margin-top:10px" data-t="drag">Σύρε τη γραμμή για να δεις το πριν και το μετά.</p>
 
   <h2 data-t="h2a">Η ίδια φωτογραφία, τρία αποτελέσματα</h2>
-  <p class="sub" data-t="s2a">Μια βιταμίνη πάνω σε τραπέζι σαλονιού, με ένα λευκό χαρτί από κάτω.</p>
+  <p class="sub" id="s2a">Ένα κεφίρ πάνω σε τραπέζι σαλονιού, βραδινό φως δωματίου.</p>
   <div class="three">
-    <figure><div class="circ"><img src="before.jpg" alt=""></div><b data-t="c1">Η φωτογραφία σου</b><small data-t="c1s">Από το κινητό, με το φως του δωματίου</small></figure>
-    <figure><div class="circ chk"><img src="simple.png" alt=""></div><b data-t="c2">Απλό</b><small data-t="c2s">Κομμένο, ίσιο, PNG χωρίς φόντο</small><span class="price" data-t="p2">Δωρεάν</span></figure>
-    <figure><div class="circ pr"><img src="premium.jpg?v=102" alt=""></div><b>Premium ✨✨</b><small data-t="c3s">Το AI ξαναφτιάχνει φως, γυαλί και καθάρισμα</small><span class="price g" data-t="p3">9 μονάδες</span></figure>
+    <figure><div class="circ"><img id="c1i" src="k-before.jpg" alt=""></div><b data-t="c1">Η φωτογραφία σου</b><small data-t="c1s">Από το κινητό, με το φως του δωματίου</small></figure>
+    <figure><div class="circ chk"><img id="c2i" src="k-simple.png" alt=""></div><b data-t="c2">Απλό</b><small data-t="c2s">Κομμένο, ίσιο, PNG χωρίς φόντο</small><span class="price" data-t="p2">Δωρεάν</span></figure>
+    <figure><div class="circ pr"><img id="c3i" src="k-premium.jpg" alt=""></div><b>Premium ✨✨</b><small data-t="c3s">Το AI ξαναφτιάχνει φως, γυαλί και καθάρισμα</small><span class="price g" data-t="p3">9 μονάδες</span></figure>
   </div>
 
   <h2 data-t="h2b">Πώς γίνεται, σε 5 βήματα</h2>
@@ -98,14 +100,14 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
 
   <a class="cta" href="../" data-t="cta">Άνοιξε το Foodfoto Product</a>
   <p class="foot" data-t="logo">Στο παράδειγμα το λογότυπο της μάρκας είναι θολωμένο.</p>
-  <p class="foot">Foodfoto Product · tutorial v1.02 · build 20261221.0050 · by Lambros Kazan</p>
+  <p class="foot">Foodfoto Product · tutorial v1.03 · build 20261221.0105 · by Lambros Kazan</p>
 </main>
 <script>
 (function () {
   const EN = {
     h1: 'From your phone to an e-shop photo', lead: 'Shoot the product as it is, at home or in the shop. The app cuts it out, straightens it and makes it ready to sell.',
     before: 'Before · phone', after: 'After · Premium', drag: 'Drag the line to see before and after.',
-    h2a: 'One photo, three results', s2a: 'A vitamin jar on a living-room table, with a sheet of white paper under it.',
+    h2a: 'One photo, three results', e1: 'Kefir', e2: 'Vitamin',
     c1: 'Your photo', c1s: 'From the phone, with room light', c2: 'Simple', c2s: 'Cut out, straight, PNG with no background', p2: 'Free',
     c3s: 'The AI redoes the light, glass and clean-up', p3: '9 credits',
     h2b: 'How it works, in 5 steps', s2b: 'About one minute per product.',
@@ -126,8 +128,15 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
     document.documentElement.lang = en ? 'en' : 'el'; document.title = en ? 'How it works · Foodfoto Product' : 'Πώς δουλεύει · Foodfoto Product';
     document.getElementById('lang').textContent = en ? 'Ελληνικά' : 'English';
   }
-  document.getElementById('lang').onclick = () => { en = !en; apply() };
-  apply();
+  /* the examples (v1.03): real results from the app; brand logos blurred */
+  const EX = {
+    kef: { b: 'k-ba-before.jpg', a: 'k-ba-after.jpg', c: ['k-before.jpg', 'k-simple.png', 'k-premium.jpg'], el: 'Ένα κεφίρ πάνω σε τραπέζι σαλονιού, βραδινό φως δωματίου.', en: 'A kefir bottle on a living-room table, evening room light.' },
+    vit: { b: 'ba-before.jpg', a: 'ba-after.jpg?v=102', c: ['before.jpg', 'simple.png', 'premium.jpg?v=102'], el: 'Μια βιταμίνη πάνω σε τραπέζι σαλονιού, με ένα λευκό χαρτί από κάτω.', en: 'A vitamin jar on a living-room table, with a sheet of white paper under it.' } };
+  let ex = 'kef'; const $ = id => document.getElementById(id);
+  function showEx() { const E = EX[ex]; $('baB').src = E.b; $('baA').src = E.a; ['c1i', 'c2i', 'c3i'].forEach((id, i) => $(id).src = E.c[i]); $('s2a').textContent = en ? E.en : E.el; document.querySelectorAll('#exs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === ex)) }
+  $('exs').onclick = e => { const b = e.target.closest('button'); if (b) { ex = b.dataset.e; showEx() } };
+  document.getElementById('lang').onclick = () => { en = !en; apply(); showEx() };
+  apply(); showEx();
   /* before / after slider */
   const ba = document.getElementById('ba'), bef = ba.querySelector('.bef'), bar = ba.querySelector('.bar'), knob = ba.querySelector('.knob');
   function set(x) { const r = ba.getBoundingClientRect(), p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100)); bef.style.clipPath = `inset(0 ${100 - p}% 0 0)`; bar.style.left = knob.style.left = p + '%' }

@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.10', BUILD = '20261221.0100';
+  const VER = '1.11', BUILD = '20261221.0055';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -38,7 +38,7 @@
     outL: 'File', lvlL: 'Level · price', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
     labL: '🏷 Real label', labS: 'Premium keeps the real label of your photo — every letter and number stays as it is. Always on for pharmacy.', lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
-    how: 'How it works?', how2: 'See how it works →', i1: 'Your photo', i1s: 'with the phone', i2: 'Simple', i2s: 'PNG, free', i3s: 'studio, with AI', preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
+    how: '❓ How it works', how2: 'See how it works →', i1: 'Your photo', i1s: 'with the phone', i2: 'Simple', i2s: 'PNG, free', i3s: 'studio, with AI', preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
   };
   if (EN) document.querySelectorAll('[data-t]').forEach(el => { const v = TX[el.dataset.t]; if (v) el.textContent = v });
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
@@ -442,6 +442,7 @@
     $('sBgC').onchange = e => { st.bg = e.target.value.toLowerCase(); changed() };
     for (const id in SEG) { const [k, L] = SEG[id]; $(id).innerHTML = L.map(([v, n]) => `<button data-v="${v}" aria-pressed="${st[k] === v}">${n}</button>`).join(''); $(id).onclick = e => { const b = e.target.closest('button'); if (b) { st[k] = b.dataset.v; changed() } } }
     tierUi(); $('sAuto').checked = st.auto; $('sLock').checked = st.lock; $('sLab').checked = labOn(); $('sLab').disabled = st.cat === 'pharma'; $('sMar').value = st.mar; $('sMarO').textContent = st.mar + '%'; $('sPre').value = st.pre;
+    $('vb').textContent = $('vb2').textContent = `v${VER} · build ${BUILD}`;
     $('ver').textContent = `Foodfoto Product v${VER} · build ${BUILD} · by Lambros Kazan`;
   }
   function catUi() {
