@@ -1,4 +1,5 @@
-/* Foodfoto Product · v1.04 · build 20261220.0145
+/* Foodfoto Product · v1.05 · build 20261221.0008
+   v1.05: prices on the level buttons — Free, Simple 0,25 € / image, Premium 0,45 € / image
    v1.04: three clear levels on the camera screen with their price — Free (0), Simple ✨ (1 credit: AI light, real label),
    Premium ✨✨ (1 credit: AI redoes light, angle, clean-up); tighter edges on the AI cut-out; no plain-background tip after Premium.
    (was v1.03 · build 20261220.0140)
@@ -17,7 +18,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.04', BUILD = '20261220.0145';
+  const VER = '1.05', BUILD = '20261221.0008';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -376,11 +377,11 @@
   function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
   $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
   /* the three levels, with what each one does and costs (1 credit = 1 AI image, shown to customers);
-     with the owner's own key the real Google cost is shown instead: Simple ~$0.05, Premium (Pro model) ~$0.13 */
+     v1.05: prices shown to everyone: Simple 0.25 €, Premium 0.45 € per image (Lambros, 21 Dec 2026); real Google cost ~$0.05 / ~$0.13 */
   const AIS = [
-    ['off', t('Δωρεάν', 'Free'), () => t('0 μονάδες', '0 credits'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Χωρίς AI.', 'Cut-out, straighten and auto light on the phone. No AI.')],
-    ['safe', t('Απλό ✨', 'Simple ✨'), () => own() ? '~$0.05' : t('1 μονάδα', '1 credit'), t('Το AI βάζει φως και σκιά στούντιο. Η ετικέτα μένει 100% η αληθινή — σωστό για φάρμακα.', 'The AI adds studio light and shadow. The label stays 100% real — right for medicines.')],
-    ['full', 'Premium ✨✨', () => own() ? '~$0.13' : t('1 μονάδα', '1 credit'), t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.')]];
+    ['off', t('Δωρεάν', 'Free'), () => t('Δωρεάν', 'Free'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Χωρίς AI.', 'Cut-out, straighten and auto light on the phone. No AI.')],
+    ['safe', t('Απλό ✨', 'Simple ✨'), () => t('0,25 € / εικόνα', '€0.25 / image'), t('Το AI βάζει φως και σκιά στούντιο. Η ετικέτα μένει 100% η αληθινή — σωστό για φάρμακα.', 'The AI adds studio light and shadow. The label stays 100% real — right for medicines.')],
+    ['full', 'Premium ✨✨', () => t('0,45 € / εικόνα', '€0.45 / image'), t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.')]];
   function tierUi() {
     const h = AIS.map(([v, n, c]) => `<button data-v="${v}" aria-pressed="${st.ai === v}"><b>${n}</b><small>${c()}</small></button>`).join('');
     $('tiers').innerHTML = h; $('sAi').innerHTML = h; const d = AIS.find(a => a[0] === st.ai)[3]; $('tierTxt').textContent = d; $('sAiN').textContent = d;
