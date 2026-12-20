@@ -1,7 +1,7 @@
 /* Foodfoto Cam service worker · v1.18 · build 20261210.0220
    Pages: network first (always the newest version when online).
    Textures, fonts, background tool and model: cache first (work offline after first use). */
-const V='ff-cam-v2.49-20261217';
+const V='ff-cam-v2.50-20261220';
 const SHELL=['./','index.html','help.html','help-en.html','logo.svg','manifest.webmanifest','/img/icon-192.png','/img/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
