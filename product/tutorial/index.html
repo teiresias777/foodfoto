@@ -7,7 +7,7 @@
 <meta name="description" content="Από μια φωτογραφία με το κινητό σε φωτογραφία προϊόντος για e-shop, σε λίγα δευτερόλεπτα.">
 <link rel="icon" href="../../cam/logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f6f3">
-<!-- Foodfoto Product tutorial v1.03 · build 20261221.0105 · by Lambros Kazan -->
+<!-- Foodfoto Product tutorial v1.04 · build 20261221.0112 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
 </head>
 <body>
 <main>
-  <div class="top"><a href="https://www.foodfoto.gr/"><b>📦 Foodfoto Product</b></a> <small style="font-size:10.5px;color:var(--mut)">tutorial v1.03 · build 20261221.0105</small><button class="lang" id="lang">English</button></div>
+  <div class="top"><a href="https://www.foodfoto.gr/"><b>📦 Foodfoto Product</b></a> <small style="font-size:10.5px;color:var(--mut)">tutorial v1.04 · build 20261221.0112</small><button class="lang" id="lang">English</button></div>
 
   <h1 data-t="h1">Από το κινητό σου, σε φωτογραφία για e-shop</h1>
   <p class="lead" data-t="lead">Βγάζεις το προϊόν όπως είναι, στο σπίτι ή στο μαγαζί. Η εφαρμογή το κόβει, το ισιώνει και το κάνει έτοιμο για πώληση.</p>
@@ -100,7 +100,7 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
 
   <a class="cta" href="../" data-t="cta">Άνοιξε το Foodfoto Product</a>
   <p class="foot" data-t="logo">Στο παράδειγμα το λογότυπο της μάρκας είναι θολωμένο.</p>
-  <p class="foot">Foodfoto Product · tutorial v1.03 · build 20261221.0105 · by Lambros Kazan</p>
+  <p class="foot">Foodfoto Product · tutorial v1.04 · build 20261221.0112 · by Lambros Kazan</p>
 </main>
 <script>
 (function () {
@@ -131,7 +131,7 @@ h2{font-size:24px;margin:44px 0 6px;text-align:center}
   /* the examples (v1.03): real results from the app; brand logos blurred */
   const EX = {
     kef: { b: 'k-ba-before.jpg', a: 'k-ba-after.jpg', c: ['k-before.jpg', 'k-simple.png', 'k-premium.jpg'], el: 'Ένα κεφίρ πάνω σε τραπέζι σαλονιού, βραδινό φως δωματίου.', en: 'A kefir bottle on a living-room table, evening room light.' },
-    vit: { b: 'ba-before.jpg', a: 'ba-after.jpg?v=102', c: ['before.jpg', 'simple.png', 'premium.jpg?v=102'], el: 'Μια βιταμίνη πάνω σε τραπέζι σαλονιού, με ένα λευκό χαρτί από κάτω.', en: 'A vitamin jar on a living-room table, with a sheet of white paper under it.' } };
+    vit: { b: 'ba-before.jpg', a: 'ba-after.jpg?v=104', c: ['before.jpg', 'simple.png', 'premium.jpg?v=104'], el: 'Μια βιταμίνη πάνω σε τραπέζι σαλονιού, με ένα λευκό χαρτί από κάτω.', en: 'A vitamin jar on a living-room table, with a sheet of white paper under it.' } };
   let ex = 'kef'; const $ = id => document.getElementById(id);
   function showEx() { const E = EX[ex]; $('baB').src = E.b; $('baA').src = E.a; ['c1i', 'c2i', 'c3i'].forEach((id, i) => $(id).src = E.c[i]); $('s2a').textContent = en ? E.en : E.el; document.querySelectorAll('#exs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === ex)) }
   $('exs').onclick = e => { const b = e.target.closest('button'); if (b) { ex = b.dataset.e; showEx() } };
