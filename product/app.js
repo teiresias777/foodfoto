@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.08', BUILD = '20261221.0020';
+  const VER = '1.09', BUILD = '20261221.0035';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -64,9 +64,10 @@
   ];
   const cat = () => CATS.find(c => c.k === st.cat) || CATS[0];
   const st = Object.assign({}, D); try { Object.assign(st, JSON.parse(get('ffprod_set') || '{}')) } catch (e) {}
-  if (typeof st.ai !== 'string') st.ai = 'full'; delete st.ang;
+  if (typeof st.ai !== 'string') st.ai = 'full'; if (st.ai === 'off') st.ai = 'safe'; /* v1.09: Free merged into Simple */ delete st.ang;
   const saveSet = () => put('ffprod_set', JSON.stringify(st));
   const FMT = { '1:1': [2000, 2000], '4:5': [1600, 2000], '3:4': [1500, 2000] };
+  const outPng = () => st.ai === 'safe' || st.out === 'png';
   const isWhite = () => st.bg.toLowerCase() === '#ffffff';
 
   /* ---------- access (same code as Foodfoto Cam AI Studio) ---------- */
@@ -74,7 +75,7 @@
   const hasCode = () => !!(own() || tok());
   let credits = null;
   async function balance() { if (!tok() || own()) return creditsUi(); try { const r = await fetch(WORKER + '/ai/balance?token=' + encodeURIComponent(tok())); const j = await r.json(); if (r.ok) credits = j.credits; else if (r.status === 404) { put('ffcam_ai_tok', null); return gate() } } catch (e) {} creditsUi() }
-  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai !== 'off' ? ' gold' : '') }
+  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai === 'full' ? ' gold' : '') }
   async function callGemini(model, body) {
     let r;
     if (own()) r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': own() }, body: JSON.stringify(body) });
@@ -289,19 +290,19 @@
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(t('Δεν ανοίγει η εικόνα.', 'Cannot open the image.'))); if (src instanceof Blob) { const u = URL.createObjectURL(src); i.src = u } else i.src = src });
   const busy = m => { $('busy').hidden = !m; if (m) $('busyT').textContent = m };
   const series = []; let cur = null, queue = [];
-  function fname(n, png) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.${(png == null ? st.out === 'png' : png) ? 'png' : 'jpg'}` }
+  function fname(n, png) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.${(png == null ? outPng() : png) ? 'png' : 'jpg'}` }
   async function make(srcCanvasOrFile) {
     const im = srcCanvasOrFile instanceof HTMLCanvasElement ? srcCanvasOrFile : await loadImg(srcCanvasOrFile);
     busy(t('Κόβω το προϊόν…', 'Cutting out the product…')); await new Promise(r => setTimeout(r, 30));
     const { cut, plain } = await cutOut(im), [W, H] = FMT[st.fmt];
     let out = null, note = '', ai = false;
-    if (st.ai !== 'off' && hasCode()) {
+    if (st.ai === 'full' && hasCode()) {
       const full = st.ai === 'full';
       busy(full ? t('✨✨ Premium: φως, γωνία και καθάρισμα… (20–60″)', '✨✨ Premium: light, angle and clean-up… (20–60 s)') : t('✨ Απλό: φως στούντιο… (15–40″)', '✨ Simple: studio light… (15–40 s)'));
       try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
       catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε δωρεάν, χωρίς AI (καμία χρέωση).', ' — made free, without AI (no charge).') }
     }
-    const png = st.out === 'png';
+    const png = outPng();
     if (out && out.bg && !png) out = out.bg;
     else if (out && out.R && png) { const o = mk(W, H); o.getContext('2d').drawImage(out.cut, out.R.x, out.R.y, out.R.w, out.R.h); out = o }
     else { const pc = (out && out.cut) || cut; out = png ? onClear(pc, W, H) : composeFree(pc, W, H) }
@@ -379,15 +380,16 @@
   $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set); seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
   function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
   $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
-  /* the three levels, with what each one does and costs (1 credit = 1 AI image, shown to customers);
+  /* the levels, with what each one does and costs (1 credit = 1 AI image, shown to customers);
      v1.07: credits, not money (Lambros, 21 Dec 2026): Simple 5, Premium 9 credits per image; 1 credit = 0,05 € (so 0,25 € / 0,45 €); real Google cost ~$0.05 / ~$0.13 */
   const AIS = [
-    ['off', t('Δωρεάν', 'Free'), () => t('0 μονάδες', '0 credits'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Χωρίς AI.', 'Cut-out, straighten and auto light on the phone. No AI.')],
-    ['safe', t('Απλό ✨', 'Simple ✨'), () => t('5 μονάδες', '5 credits'), t('Το AI βάζει φως και σκιά στούντιο. Η ετικέτα μένει 100% η αληθινή — σωστό για φάρμακα.', 'The AI adds studio light and shadow. The label stays 100% real — right for medicines.')],
+    ['safe', t('Απλό', 'Simple'), () => t('Δωρεάν', 'Free'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Βγαίνει PNG χωρίς φόντο. Χωρίς AI, χωρίς χρέωση.', 'Cut-out, straighten and auto light on the phone. Comes out as PNG with no background. No AI, no charge.')],
     ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.')]];
+  /* v1.09 (Lambros, 21 Dec 2026): Simple = free on the phone, transparent PNG only; the background, file and shadow settings are for Premium */
+  function simpleUi() { const on = st.ai === 'safe'; ['sOut', 'sBg', 'sShd'].forEach(id => { const el = $(id), l = el.previousElementSibling; el.hidden = on; if (l && l.classList.contains('lbl')) l.hidden = on }) }
   function tierUi() {
     const h = AIS.map(([v, n, c]) => `<button data-v="${v}" aria-pressed="${st.ai === v}"><b>${n}</b><small>${c()}</small></button>`).join('');
-    $('tiers').innerHTML = h; $('sAi').innerHTML = h; const d = AIS.find(a => a[0] === st.ai)[3]; $('tierTxt').textContent = d; $('sAiN').textContent = d;
+    $('tiers').innerHTML = h; $('sAi').innerHTML = h; const d = AIS.find(a => a[0] === st.ai)[3]; $('tierTxt').textContent = d; $('sAiN').textContent = d; simpleUi();
   }
   $('tiers').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
   $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
