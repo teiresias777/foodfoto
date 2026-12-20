@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.11', BUILD = '20261221.0055';
+  const VER = '1.12', BUILD = '20261221.0110';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -227,12 +227,13 @@
   function onClear(cut, W, H) { const c = mk(W, H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; const R = rectOf(cut, W, H); x.drawImage(cut, R.x, R.y, R.w, R.h); return c }
   function bare(cut, W, H) { const c = mk(W, H), x = c.getContext('2d'); x.fillStyle = st.bg; x.fillRect(0, 0, W, H); const R = rectOf(cut, W, H); x.drawImage(cut, R.x, R.y, R.w, R.h); return c }
   /* the real product takes only the AI's soft light: gain = blur(AI) / blur(real), kept gentle */
-  function shadeTransfer(cut, ai, R) {
+  /* v1.12: label lock needs a stronger pull to the AI colours (a dark evening photo next to a bright AI picture) */
+  function shadeTransfer(cut, ai, R, LIM = [.75, 1.35, .8]) {
     const w = Math.round(R.w), h = Math.round(R.h), P = mk(w, h), px = P.getContext('2d', { willReadFrequently: true }); px.imageSmoothingQuality = 'high'; px.drawImage(cut, 0, 0, w, h);
     const sw = Math.max(8, Math.round(w / 40)), sh = Math.max(8, Math.round(h / 40)), a = mk(sw, sh), b = mk(sw, sh), ax = a.getContext('2d', { willReadFrequently: true }), bx = b.getContext('2d', { willReadFrequently: true });
     ax.imageSmoothingQuality = bx.imageSmoothingQuality = 'high'; ax.drawImage(ai, R.x, R.y, R.w, R.h, 0, 0, sw, sh); bx.drawImage(P, 0, 0, sw, sh);
     const ad = ax.getImageData(0, 0, sw, sh).data, bd = bx.getImageData(0, 0, sw, sh).data, G = mk(sw, sh), gx = G.getContext('2d', { willReadFrequently: true }), gd = gx.createImageData(sw, sh);
-    for (let i = 0; i < ad.length; i += 4) { const al = bd[i + 3] / 255; for (let k = 0; k < 3; k++) { let g = 1; if (al > .6) { const rv = bd[i + k] / al; g = (ad[i + k] + 4) / (rv + 4); g = 1 + (Math.min(1.35, Math.max(.75, g)) - 1) * .8 } gd.data[i + k] = Math.round(g * 127.5) } gd.data[i + 3] = 255 }
+    for (let i = 0; i < ad.length; i += 4) { const al = bd[i + 3] / 255; for (let k = 0; k < 3; k++) { let g = 1; if (al > .6) { const rv = bd[i + k] / al; g = (ad[i + k] + 4) / (rv + 4); g = 1 + (Math.min(LIM[1], Math.max(LIM[0], g)) - 1) * LIM[2] } gd.data[i + k] = Math.round(g * 127.5) } gd.data[i + 3] = 255 }
     gx.putImageData(gd, 0, 0); const GB = mk(w, h), gbx = GB.getContext('2d', { willReadFrequently: true }); gbx.imageSmoothingQuality = 'high'; gbx.drawImage(G, 0, 0, w, h);
     const g = gbx.getImageData(0, 0, w, h).data, D = px.getImageData(0, 0, w, h), p = D.data;
     for (let i = 0; i < p.length; i += 4) if (p[i + 3]) for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, p[i + k] * g[i + k] / 127.5);
@@ -261,34 +262,35 @@
   }
   /* v1.10 label lock: the real label goes back onto the Premium picture */
   const labOn = () => st.lab || st.cat === 'pharma';
-  /* where the label is: strong edges (text, logos) joined into one solid block — the biggest one, holes filled, soft edge */
+  /* where the label is (v1.12): the band of rows full of lettering, across the whole product — one solid band, no patches */
   function textMask(c) {
-    const W = c.width, H = c.height, k = Math.min(1, 400 / Math.max(W, H)), w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
+    const W = c.width, H = c.height, k = Math.min(1, 500 / Math.max(W, H)), w = Math.max(8, Math.round(W * k)), h = Math.max(8, Math.round(H * k));
     const s = mk(w, h), sx = s.getContext('2d', { willReadFrequently: true }); sx.drawImage(c, 0, 0, w, h);
     const d = sx.getImageData(0, 0, w, h).data, L = new Float32Array(w * h), A = new Uint8Array(w * h);
     for (let i = 0; i < w * h; i++) { L[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]; A[i] = d[i * 4 + 3] > 200 }
-    const m = mk(w, h), mx = m.getContext('2d', { willReadFrequently: true }), md = mx.createImageData(w, h);
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!A[i - 1] || !A[i + 1] || !A[i - w] || !A[i + w]) continue; if (Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 38) md.data[i * 4 + 3] = 255 }
-    mx.putImageData(md, 0, 0);
-    const bl = (src, r) => { const b = mk(w, h), bx = b.getContext('2d', { willReadFrequently: true }); bx.filter = `blur(${r}px)`; bx.drawImage(src, 0, 0); bx.filter = 'none'; return bx.getImageData(0, 0, w, h).data };
-    /* 1) letters → dense areas  2) close the gaps between lines */
-    let a = bl(m, Math.max(2, w * .02)), B = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) B[i] = a[i * 4 + 3] > 26 && A[i];
-    for (let i = 0; i < w * h; i++) md.data[i * 4 + 3] = B[i] ? 255 : 0; mx.putImageData(md, 0, 0);
-    a = bl(m, Math.max(2, w * .035)); for (let i = 0; i < w * h; i++) B[i] = a[i * 4 + 3] > 90 && A[i];
-    /* biggest block only (the label, not the cap ridges) */
-    const lab = new Int32Array(w * h).fill(-1), st2 = []; let best = -1, bn = 0;
-    for (let i0 = 0, id = 0; i0 < w * h; i0++) { if (!B[i0] || lab[i0] >= 0) continue; let n = 0; st2.push(i0); lab[i0] = id;
-      while (st2.length) { const i = st2.pop(); n++; const x = i % w; for (const j of [i - w, i + w, x ? i - 1 : -1, x < w - 1 ? i + 1 : -1]) if (j >= 0 && j < w * h && B[j] && lab[j] < 0) { lab[j] = id; st2.push(j) } }
-      if (n > bn) { bn = n; best = id } id++ }
-    if (bn < w * h * .01) return null;
-    /* fill the holes inside it */
-    const out = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (lab[y * w + x] !== best && (x === 0 || y === 0 || x === w - 1 || y === h - 1)) { out[y * w + x] = 1; st2.push(y * w + x) }
-    while (st2.length) { const i = st2.pop(), x = i % w; for (const j of [i - w, i + w, x ? i - 1 : -1, x < w - 1 ? i + 1 : -1]) if (j >= 0 && j < w * h && !out[j] && lab[j] !== best) { out[j] = 1; st2.push(j) } }
-    /* a label wraps round the product: where the block covers most of a row, take the whole row of the product */
-    for (let y = 0; y < h; y++) { let n = 0, p = 0; for (let x = 0; x < w; x++) { const i = y * w + x; if (A[i]) { p++; if (!out[i]) n++ } } if (p && n > p * .4) for (let x = 0; x < w; x++) out[y * w + x] = 0 }
-    for (let i = 0; i < w * h; i++) md.data[i * 4 + 3] = !out[i] && A[i] ? 255 : 0; mx.putImageData(md, 0, 0);
-    const f = mk(W, H), fx = f.getContext('2d'); fx.filter = `blur(${Math.max(1, w * .006 / k)}px)`; fx.imageSmoothingQuality = 'high'; fx.drawImage(m, 0, 0, W, H); fx.filter = 'none';
-    return f;
+    const sc = new Float32Array(h);
+    for (let y = 1; y < h - 1; y++) { let n = 0, p = 0; for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!A[i]) continue; p++; if (!A[i - 1] || !A[i + 1] || !A[i - w] || !A[i + w]) continue; if (Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 30) n++ } sc[y] = p > w * .05 ? n / p : 0 }
+    const r = Math.max(1, Math.round(h * .01)), sm = new Float32Array(h); for (let y = 0; y < h; y++) { let t = 0, m = 0; for (let q = y - r; q <= y + r; q++) if (q >= 0 && q < h) { t += sc[q]; m++ } sm[y] = t / m }
+    /* rows with lettering, small gaps closed; the longest run is the label */
+    const on = Array.from(sm, v => v > .05), gap = Math.round(h * .03); let best = [0, -1], a = -1, last = -1e9;
+    for (let y = 0; y < h; y++) if (on[y]) { if (y - last > gap) a = y; last = y; if (y - a > best[1] - best[0]) best = [a, y] }
+    if (best[1] - best[0] < h * .08) return null;
+    const y0 = best[0], y1 = best[1];
+    const m = mk(W, H), mx = m.getContext('2d'); mx.drawImage(c, 0, 0); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, W, H);
+    /* keep only the band, with soft top and bottom edges */
+    const f = Math.max(2, (y1 - y0) / k * .02), Y0 = y0 / k + f, Y1 = (y1 + 1) / k - f, g = mx.createLinearGradient(0, Y0 - f, 0, Y1 + f);
+    const H2 = Y1 - Y0 + 2 * f; g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(Math.min(.49, 2 * f / H2), 'rgba(0,0,0,1)'); g.addColorStop(Math.max(.51, 1 - 2 * f / H2), 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.globalCompositeOperation = 'destination-in'; mx.fillStyle = g; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'source-over';
+    return m;
+  }
+  /* v1.12: the real label takes the AI's colours and brightness as a whole (mean and contrast per channel, measured on the label band) — no local patches, so no coloured halos */
+  function colourMatch(real, ai, M) {
+    const w = real.width, h = real.height, gr = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+    const R = gr(real), A = gr(ai), Mk = gr(M), r = R.data, a = A.data, m = Mk.data, S = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]; let n = 0;
+    for (let i = 0; i < r.length; i += 16) if (m[i + 3] > 200 && r[i + 3] > 200 && a[i + 3] > 200) { n++; for (let c = 0; c < 3; c++) { S[c][0] += r[i + c]; S[c][1] += r[i + c] * r[i + c]; S[c][2] += a[i + c]; S[c][3] += a[i + c] * a[i + c] } }
+    if (n < 50) return real; const F = S.map(t => { const mr = t[0] / n, ma = t[2] / n, sr = Math.sqrt(Math.max(1, t[1] / n - mr * mr)), sa = Math.sqrt(Math.max(1, t[3] / n - ma * ma)), k = Math.min(2.2, Math.max(.6, sa / sr)); return [mr, ma, k] });
+    for (let i = 0; i < r.length; i += 4) for (let c = 0; c < 3; c++) r[i + c] = (r[i + c] - F[c][0]) * F[c][2] + F[c][1];
+    const o = mk(w, h); o.getContext('2d').putImageData(R, 0, 0); return o;
   }
   /* edges at low size, for lining the real photo up with the AI picture */
   function edgesOf(c, w, h, grow) {
@@ -308,14 +310,15 @@
     if (P.length < 120) return null; if (P.length > 3000) { const q = [], st3 = P.length / 3000; for (let i = 0; i < 1500; i++) { const j = Math.floor(i * st3) * 2; q.push(P[j], P[j + 1]) } P.length = 0; P.push(...q) } const cx = sw / 2, cy = sh / 2;
     const score = (sx, sy, dx, dy) => { let n = 0; for (let i = 0; i < P.length; i += 2) { const X = Math.round(cx + (P[i] - cx) * sx + dx), Y = Math.round(cy + (P[i + 1] - cy) * sy + dy); if (X >= 0 && Y >= 0 && X < sw && Y < sh && Ea[Y * sw + X]) n++ } return n / (P.length / 2) };
     let bs = { v: -1 }; const D = Math.round(Math.max(sw, sh) * .06);
-    for (let sx = .9; sx <= 1.101; sx += .025) for (let sy = .9; sy <= 1.101; sy += .025) for (let dx = -D; dx <= D; dx += 3) for (let dy = -D; dy <= D; dy += 3) { const v = score(sx, sy, dx, dy); if (v > bs.v) bs = { v, sx, sy, dx, dy } }
+    for (let sx = .85; sx <= 1.151; sx += .025) for (let sy = .85; sy <= 1.151; sy += .025) for (let dx = -D; dx <= D; dx += 3) for (let dy = -D; dy <= D; dy += 3) { const v = score(sx, sy, dx, dy); if (v > bs.v) bs = { v, sx, sy, dx, dy } }
     const c0 = bs; for (let sx = c0.sx - .02; sx <= c0.sx + .021; sx += .01) for (let sy = c0.sy - .02; sy <= c0.sy + .021; sy += .01) for (let dx = c0.dx - 2; dx <= c0.dx + 2; dx++) for (let dy = c0.dy - 2; dy <= c0.dy + 2; dy++) { const v = score(sx, sy, dx, dy); if (v > bs.v) bs = { v, sx, sy, dx, dy } }
     /* and the other way round: the AI's own lettering inside the label must sit on the real lettering, or the AI wrote something else */
-    const tr = (src) => { const o = mk(w, h), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(w / 2 + bs.dx / k, h / 2 + bs.dy / k); x.scale(bs.sx, bs.sy); x.drawImage(src, -w / 2, -h / 2); return o };
+    /* the label is laid on the full width of the AI product (the AI often makes it a little wider); height and position follow the match */
+    const tr = (src) => { const o = mk(w, h), x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(w / 2, h / 2 + bs.dy / k); x.scale(1, bs.sy); x.drawImage(src, -w / 2, -h / 2); return o };
     const R3 = tr(R2), M3 = tr(M);
     /* safe only if the AI kept the shape: most real letters land on AI letters and the size hardly changed */
-    labelLock.last = bs; if (bs.v < .82 || Math.abs(bs.sx - 1) > .08 || Math.abs(bs.sy - 1) > .08) return null;
-    const lit = shadeTransfer(R3, ai, { x: 0, y: 0, w, h }), lx = lit.getContext('2d');
+    labelLock.last = bs; const lim = bs.v >= .9 ? .15 : .08; if (bs.v < .82 || Math.abs(bs.sx - 1) > lim || Math.abs(bs.sy - 1) > lim) return null;
+    const lit = colourMatch(R3, ai, M3), lx = lit.getContext('2d');
     lx.globalCompositeOperation = 'destination-in'; lx.drawImage(M3, 0, 0); lx.drawImage(ai, 0, 0);
     const o = mk(w, h), ox = o.getContext('2d'); ox.drawImage(ai, 0, 0); ox.drawImage(lit, 0, 0); return o;
   }
@@ -370,7 +373,7 @@
     if (st.ai === 'full' && hasCode()) {
       const full = st.ai === 'full';
       busy(full ? t('✨✨ Premium: φως, γωνία και καθάρισμα… (20–60″)', '✨✨ Premium: light, angle and clean-up… (20–60 s)') : t('✨ Απλό: φως στούντιο… (15–40″)', '✨ Simple: studio light… (15–40 s)'));
-      try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = out.unlock ? t('⚠️ Το AI άλλαξε πολύ το σχήμα και δεν μπόρεσα να βάλω την αληθινή ετικέτα. Έλεγξε τα γράμματα ή πάτα «Ξανά».', '⚠️ The AI changed the shape too much, so the real label could not be put back. Check the lettering or press “Again”.') : out.locked ? t('🏷 Η ετικέτα είναι η αληθινή από τη φωτογραφία σου. Ρίξε μια ματιά στις άκρες της.', '🏷 The label is the real one from your photo. Have a look at its edges.') : t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
+      try { out = await aiRun(cut, W, H, full); ai = true; if (full) note = out.unlock ? t('⚠️ Το AI άλλαξε πολύ το σχήμα και δεν μπόρεσα να βάλω την αληθινή ετικέτα. Έλεγξε τα γράμματα ή πάτα «Ξανά».', '⚠️ The AI changed the shape too much, so the real label could not be put back. Check the lettering or press “Again”.') : out.locked ? (t('🏷 Η ετικέτα είναι η αληθινή από τη φωτογραφία σου.', '🏷 The label is the real one from your photo.') + (cut.height < 1100 ? t(' Το προϊόν ήταν μικρό στη φωτογραφία — πλησίασε το κινητό για πιο καθαρά γράμματα.', ' The product was small in the photo — come closer for sharper lettering.') : '')) : t('⚠️ Το AI ξαναέφτιαξε το προϊόν — έλεγξε ότι η ετικέτα είναι σωστή.', '⚠️ The AI rebuilt the product — check that the label is right.') }
       catch (e) { note = t('AI: ', 'AI: ') + e.message + t(' — βγήκε δωρεάν, χωρίς AI (καμία χρέωση).', ' — made free, without AI (no charge).') }
     }
     const png = outPng();
