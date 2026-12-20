@@ -1,4 +1,5 @@
-/* Foodfoto Product · v1.05 · build 20261221.0008
+/* Foodfoto Product · v1.06 · build 20261221.0012
+   v1.06: the «Open the camera» card hides once the camera is on (the hidden attribute lost to display:grid)
    v1.05: prices on the level buttons — Free, Simple 0,25 € / image, Premium 0,45 € / image
    v1.04: three clear levels on the camera screen with their price — Free (0), Simple ✨ (1 credit: AI light, real label),
    Premium ✨✨ (1 credit: AI redoes light, angle, clean-up); tighter edges on the AI cut-out; no plain-background tip after Premium.
@@ -18,7 +19,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.05', BUILD = '20261221.0008';
+  const VER = '1.06', BUILD = '20261221.0012';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };

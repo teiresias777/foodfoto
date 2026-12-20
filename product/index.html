@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f7f6f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Foodfoto Product">
-<!-- Foodfoto Product v1.05 · build 20261221.0008 · by Lambros Kazan -->
+<!-- Foodfoto Product v1.06 · build 20261221.0012 · by Lambros Kazan -->
 <style>
 :root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
 *{box-sizing:border-box}
@@ -33,6 +33,7 @@ button,input,select{font:inherit;color:inherit}
 .vf{position:relative;flex:1;margin:8px 0;border-radius:18px;overflow:hidden;background:#2b2824}
 .vf video,.vf .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vf .ph{display:grid;place-items:center;text-align:center;color:#f4efe6;padding:20px;gap:12px;align-content:center}
+[hidden]{display:none!important} /* v1.06: the "Open the camera" card stayed over the live camera */
 .guide{position:absolute;inset:12% 18% 10%;border:2px dashed rgba(255,255,255,.75);border-radius:14px;pointer-events:none}
 .guide::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-2px;border-bottom:2px solid rgba(201,168,106,.9)}
 .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) 0 66.6%/100% 1px no-repeat}
@@ -171,6 +172,6 @@ input[type=text],input[type=password]{width:100%;min-height:46px;border-radius:1
   <p class="note" data-t="serNote">Η σειρά κρατιέται όσο είναι ανοιχτή η σελίδα.</p>
 </div></div>
 
-<script src="app.js?v=105"></script>
+<script src="app.js?v=106"></script>
 </body>
 </html>
