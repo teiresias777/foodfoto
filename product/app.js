@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.13', BUILD = '20261221.0058';
+  const VER = '1.14', BUILD = '20261221.0115';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -44,7 +44,7 @@
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
 
   /* ---------- settings ---------- */
-  const D = { cat: 'pharma', out: 'png', bg: '#ffffff', ai: 'full', auto: true, lock: true, lab: true, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
+  const D = { cat: 'pharma', out: 'png', bg: '#ffffff', ai: 'full', auto: true, lock: true, lab: true, mkt: '', shot: 0, shd: 'soft', fmt: '1:1', pos: 'base', mar: 8, pre: '' };
   /* product categories: each one sets its own ready settings (always white first), a shooting tip and an extra AI note */
   const CATS = [
     { k: 'pharma', ic: '💊', n: t('Φαρμακείο', 'Pharmacy'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
@@ -56,18 +56,38 @@
     { k: 'food', ic: '🫙', n: t('Τρόφιμα · βάζα', 'Food · jars'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
       tip: t('Βάζα, λάδια, σάλτσες, συσκευασίες. Ίσια μπροστά, ετικέτα στο κέντρο.', 'Jars, oils, sauces, packs. Straight on, label in the centre.'), ai: 'This is a packaged food product (jar, bottle or pack): appetising, true colours, clean label.' },
     { k: 'fashion', ic: '👜', n: t('Ρούχα · αξεσουάρ', 'Fashion · bags'), set: { fmt: '4:5', pos: 'center', shd: 'soft', mar: 8 },
-      tip: t('Τσάντες, παπούτσια, ρούχα απλωμένα. Τράβα από λίγο ψηλότερα, όλο το αντικείμενο μέσα.', 'Bags, shoes, flat clothes. Shoot from a bit higher, the whole item inside.'), ai: 'This is a fashion item: show the real fabric or leather texture, natural colours, no mannequin, no model.' },
+      tip: t('Τσάντες, ρούχα απλωμένα. Τράβα από λίγο ψηλότερα, όλο το αντικείμενο μέσα.', 'Bags, flat clothes. Shoot from a bit higher, the whole item inside.'), ai: 'This is a fashion item: show the real fabric or leather texture, natural colours, no mannequin, no model.' },
     { k: 'jewel', ic: '💍', n: t('Κοσμήματα', 'Jewellery'), set: { fmt: '1:1', pos: 'center', shd: 'refl', mar: 18 },
       tip: t('Πολύ κοντά, χωρίς ζουμ στο μέγιστο. Απαλό φως, όχι ήλιος.', 'Very close, not at full zoom. Soft light, no direct sun.'), ai: 'This is jewellery: crisp metal and stone detail, small natural sparkle, clean luxury look.' },
-    { k: 'other', ic: '📦', n: t('Άλλο', 'Other'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 8 },
+    { k: 'shoes', ic: '👟', n: t('Παπούτσια', 'Shoes'), set: { fmt: '4:5', pos: 'base', shd: 'soft', mar: 8 }, shots: true,
+      tip: t('4 κάδρα: πλάι, 3/4, από πάνω, σόλα. Η εφαρμογή σε πηγαίνει από το ένα στο άλλο.', '4 frames: side, 3/4, top, sole. The app takes you from one to the next.'), ai: 'These are shoes: show the real material, stitching, laces and sole exactly as they are; clean, no creases from wear, no dust.' },
+    { k: 'craft', ic: '🕯', n: t('Χειροποίητα', 'Handmade'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
+      tip: t('Κεριά, σαπούνια, κεραμικά, πλεκτά. Φως από παράθυρο για να φαίνεται η υφή.', 'Candles, soaps, ceramics, knits. Window light so the texture shows.'), ai: 'This is a handmade item: keep its real handmade texture, small irregularities and natural colours — do not make it look mass-produced; warm soft natural light.' },
+    { k: 'box', ic: '🎁', n: t('Κουτιά', 'Boxes'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
+      tip: t('Ίσια μπροστά, ή λίγο από το πλάι για να φαίνονται δύο πλευρές. Ίσιες ακμές.', 'Straight on, or slightly from the side to show two faces. Straight edges.'), ai: 'This is a box or package: perfectly straight sharp edges and corners, flat faces without warping, all printed text and graphics exactly as they are.' },
+    { k: 'other', ic: '✳️', n: t('Άλλο', 'Other'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 8 },
       tip: t('Το προϊόν να γεμίζει το πλαίσιο, ίσια γωνία.', 'Fill the frame with the product, straight angle.'), ai: '' }
   ];
   const cat = () => CATS.find(c => c.k === st.cat) || CATS[0];
+  /* v1.14: shoes come in 4 frames; the app walks through them */
+  const SHOTS = [
+    { k: 'side', ic: '👟', n: t('Πλάι', 'Side'), tip: t('Προφίλ, μύτη προς τα αριστερά, κινητό στο ύψος της σόλας.', 'Profile, toe to the left, phone at sole height.'), ai: 'Camera angle: exact side profile, toe pointing left.' },
+    { k: '34', ic: '↗️', n: '3/4', tip: t('Λοξά από μπροστά: να φαίνεται η μύτη και το πλάι.', 'Angled from the front: toe and side both visible.'), ai: 'Camera angle: three-quarter front view.' },
+    { k: 'top', ic: '⬇️', n: t('Πάνω', 'Top'), tip: t('Το ζευγάρι δίπλα-δίπλα, κινητό από πάνω, ίσιο.', 'The pair side by side, phone straight above.'), ai: 'Camera angle: straight top-down view of the pair.' },
+    { k: 'sole', ic: '🔄', n: t('Σόλα', 'Sole'), tip: t('Η σόλα προς την κάμερα, ή η φτέρνα από πίσω.', 'Sole towards the camera, or the heel from behind.'), ai: 'Camera angle: the sole facing the camera (or the heel from behind).' }];
+  const shoes = () => !!cat().shots, shot = () => SHOTS[st.shot % 4];
+  /* v1.14: where the photo goes — each shop's own rules, set in one tap */
+  const MKT = [
+    { k: 'etsy', n: 'Etsy', set: { out: 'jpg', bg: '#ffffff', fmt: '1:1', mar: 8, shd: 'soft' }, tip: t('Etsy: 2000×2000, JPG σε λευκό — το Etsy δείχνει μαύρο το διάφανο φόντο.', 'Etsy: 2000×2000, JPG on white — Etsy shows transparent backgrounds as black.') },
+    { k: 'amazon', n: 'Amazon', set: { out: 'jpg', bg: '#ffffff', fmt: '1:1', mar: 6, shd: 'none' }, tip: t('Amazon: καθαρό λευκό 255, το προϊόν πιάνει πάνω από το 85% του κάδρου, χωρίς σκιά.', 'Amazon: pure white 255, the product fills over 85% of the frame, no shadow.') },
+    { k: 'shop', n: t('Skroutz · e-shop', 'Web shop'), set: { out: 'jpg', bg: '#ffffff', fmt: '1:1', mar: 10, shd: 'soft' }, tip: t('E-shop: τετράγωνο 2000×2000 σε λευκό, απαλή σκιά.', 'Web shop: square 2000×2000 on white, soft shadow.') },
+    { k: 'insta', n: 'Instagram', set: { out: 'jpg', bg: '#f4efe6', fmt: '4:5', mar: 12, shd: 'soft' }, tip: t('Instagram: κάθετο 4:5, κρεμ φόντο, απαλή σκιά.', 'Instagram: portrait 4:5, cream background, soft shadow.') }];
+  const mkt = () => MKT.find(m => m.k === st.mkt);
   const st = Object.assign({}, D); try { Object.assign(st, JSON.parse(get('ffprod_set') || '{}')) } catch (e) {}
   if (typeof st.ai !== 'string') st.ai = 'full'; if (st.ai === 'off') st.ai = 'safe'; if (typeof st.lab !== 'boolean') st.lab = true; /* v1.09: Free merged into Simple */ delete st.ang;
   const saveSet = () => put('ffprod_set', JSON.stringify(st));
   const FMT = { '1:1': [2000, 2000], '4:5': [1600, 2000], '3:4': [1500, 2000] };
-  const outPng = () => st.ai === 'safe' || st.out === 'png';
+  const outPng = () => (st.ai === 'safe' && !mkt()) || st.out === 'png';
   const isWhite = () => st.bg.toLowerCase() === '#ffffff';
 
   /* ---------- access (same code as Foodfoto Cam AI Studio) ---------- */
@@ -108,7 +128,7 @@
     const v = $('vid'); if (!v.videoWidth) return; px.drawImage(v, 0, 0, 48, 48); const d = px.getImageData(0, 0, 48, 48).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; L /= 2304;
     let m = '', ok = false;
     if (tilt && Math.abs(tilt.g) > 4) m = t('Ίσιωσε το κινητό ↔', 'Level the phone ↔');
-    else if (tilt && tilt.b != null && Math.abs(tilt.b - 85) > 18) m = t('Κράτα το κινητό όρθιο, στο ύψος του προϊόντος', 'Hold the phone upright, at product height');
+    else if (tilt && tilt.b != null && !(shoes() && shot().k === 'top') && Math.abs(tilt.b - 85) > 18) m = t('Κράτα το κινητό όρθιο, στο ύψος του προϊόντος', 'Hold the phone upright, at product height');
     else if (L < 70) m = t('Λίγο φως — πήγαινε πιο κοντά στο παράθυρο', 'Too dark — move closer to the window');
     else if (L > 235) m = t('Πολύ φως — λίγο πιο μακριά από το φως', 'Too bright — move a bit away from the light');
     else { m = t('Ίσια · φως καλό', 'Level · good light'); ok = true }
@@ -255,7 +275,7 @@
       `BACKGROUND: ${bg}, completely uniform and empty: no studio equipment, no lights, no softboxes, no light tent, no walls, no corners, no floor line, no horizon, no table edge. Only the product on the background, with a faint soft shadow right under it.`,
       withLab ? 'LABEL: image 2 is a sharp close-up of the real label of this exact product. Copy its text, numbers, logos and layout letter by letter onto the product. Never redraw, rewrite, invent or translate any text; if a word is too small to read, keep it as it is in the photo.' : '',
       'PRODUCT FIDELITY (most important): it must be the SAME product — same shape and proportions, same materials, same colours, same cap or lid, same label design, logos and every word and number of the text, letter by letter. Do not invent, translate, add or change any text. Keep all text crisp and readable.',
-      cat().ai,
+      cat().ai, shoes() ? shot().ai + ' Keep exactly this camera angle.' : '',
       'Show the whole product, nothing cut off, with clear space around it.' + ref,
       'No props, no added text, no watermark, no people, no hands.'
     ].filter(Boolean).join(' ');
@@ -364,7 +384,7 @@
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(t('Δεν ανοίγει η εικόνα.', 'Cannot open the image.'))); if (src instanceof Blob) { const u = URL.createObjectURL(src); i.src = u } else i.src = src });
   const busy = m => { $('busy').hidden = !m; if (m) $('busyT').textContent = m };
   const series = []; let cur = null, queue = [];
-  function fname(n, png) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}.${(png == null ? outPng() : png) ? 'png' : 'jpg'}` }
+  function fname(n, png, sx) { return `${(st.pre || 'product').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'product'}-${String(n).padStart(2, '0')}${sx ? '-' + sx : ''}.${(png == null ? outPng() : png) ? 'png' : 'jpg'}` }
   async function make(srcCanvasOrFile) {
     const im = srcCanvasOrFile instanceof HTMLCanvasElement ? srcCanvasOrFile : await loadImg(srcCanvasOrFile);
     busy(t('Κόβω το προϊόν…', 'Cutting out the product…')); await new Promise(r => setTimeout(r, 30));
@@ -390,20 +410,21 @@
       let ok = 0, err = ''; for (let i = 0; i < srcs.length; i++) { try { busy(t(`Προϊόν ${i + 1} από ${srcs.length}…`, `Product ${i + 1} of ${srcs.length}…`)); const r = await make(srcs[i]); series.push(Object.assign(r, { name: fname(series.length + 1, r.png) })); ok++ } catch (e) { err = e.message } }
       busy(null); serUi(); openSer(); $('serSt').textContent = t(`Μπήκαν ${ok} προϊόντα.`, `${ok} products added.`) + (err ? ' ' + err : ''); return;
     }
-    try { cur = await make(srcs[0]); cur.src = srcs[0]; busy(null); showRes() }
+    try { cur = await make(srcs[0]); cur.src = srcs[0]; if (shoes()) cur.shot = shot().k; busy(null); showRes() }
     catch (e) { busy(null); alert(e.message || String(e)) }
   }
   function showRes() {
     $('shoot').hidden = true; $('result').hidden = false; $('resImg').src = cur.url;
-    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${cur.png ? t('PNG χωρίς φόντο', 'PNG, no background') : 'JPG ' + st.bg.toUpperCase()}${cur.ai ? (cur.angle ? ' · Premium ✨✨' : ' · ' + t('Απλό ✨', 'Simple ✨')) : ' · ' + t('Δωρεάν', 'Free')}`;
+    $('resT').textContent = t('Έτοιμο', 'Ready'); $('resS').textContent = `${FMT[st.fmt].join('×')} · ${cur.png ? t('PNG χωρίς φόντο', 'PNG, no background') : 'JPG ' + st.bg.toUpperCase()}${cur.ai ? (cur.angle ? ' · Premium ✨✨' : ' · ' + t('Απλό ✨', 'Simple ✨')) : ' · ' + t('Απλό · δωρεάν', 'Simple · free')}`;
     $('resNote').textContent = cur.note || ''; $('resNote').className = 'note' + (cur.angle ? ' warn' : '');
   }
   function backToShoot() { $('result').hidden = true; $('shoot').hidden = false; if (!stream && get('ffprod_cam') === '1') camOn() }
   $('saveNext').onclick = async () => {
-    if (!cur) return; const name = fname(series.length + 1, cur.png), f = new File([cur.blob], name, { type: cur.blob.type });
+    if (!cur) return; const name = fname(series.length + 1, cur.png, cur.shot), f = new File([cur.blob], name, { type: cur.blob.type });
     series.push(Object.assign(cur, { name })); serUi(); const item = cur; cur = null;
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }) } catch (e) { if (e && e.name !== 'AbortError') dl(f, name) } }
     else dl(item.blob, name);
+    if (shoes() && item.shot) { st.shot = (st.shot + 1) % 4; saveSet(); shotUi() }
     backToShoot();
   };
   $('redo').onclick = () => { if (cur) URL.revokeObjectURL(cur.url); cur = null; backToShoot() };
@@ -450,15 +471,26 @@
   }
   function catUi() {
     $('cats').innerHTML = CATS.map(c => `<button data-c="${c.k}" aria-pressed="${st.cat === c.k}"><span>${c.ic}</span>${c.n}</button>`).join('');
-    $('catTip').textContent = cat().tip;
+    $('catTip').textContent = cat().tip; shotUi(); mktUi();
   }
-  $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set); seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
+  function shotUi() {
+    const on = shoes(); $('shots').hidden = !on; if (!on) return;
+    $('shots').innerHTML = SHOTS.map((s, i) => `<button data-s="${i}" aria-pressed="${st.shot % 4 === i}"><i>${s.ic}</i>${s.n}</button>`).join('');
+    $('catTip').textContent = `${st.shot % 4 + 1}/4 · ${shot().tip}`;
+  }
+  $('shots').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { st.shot = +b.dataset.s; saveSet(); shotUi() } };
+  function mktUi() {
+    $('mkts').innerHTML = `<span>${t('Για:', 'For:')}</span>` + MKT.map(m => `<button data-m="${m.k}" aria-pressed="${st.mkt === m.k}">${m.n}</button>`).join('');
+    $('mktTip').textContent = mkt() ? mkt().tip : ''; $('mktTip').hidden = !mkt();
+  }
+  $('mkts').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; st.mkt = st.mkt === b.dataset.m ? '' : b.dataset.m; if (mkt()) Object.assign(st, mkt().set); seriesRef = null; saveSet(); setUi(); mktUi(); creditsUi() };
+  $('cats').onclick = e => { const b = e.target.closest('button[data-c]'); if (!b || b.dataset.c === st.cat) return; st.cat = b.dataset.c; Object.assign(st, { bg: '#ffffff' }, cat().set, mkt() ? mkt().set : {}); st.shot = 0; seriesRef = null; saveSet(); catUi(); setUi(); creditsUi() };
   function changed() { if (st.lock && series.length) seriesRef = null; saveSet(); setUi(); creditsUi() }
   $('sBg').onclick = e => { const b = e.target.closest('button[data-bg]'); if (b) { st.bg = b.dataset.bg; changed() } };
   /* the levels, with what each one does and costs (1 credit = 1 AI image, shown to customers);
      v1.07: credits, not money (Lambros, 21 Dec 2026): Simple 5, Premium 9 credits per image; 1 credit = 0,05 € (so 0,25 € / 0,45 €); real Google cost ~$0.05 / ~$0.13 */
   const AIS = [
-    ['safe', t('Απλό', 'Simple'), () => t('Δωρεάν', 'Free'), t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Βγαίνει PNG χωρίς φόντο. Χωρίς AI, χωρίς χρέωση.', 'Cut-out, straighten and auto light on the phone. Comes out as PNG with no background. No AI, no charge.')],
+    ['safe', t('Απλό', 'Simple'), () => t('Δωρεάν', 'Free'), () => mkt() ? t(`Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Για ${mkt().n} βγαίνει JPG σε φόντο, όπως το θέλει. Χωρίς AI, χωρίς χρέωση.`, `Cut-out, straighten and auto light on the phone. For ${mkt().n} it comes out as JPG on a background, as required. No AI, no charge.`) : t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Βγαίνει PNG χωρίς φόντο. Χωρίς AI, χωρίς χρέωση.', 'Cut-out, straighten and auto light on the phone. Comes out as PNG with no background. No AI, no charge.')],
     ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), () => (labOn() ? t('Το AI κάνει φως, γυαλί και καθάρισμα σαν στούντιο. Η ετικέτα μένει η αληθινή από τη φωτογραφία σου.', 'The AI does studio light, glass and clean-up. The label stays the real one from your photo.') : t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.'))]];
   /* v1.09 (Lambros, 21 Dec 2026): Simple = free on the phone, transparent PNG only; the background, file and shadow settings are for Premium */
   function simpleUi() { const on = st.ai === 'safe'; ['sOut', 'sBg', 'sShd'].forEach(id => { const el = $(id), l = el.previousElementSibling; el.hidden = on; if (l && l.classList.contains('lbl')) l.hidden = on }) }
