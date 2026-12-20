@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.14', BUILD = '20261221.0115';
+  const VER = '1.15', BUILD = '20261221.0108';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -34,7 +34,7 @@
 
   /* ---------- text ---------- */
   const TX = {
-    lockTxt: 'Product photos on a clean white background. For now with an access code only.', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
+    lockTxt: 'Premium (AI) needs an access code. Simple is free and open to everyone.', back: '← Go on free with Simple', lib: 'Library', set: 'Settings', saveNext: 'Save & next', redo: 'Again',
     outL: 'File', lvlL: 'Level · price', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
     labL: '🏷 Real label', labS: 'Premium keeps the real label of your photo — every letter and number stays as it is. Always on for pharmacy.', lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
@@ -95,7 +95,7 @@
   const hasCode = () => !!(own() || tok());
   let credits = null;
   async function balance() { if (!tok() || own()) return creditsUi(); try { const r = await fetch(WORKER + '/ai/balance?token=' + encodeURIComponent(tok())); const j = await r.json(); if (r.ok) credits = j.credits; else if (r.status === 404) { put('ffcam_ai_tok', null); return gate() } } catch (e) {} creditsUi() }
-  function creditsUi() { $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai === 'full' ? ' gold' : '') }
+  function creditsUi() { $('credits').hidden = !hasCode(); $('credits').textContent = own() ? '🔑' : '✨ ' + (credits == null ? '…' : credits); $('credits').className = 'pill' + (st.ai === 'full' ? ' gold' : '') }
   async function callGemini(model, body) {
     let r;
     if (own()) r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': own() }, body: JSON.stringify(body) });
@@ -108,8 +108,11 @@
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
     return j;
   }
-  function gate() { const ok = hasCode(); $('lock').hidden = ok; $('shoot').hidden = !ok; if (ok) { creditsUi(); tierUi(); balance() } }
-  $('codeOk').onclick = () => { const v = $('code').value.trim(); if (v.length < 10) { $('lockSt').textContent = t('Λάθος κωδικός.', 'Wrong code.'); return } if (/^AIza/.test(v)) put('ffcam_gkey', v); else put('ffcam_ai_tok', v); put('ffcam_ai', '1'); gate() };
+  /* v1.15: the free Simple is open to everyone; only Premium asks for a code */
+  function gate() { if (!hasCode() && st.ai === 'full') st.ai = 'safe'; $('lock').hidden = true; $('shoot').hidden = false; creditsUi(); tierUi(); if (hasCode()) balance() }
+  function askCode() { $('shoot').hidden = true; $('lock').hidden = false; $('lockSt').textContent = ''; setTimeout(() => $('code').focus(), 50) }
+  $('lockBack').onclick = () => gate();
+  $('codeOk').onclick = () => { const v = $('code').value.trim(); if (v.length < 10) { $('lockSt').textContent = t('Λάθος κωδικός.', 'Wrong code.'); return } if (/^AIza/.test(v)) put('ffcam_gkey', v); else put('ffcam_ai_tok', v); put('ffcam_ai', '1'); st.ai = 'full'; saveSet(); gate() };
 
   /* ---------- camera ---------- */
   let stream = null, hintT = 0, tilt = null;
@@ -498,8 +501,8 @@
     const h = AIS.map(([v, n, c]) => `<button data-v="${v}" aria-pressed="${st.ai === v}"><b>${n}</b><small>${c()}</small></button>`).join('');
     $('tiers').innerHTML = h; $('sAi').innerHTML = h; let d = AIS.find(a => a[0] === st.ai)[3]; if (typeof d === 'function') d = d(); $('tierTxt').textContent = d; $('sAiN').textContent = d; simpleUi();
   }
-  $('tiers').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
-  $('sAi').onclick = e => { const b = e.target.closest('button'); if (b) { st.ai = b.dataset.v; changed() } };
+  $('tiers').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'full' && !hasCode()) return askCode(); st.ai = b.dataset.v; changed() };
+  $('sAi').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'full' && !hasCode()) { $('setSheet').hidden = true; return askCode() } st.ai = b.dataset.v; changed() };
   $('sAuto').onchange = e => { st.auto = e.target.checked; changed() }; $('sLab').onchange = e => { st.lab = e.target.checked; changed() }; $('sLock').onchange = e => { st.lock = e.target.checked; if (!st.lock) seriesRef = null; changed() };
   $('sMar').oninput = e => { st.mar = +e.target.value; $('sMarO').textContent = st.mar + '%' }; $('sMar').onchange = () => changed();
   $('sPre').onchange = e => { st.pre = e.target.value.trim(); saveSet(); series.forEach((s, i) => s.name = fname(i + 1, s.png)); serUi() };
@@ -508,6 +511,6 @@
 
   if (get('ffprod_intro') !== '0') $('introBox').hidden = false; $('introX').onclick = () => { $('introBox').hidden = true; put('ffprod_intro', '0') };
   setUi(); catUi(); serUi(); gate();
-  if (hasCode() && get('ffprod_cam') === '1' && !MOBILE) camOn();
+  if (get('ffprod_cam') === '1' && !MOBILE) camOn();
   window.FFProduct = { VER, BUILD, _test: { textMask, labelLock, labelCrop, cutOut, straighten, composeFree, shadeTransfer, st, series } };
 })();
