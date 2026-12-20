@@ -1,4 +1,5 @@
-/* Foodfoto Product · v1.07 · build 20261221.0016
+/* Foodfoto Product · v1.08 · build 20261221.0020
+   v1.08: level = the Foodfoto Cam horizon line in the middle (green when level), not the small bar at the top
    v1.07: levels show credits, not money: Free 0 · Simple 5 · Premium 9 credits per image (server charges the same, worker v1.02)
    v1.06: the «Open the camera» card hides once the camera is on (the hidden attribute lost to display:grid)
    v1.05: prices on the level buttons — Free, Simple 0,25 € / image, Premium 0,45 € / image
@@ -20,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.07', BUILD = '20261221.0016';
+  const VER = '1.08', BUILD = '20261221.0020';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -100,7 +101,7 @@
     } catch (e) { $('phTxt').textContent = t('Η κάμερα δεν άνοιξε εδώ. Πάτα το κουμπί λήψης για την κάμερα του κινητού.', 'The camera did not open here. Tap the shutter to use the phone camera.'); $('camOn').hidden = true }
   }
   $('camOn').onclick = camOn;
-  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt = { g: e.gamma, b: e.beta }; if (stream) $('level').hidden = false; const i = $('level').firstElementChild; i.style.left = Math.max(0, Math.min(108, 54 + e.gamma * 4)) + 'px' });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt = { g: e.gamma, b: e.beta }; if (stream) $('level').hidden = false; const L = $('level'); L.querySelector('.ln').style.transform = `rotate(${(-e.gamma).toFixed(2)}deg)`; L.classList.toggle('ok', Math.abs(e.gamma) <= 1.5) });
   const probe = mk(48, 48), px = probe.getContext('2d', { willReadFrequently: true });
   function hints() {
     const v = $('vid'); if (!v.videoWidth) return; px.drawImage(v, 0, 0, 48, 48); const d = px.getImageData(0, 0, 48, 48).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]; L /= 2304;
