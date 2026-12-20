@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Πώς δουλεύει · Foodfoto Product</title>
+<meta name="description" content="Από μια φωτογραφία με το κινητό σε φωτογραφία προϊόντος για e-shop, σε λίγα δευτερόλεπτα.">
+<link rel="icon" href="../../cam/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f6f3">
+<!-- Foodfoto Product tutorial v1.01 · build 20261221.0045 · by Lambros Kazan -->
+<style>
+:root{--bg:#f7f6f3;--ink:#1a1815;--mut:#6b645a;--line:#e4e0d8;--gold:#c9a86a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:inherit}
+.lang{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:26px 0 8px;text-align:center}
+.lead{color:var(--mut);text-align:center;margin:0 auto 22px;max-width:560px}
+h2{font-size:24px;margin:44px 0 6px;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0 0 18px;font-size:15px}
+/* before / after slider */
+.ba{position:relative;width:min(100%,520px);aspect-ratio:3/4;margin:0 auto;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.1);touch-action:none;user-select:none;cursor:ew-resize}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba .after{background:#fff}
+.ba .bef{clip-path:inset(0 50% 0 0)}
+.ba .bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4)}
+.ba .knob{position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);display:grid;place-items:center;font-size:18px}
+.ba .tag{position:absolute;top:12px;padding:3px 10px;border-radius:99px;background:rgba(26,24,21,.75);color:#fff;font-size:13px}
+.ba .tl{left:12px}.ba .tr{right:12px}
+/* the three results, in circles */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.three figure{margin:0}
+.circ{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff}
+.circ img{width:100%;height:100%;object-fit:cover}
+.circ.chk{background:conic-gradient(#e9e6e0 25%,#fff 0 50%,#e9e6e0 0 75%,#fff 0) 0 0/22px 22px}
+.circ.chk img,.circ.pr img{object-fit:contain;padding:6%}
+.three b{display:block;margin-top:8px}
+.three small{color:var(--mut);font-size:13px;display:block;line-height:1.35}
+.price{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px}
+.price.g{border-color:var(--gold)}
+/* steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.num{flex:0 0 46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:19px}
+.steps b{display:block}
+.steps span{color:var(--mut);font-size:15px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tip{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;font-size:15px}
+.tip i{font-style:normal;font-size:24px;display:block}
+.warn{background:#fff7ea;border:1px solid #ecd9b5;border-radius:18px;padding:14px;font-size:15px;margin-top:14px}
+.cta{display:block;width:min(100%,360px);margin:34px auto 0;text-align:center;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:99px;padding:15px;font-weight:600}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:30px}
+@media (max-width:520px){.three{gap:8px}.three small{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="https://www.foodfoto.gr/"><b>📦 Foodfoto Product</b></a><button class="lang" id="lang">English</button></div>
+
+  <h1 data-t="h1">Από το κινητό σου, σε φωτογραφία για e-shop</h1>
+  <p class="lead" data-t="lead">Βγάζεις το προϊόν όπως είναι, στο σπίτι ή στο μαγαζί. Η εφαρμογή το κόβει, το ισιώνει και το κάνει έτοιμο για πώληση.</p>
+
+  <div class="ba" id="ba">
+    <img class="after" src="ba-after.jpg" alt="">
+    <img class="bef" src="ba-before.jpg" alt="">
+    <span class="tag tl" data-t="before">Πριν · κινητό</span><span class="tag tr" data-t="after">Μετά · Premium</span>
+    <div class="bar"></div><div class="knob">⇆</div>
+  </div>
+  <p class="sub" style="margin-top:10px" data-t="drag">Σύρε τη γραμμή για να δεις το πριν και το μετά.</p>
+
+  <h2 data-t="h2a">Η ίδια φωτογραφία, τρία αποτελέσματα</h2>
+  <p class="sub" data-t="s2a">Μια βιταμίνη πάνω σε τραπέζι σαλονιού, με ένα λευκό χαρτί από κάτω.</p>
+  <div class="three">
+    <figure><div class="circ"><img src="before.jpg" alt=""></div><b data-t="c1">Η φωτογραφία σου</b><small data-t="c1s">Από το κινητό, με το φως του δωματίου</small></figure>
+    <figure><div class="circ chk"><img src="simple.png" alt=""></div><b data-t="c2">Απλό</b><small data-t="c2s">Κομμένο, ίσιο, PNG χωρίς φόντο</small><span class="price" data-t="p2">Δωρεάν</span></figure>
+    <figure><div class="circ pr"><img src="premium.jpg" alt=""></div><b>Premium ✨✨</b><small data-t="c3s">Το AI ξαναφτιάχνει φως, γυαλί και καθάρισμα</small><span class="price g" data-t="p3">9 μονάδες</span></figure>
+  </div>
+
+  <h2 data-t="h2b">Πώς γίνεται, σε 5 βήματα</h2>
+  <p class="sub" data-t="s2b">Περίπου ένα λεπτό για κάθε προϊόν.</p>
+  <ol class="steps">
+    <li><div class="num">1</div><div><b data-t="t1">Βάλε το προϊόν πάνω σε λευκό χαρτί</b><span data-t="d1">Ένα Α4 ή λευκός τοίχος από πίσω αρκεί. Φως από παράθυρο, όχι ήλιος κατευθείαν.</span></div></li>
+    <li><div class="num">2</div><div><b data-t="t2">Διάλεξε κατηγορία</b><span data-t="d2">Φαρμακείο, καλλυντικά, ποτά, τρόφιμα, ρούχα, κοσμήματα. Κάθε κατηγορία βάζει μόνη της το σωστό μέγεθος, θέση και σκιά.</span></div></li>
+    <li><div class="num">3</div><div><b data-t="t3">Φωτογράφισε με το αλφάδι</b><span data-t="d3">Η γραμμή στην οθόνη γίνεται πράσινη όταν το κινητό είναι ίσιο. Κράτα το στο ύψος της ετικέτας.</span></div></li>
+    <li><div class="num">4</div><div><b data-t="t4">Διάλεξε Απλό ή Premium</b><span data-t="d4">Απλό: δωρεάν, μέσα στο κινητό, PNG χωρίς φόντο. Premium: το AI κάνει φωτογράφιση στούντιο.</span></div></li>
+    <li><div class="num">5</div><div><b data-t="t5">Κατέβασε τη φωτογραφία ή όλη τη σειρά</b><span data-t="d5">Κάθε προϊόν μπαίνει στη σειρά σου, με το ίδιο μέγεθος και την ίδια θέση. Στο τέλος παίρνεις όλα μαζί σε ZIP.</span></div></li>
+  </ol>
+
+  <h2 data-t="h2c">Για καλύτερο αποτέλεσμα</h2>
+  <div class="tips" style="margin-top:14px">
+    <div class="tip"><i>🧻</i><span data-t="k1">Σκούπισε δαχτυλιές και σκόνη πριν τη φωτογραφία.</span></div>
+    <div class="tip"><i>🪟</i><span data-t="k2">Το απαλό φως από παράθυρο δίνει την πιο καθαρή ετικέτα.</span></div>
+    <div class="tip"><i>📏</i><span data-t="k3">Γέμισε το πλαίσιο με το προϊόν, χωρίς ζουμ στο μέγιστο.</span></div>
+  </div>
+  <div class="warn" data-t="w">⚠️ Στο Premium το AI ξαναφτιάχνει το προϊόν. Έλεγχε πάντα ότι η ετικέτα, η δοσολογία και τα γράμματα είναι σωστά πριν το ανεβάσεις.</div>
+
+  <a class="cta" href="../" data-t="cta">Άνοιξε το Foodfoto Product</a>
+  <p class="foot" data-t="logo">Στο παράδειγμα το λογότυπο της μάρκας είναι θολωμένο.</p>
+  <p class="foot">Foodfoto Product · tutorial v1.01 · build 20261221.0045 · by Lambros Kazan</p>
+</main>
+<script>
+(function () {
+  const EN = {
+    h1: 'From your phone to an e-shop photo', lead: 'Shoot the product as it is, at home or in the shop. The app cuts it out, straightens it and makes it ready to sell.',
+    before: 'Before · phone', after: 'After · Premium', drag: 'Drag the line to see before and after.',
+    h2a: 'One photo, three results', s2a: 'A vitamin jar on a living-room table, with a sheet of white paper under it.',
+    c1: 'Your photo', c1s: 'From the phone, with room light', c2: 'Simple', c2s: 'Cut out, straight, PNG with no background', p2: 'Free',
+    c3s: 'The AI redoes the light, glass and clean-up', p3: '9 credits',
+    h2b: 'How it works, in 5 steps', s2b: 'About one minute per product.',
+    t1: 'Put the product on white paper', d1: 'A sheet of A4 or a white wall behind is enough. Window light, not direct sun.',
+    t2: 'Choose a category', d2: 'Pharmacy, cosmetics, drinks, food, fashion, jewellery. Each one sets the right size, position and shadow by itself.',
+    t3: 'Shoot with the level', d3: 'The line on the screen turns green when the phone is straight. Hold it at label height.',
+    t4: 'Choose Simple or Premium', d4: 'Simple: free, on the phone, PNG with no background. Premium: the AI makes a studio shoot.',
+    t5: 'Download the photo or the whole series', d5: 'Every product goes into your series with the same size and position. At the end you get them all in one ZIP.',
+    h2c: 'For a better result', k1: 'Wipe off fingerprints and dust before the photo.', k2: 'Soft window light gives the cleanest label.', k3: 'Fill the frame with the product, not at full zoom.',
+    w: '⚠️ In Premium the AI rebuilds the product. Always check that the label, dosage and lettering are right before you publish it.',
+    cta: 'Open Foodfoto Product', logo: 'In the example the brand logo is blurred.'
+  };
+  const GR = {}; document.querySelectorAll('[data-t]').forEach(e => GR[e.dataset.t] = e.textContent);
+  let L = 'el'; try { L = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ffcam_lang') || navigator.language || 'el' } catch (e) {}
+  let en = /^en/i.test(L);
+  function apply() {
+    const T = en ? EN : GR; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t] });
+    document.documentElement.lang = en ? 'en' : 'el'; document.title = en ? 'How it works · Foodfoto Product' : 'Πώς δουλεύει · Foodfoto Product';
+    document.getElementById('lang').textContent = en ? 'Ελληνικά' : 'English';
+  }
+  document.getElementById('lang').onclick = () => { en = !en; apply() };
+  apply();
+  /* before / after slider */
+  const ba = document.getElementById('ba'), bef = ba.querySelector('.bef'), bar = ba.querySelector('.bar'), knob = ba.querySelector('.knob');
+  function set(x) { const r = ba.getBoundingClientRect(), p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100)); bef.style.clipPath = `inset(0 ${100 - p}% 0 0)`; bar.style.left = knob.style.left = p + '%' }
+  let drag = false;
+  ba.addEventListener('pointerdown', e => { drag = true; ba.setPointerCapture(e.pointerId); set(e.clientX) });
+  ba.addEventListener('pointermove', e => { if (drag) set(e.clientX) });
+  ba.addEventListener('pointerup', () => drag = false); ba.addEventListener('pointercancel', () => drag = false);
+})();
+</script>
+</body>
+</html>

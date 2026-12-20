@@ -38,7 +38,7 @@
     outL: 'File', lvlL: 'Level · price', bgL: 'Background (for JPG, free)', aiL: '✨ AI studio light', aiS: '1 credit per product. The real product stays — label and text never change.',
     angL: '✨ AI angle correction', angS: 'The AI redraws the product straight. Always check the label.', autoL: 'Auto light & straighten (free)', autoS: 'Brightens a dark product and straightens a small tilt, without AI.',
     lockL: '🔒 Lock the series', lockS: 'Every product comes out with the same size, position, shadow and light as the first.', shdL: 'Shadow', fmtL: 'Size', posL: 'Position', marL: 'Margin',
-    preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
+    how: 'How it works?', preL: 'File name (e.g. “vitamin” → vitamin-01.jpg)', serT: 'My series', all: 'All', newSer: 'New series', serNote: 'The series is kept while this page is open.'
   };
   if (EN) document.querySelectorAll('[data-t]').forEach(el => { const v = TX[el.dataset.t]; if (v) el.textContent = v });
   if (EN) { $('phTxt').textContent = 'Put the product in front of white paper or a white wall, with window light.'; $('camOn').textContent = 'Open the camera'; $('code').placeholder = 'access code'; document.documentElement.lang = 'en' }
