@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.12', BUILD = '20261221.0110';
+  const VER = '1.13', BUILD = '20261221.0105';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -51,8 +51,8 @@
       tip: t('Ίσια μπροστά, στο ύψος της ετικέτας. Η ετικέτα να διαβάζεται.', 'Straight on, at label height. The label must be readable.'), ai: 'This is a pharmacy or supplement product: the label text, dosage and logos must stay perfectly sharp and readable.' },
     { k: 'cosm', ic: '🧴', n: t('Καλλυντικά', 'Cosmetics'), set: { fmt: '4:5', pos: 'base', shd: 'refl', mar: 10 },
       tip: t('Καθάρισε δαχτυλιές. Λίγο πιο ψηλά από τη μέση του προϊόντος.', 'Wipe off fingerprints. Slightly above the middle of the product.'), ai: 'This is a cosmetics product: clean premium beauty look, soft glossy highlights, elegant and minimal.' },
-    { k: 'drink', ic: '🍷', n: t('Ποτά · κρασί', 'Drinks · wine'), set: { fmt: '3:4', pos: 'base', shd: 'refl', mar: 8 },
-      tip: t('Μπουκάλι όρθιο, κινητό στο ύψος της ετικέτας. Φως από το πλάι για να φαίνεται το γυαλί.', 'Bottle upright, phone at label height. Side light so the glass shows.'), ai: 'This is a bottle (wine, spirits or drinks): keep the glass realistic with natural vertical highlights on its edges, keep the liquid colour true.' },
+    { k: 'drink', ic: '🍾', n: t('Μπουκάλια', 'Bottles'), set: { fmt: '3:4', pos: 'base', shd: 'refl', mar: 8 },
+      tip: t('Μπουκάλια κάθε είδους: λάδι, χυμός, γάλα, σάλτσα, σαπούνι. Όρθιο, κινητό στο ύψος της ετικέτας.', 'Any bottle: oil, juice, milk, sauce, soap. Upright, phone at label height.'), ai: 'This is a bottle (glass or plastic, any content): keep the glass realistic with natural vertical highlights on its edges, keep the liquid colour true.' },
     { k: 'food', ic: '🫙', n: t('Τρόφιμα · βάζα', 'Food · jars'), set: { fmt: '1:1', pos: 'base', shd: 'soft', mar: 10 },
       tip: t('Βάζα, λάδια, σάλτσες, συσκευασίες. Ίσια μπροστά, ετικέτα στο κέντρο.', 'Jars, oils, sauces, packs. Straight on, label in the centre.'), ai: 'This is a packaged food product (jar, bottle or pack): appetising, true colours, clean label.' },
     { k: 'fashion', ic: '👜', n: t('Ρούχα · αξεσουάρ', 'Fashion · bags'), set: { fmt: '4:5', pos: 'center', shd: 'soft', mar: 8 },
