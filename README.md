@@ -2,6 +2,7 @@
 foodfoto
 
 ## Foodfoto Product · changelog
+- **v1.16 · build 20261221.1612** — Foodfoto Product: taller camera frame. Once the camera is on, the intro card and the long tip lines (category, marketplace, Simple/Premium) hide, so the viewfinder gets that height instead of a short strip; the chips stay.
 - **v1.04 · build 20261220.0145** — Three clear levels with their price on the camera screen and in Settings: Free (0 credits: cut-out, straighten, auto light on the phone), Simple ✨ (1 credit: AI light and shadow, label 100% real), Premium ✨✨ (1 credit: AI redoes light, angle and clean-up); with the owner's own key the real cost shows (~$0.05 / ~$0.13). Tighter edges on the AI cut-out; no plain-background tip after Premium; a failed AI falls back to Free with no charge.
 - **v1.03 · build 20261220.0140** — ✨ Full: the prompt forbids studio gear (lights, softboxes, tents, walls) and the AI picture is cut out again on the phone, so only the product is kept. New «File» setting: PNG with no background (default) or JPG on a background.
 - **v1.02 · build 20261220.0135** — AI has three levels: ✨ Full (default — the AI redoes light, angle, perspective and clean-up with a much stricter packshot prompt; the result is re-framed so the series keeps the same size and base line; Pro image model with the owner's own key), ✨ Safe (real label, only light and shadow) and No AI.

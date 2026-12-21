@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.15', BUILD = '20261221.0108';
+  const VER = '1.16', BUILD = '20261221.1612';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -121,7 +121,7 @@
       if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { try { await DeviceOrientationEvent.requestPermission() } catch (e) {} }
       stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
       const v = $('vid'); v.srcObject = stream; v.hidden = false; await v.play().catch(() => {});
-      $('ph').hidden = true; $('guide').hidden = $('gridL').hidden = false; $('level').hidden = tilt == null; put('ffprod_cam', '1'); clearInterval(hintT); hintT = setInterval(hints, 400);
+      $('ph').hidden = true; $('shoot').classList.add('live'); $('guide').hidden = $('gridL').hidden = false; $('level').hidden = tilt == null; put('ffprod_cam', '1'); clearInterval(hintT); hintT = setInterval(hints, 400);
     } catch (e) { $('phTxt').textContent = t('Η κάμερα δεν άνοιξε εδώ. Πάτα το κουμπί λήψης για την κάμερα του κινητού.', 'The camera did not open here. Tap the shutter to use the phone camera.'); $('camOn').hidden = true }
   }
   $('camOn').onclick = camOn;
