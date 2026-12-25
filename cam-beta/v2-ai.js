@@ -1,5 +1,5 @@
-/* Foodfoto Cam · AI Studio (v2.49 · build 20261220.0135, test) — by Lambros Kazan
-   v2.49: «Pick a style» has two rows — 🍽 Food (our scenes) on top, 📦 Product (plain studio backgrounds only) below.
+/* Foodfoto Cam · AI Studio (v2.50 · build 20261225.1510, test) — by Lambros Kazan
+   v2.50: food only; products moved to Foodfoto Product (/product/). Older saved product setups still open.
    The dish photo + a scene description go to Gemini (Nano Banana). "Exact dish" puts the real
    cut-out dish back on top, so the food itself never changes. "Keep this setup" saves a result
    as a reference: the next dishes are made in the same scene, light and props.
@@ -173,10 +173,8 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   }
   const isProd = () => typeof st.ready === 'string' && st.ready[0] === 'p';
   function readyUi() {
-    $('xsReady').innerHTML = `<div class="xsRowL">🍽 Food</div><div class="xsTiles">` + READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(../cam/bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
-      `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button></div>` +
-      `<div class="xsRowL">📦 Product</div><div class="xsTiles">` + PREADY.map(([n, , bg], i) => `<button data-r="p${i}" aria-pressed="${st.setup == null && st.ready === 'p' + i}"><i style="background:${bg};border:1px solid rgba(255,255,255,.15)"></i>${n}</button>`).join('') +
-      ($('pdOpen') ? `<button data-r="ps"><i style="background:#f7f6f3;color:#1a1815">📦</i>${t('Εφαρμογή Foodfoto Product ↗', 'Foodfoto Product app ↗')}</button>` : '') + `</div>`;
+    $('xsReady').innerHTML = `<div class="xsTiles">` + READY.map(([n], i) => `<button data-r="${i}" aria-pressed="${st.setup == null && st.ready === i}"><i style="background-image:url(../cam/bg/${RTH[i]}-s.jpg?v=2)"></i>${n}</button>`).join('') +
+      `<button data-r="c" aria-pressed="${st.setup == null && st.ready === 'c'}"><i style="background:var(--card)">✏️</i>${t('Δικό μου', 'My own')}</button></div>`;
     $('xsPrompt').hidden = st.ready !== 'c';
   }
   const USES = [['menu', '📋', t('Μενού / delivery', 'Menu / delivery'), 'photo'], ['post', '📱', t('Instagram post', 'Instagram post'), '4:5'], ['story', '🎬', t('Story / Reel', 'Story / Reel'), '9:16']];
@@ -184,7 +182,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
   $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };
   (function hideSoc(n) { const s = $('xsSoc'); if (s) { if (!s.dataset.shown) s.hidden = true } else if (n < 50) setTimeout(() => hideSoc(n + 1), 100) })(0);
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.49 · build 20261220.0135 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.50 · build 20261225.1510 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };

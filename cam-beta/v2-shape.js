@@ -22,7 +22,7 @@ let sugg=null;pill.addEventListener('click',e=>{e.stopPropagation();if(sugg!=nul
 function pick(k,user){const chips=[...document.querySelectorAll('#dishes .chip')],idx=keys().indexOf(k);if(idx<0)return;
   chips[idx].click();if(user)manual=true;pill.hidden=true}
 function keys(){return A.DISH?A.DISH.map(d=>d.k):[]}
-const shape=k=>({coffee:'cup',drink:'glass',bottle:'bottle',jar:'jar',box:'box'})[k]||'ring';
+const shape=k=>({coffee:'cup',drink:'glass',cocktail:'glass',bottle:'bottle',jar:'jar',box:'box'})[k]||'ring';
 async function load(){if(sess)return;const o=await window.loadU2ort();ort=o.ort;sess=await ort.InferenceSession.create(MODEL,{executionProviders:['wasm']})}
 const cv=document.createElement('canvas');cv.width=cv.height=224;const cx=cv.getContext('2d',{willReadFrequently:true});
 async function classify(src){const v=src||$('vid'),W=v.videoWidth||v.naturalWidth||v.width,H=v.videoHeight||v.naturalHeight||v.height;if(!W)return null;
