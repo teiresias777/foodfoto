@@ -28,7 +28,7 @@ var DICT={
  'Φωτογράφισε':'Shoot','το πιάτο, με οδηγίες για γωνία και φως':'the dish, with guidance on angle and light',
  'Βελτίωσε':'Enhance','φως και χρώμα, και άλλαξε φόντο με AI':'light and color, and swap the background with AI',
  'Αποθήκευσε':'Save','έτοιμη για μενού, delivery και social':'ready for menus, delivery apps and social media',
- 'Δωρεάν. Όλα γίνονται μέσα στη συσκευή σου: οι φωτογραφίες σου δεν ανεβαίνουν πουθενά.':'Free. Everything happens on your device: your photos are never uploaded anywhere.',
+ 'Δωρεάν. Οι φωτογραφίες σου μένουν στη συσκευή σου. Μόνο αν χρησιμοποιήσεις το AI Studio, η φωτογραφία στέλνεται στη Google για επεξεργασία.':'Free. Your photos stay on your device. Only if you use AI Studio is the photo sent to Google for processing.',
  'Ξεκίνα':'Start',
 
  /* step 1: shoot */

@@ -1,13 +1,13 @@
 /* Foodfoto Cam · Social v1.01 (test) — by Lambros Kazan
    Post 4:5, Story 9:16 and Square templates from the final photo (also AI Studio results),
    Greek caption + hashtags with Gemini, and a daily idea from a Greek food-business calendar.
-   Visible only where AI Studio is on (localStorage ffcam_ai === '1'); uses the same Gemini key. */
+   Visible only where AI Studio is on (localStorage ffcam_aistudio === '1'); uses the same Gemini key. */
 (function () {
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
-  if (/[?&]ai\b/.test(location.search)) put('ffcam_ai', '1');
-  if (get('ffcam_ai') !== '1') return;
+  if (/[?&]ai\b/.test(location.search)) put('ffcam_aistudio', '1');
+  if (get('ffcam_aistudio') !== '1') return;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const FMT = [['post', 'Post 4:5', 1080, 1350], ['story', 'Story 9:16', 1080, 1920], ['sq', 'Τετράγωνο', 1080, 1080]];
@@ -34,6 +34,7 @@
       <button class="btnR" id="scSave">Αποθήκευση / Κοινοποίηση</button>
       <button id="scCapB">✍️ Λεζάντα με AI</button>
     </div>
+    <p class="note" style="font-size:13px">Για τη λεζάντα με AI, η φωτογραφία στέλνεται στη Google.</p>
     <div id="scCapBox" hidden style="margin-top:8px">
       <textarea id="scCap" rows="6" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font:inherit"></textarea>
       <div class="row" style="justify-content:center"><button id="scCopy">Αντιγραφή λεζάντας</button></div>

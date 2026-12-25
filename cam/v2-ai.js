@@ -65,6 +65,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
     <div class="xsTiles" id="xsReady"></div>
     <textarea id="xsPrompt" rows="3" hidden style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
     <h4 class="xsH"><b>3</b>${t('Φτιάξε', 'Create')}</h4>
+    <p class="note" style="text-align:left;margin:0 0 8px;font-size:13px">${t('Η φωτογραφία και η περιγραφή στέλνονται στη Google για επεξεργασία.', 'The photo and the description are sent to Google for processing.')}</p>
     <button class="btnR xsGo" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
     <p class="note" id="xsSt" aria-live="polite" style="text-align:left"></p>
     <div id="xsRes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>

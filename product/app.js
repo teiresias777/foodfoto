@@ -21,7 +21,7 @@
    Locked with the same access code as the Foodfoto Cam AI Studio (shared on foodfoto.gr). */
 (function () {
   'use strict';
-  const VER = '1.16', BUILD = '20261221.1612';
+  const VER = '1.17', BUILD = '20261225.1525';
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
@@ -494,7 +494,7 @@
      v1.07: credits, not money (Lambros, 21 Dec 2026): Simple 5, Premium 9 credits per image; 1 credit = 0,05 € (so 0,25 € / 0,45 €); real Google cost ~$0.05 / ~$0.13 */
   const AIS = [
     ['safe', t('Απλό', 'Simple'), () => t('Δωρεάν', 'Free'), () => mkt() ? t(`Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Για ${mkt().n} βγαίνει JPG σε φόντο, όπως το θέλει. Χωρίς AI, χωρίς χρέωση.`, `Cut-out, straighten and auto light on the phone. For ${mkt().n} it comes out as JPG on a background, as required. No AI, no charge.`) : t('Κόψιμο, ίσιωμα και αυτόματο φως μέσα στο κινητό. Βγαίνει PNG χωρίς φόντο. Χωρίς AI, χωρίς χρέωση.', 'Cut-out, straighten and auto light on the phone. Comes out as PNG with no background. No AI, no charge.')],
-    ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), () => (labOn() ? t('Το AI κάνει φως, γυαλί και καθάρισμα σαν στούντιο. Η ετικέτα μένει η αληθινή από τη φωτογραφία σου.', 'The AI does studio light, glass and clean-up. The label stays the real one from your photo.') : t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label.'))]];
+    ['full', 'Premium ✨✨', () => t('9 μονάδες', '9 credits'), () => (labOn() ? t('Το AI κάνει φως, γυαλί και καθάρισμα σαν στούντιο. Η ετικέτα μένει η αληθινή από τη φωτογραφία σου. Η φωτογραφία στέλνεται στη Google για επεξεργασία.', 'The AI does studio light, glass and clean-up. The label stays the real one from your photo. The photo is sent to Google for processing.') : t('Το AI ξαναφτιάχνει φως, γωνία και καθάρισμα — σαν φωτογράφιση στούντιο. Έλεγχε την ετικέτα. Η φωτογραφία στέλνεται στη Google για επεξεργασία.', 'The AI redoes light, angle and clean-up — like a studio shoot. Check the label. The photo is sent to Google for processing.'))]];
   /* v1.09 (Lambros, 21 Dec 2026): Simple = free on the phone, transparent PNG only; the background, file and shadow settings are for Premium */
   function simpleUi() { const on = st.ai === 'safe'; ['sOut', 'sBg', 'sShd'].forEach(id => { const el = $(id), l = el.previousElementSibling; el.hidden = on; if (l && l.classList.contains('lbl')) l.hidden = on }) }
   function tierUi() {

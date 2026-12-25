@@ -1,4 +1,4 @@
-/* Foodfoto Cam · AI Studio (v2.50 · build 20261225.1510, test) — by Lambros Kazan
+/* Foodfoto Cam · AI Studio (v2.51 · build 20261225.1525, test) — by Lambros Kazan
    v2.50: food only; products moved to Foodfoto Product (/product/). Older saved product setups still open.
    The dish photo + a scene description go to Gemini (Nano Banana). "Exact dish" puts the real
    cut-out dish back on top, so the food itself never changes. "Keep this setup" saves a result
@@ -8,11 +8,13 @@
 (function () {
   const $ = id => document.getElementById(id);
   const WORKER = 'https://foodfoto-ai.lamproukosk.workers.dev';
-  const LS = { tok: 'ffcam_ai_tok', key: 'ffcam_gkey', on: 'ffcam_ai', sets: 'ffcam_ai_setups', n: 'ffcam_ai_count', model: 'ffcam_ai_model' };
+  const LS = { tok: 'ffcam_ai_tok', key: 'ffcam_gkey', on: 'ffcam_aistudio', sets: 'ffcam_ai_setups', n: 'ffcam_ai_count', model: 'ffcam_ai_model' };
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} };
   if (/[?&]ai\b/.test(location.search)) put(LS.on, '1');
   if (/[?&]noai\b/.test(location.search)) put(LS.on, null);
+  /* v2.51: its own switch. The background cut-out writes 'ffcam_ai', which opened this panel to everybody. Phones that already hold a code or key keep it. */
+  if (get(LS.on) == null && (get(LS.tok) || get(LS.key)) && !/[?&]noai\b/.test(location.search)) put(LS.on, '1');
   if (get(LS.on) !== '1') return;
 
   /* v2.44: follows the app language (i18n.js: FFI18N.lang, saved 'ffcam_lang', default English) */
@@ -74,6 +76,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
     <div id="xsReady"></div>
     <textarea id="xsPrompt" rows="3" hidden style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;padding:8px;font:inherit" placeholder="${t('Γράψε τη σκηνή, π.χ. επαγγελματικό τραπέζι κουζίνας, ανοξείδωτο, χαμηλό φως, ατμός…', 'Describe the scene, e.g. professional kitchen counter, stainless steel, low light, steam…')}"></textarea>
     <h4 class="xsH"><b>3</b>${t('Φτιάξε', 'Create')}</h4>
+    <p class="note" style="text-align:left;margin:0 0 8px;font-size:13px">${t('Η φωτογραφία και η περιγραφή στέλνονται στη Google για επεξεργασία.', 'The photo and the description are sent to Google for processing.')}</p>
     <button class="btnR xsGo" id="xsGo">${t('✨ Φτιάξε 2 προτάσεις', '✨ Make 2 options')}</button>
     <p class="note" id="xsSt" aria-live="polite" style="text-align:left"></p>
     <div id="xsRes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
@@ -182,7 +185,7 @@ const RTH = ['studio_grey', 'ff_black_marble', 'ff_dark_oak', 'ff_white_carrara'
   $('xsUseFor').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.use = b.dataset.u; st.fmt = USES.find(u => u[0] === st.use)[3]; useUi(); fmtUi() };
   $('xsSocB').onclick = () => { const s = $('xsSoc'); if (!s) return; if (st.pick >= 0) { const u = view.toDataURL('image/jpeg', .92); $('fin').src = u } s.dataset.shown = '1'; s.hidden = false; s.open = true; setTimeout(() => s.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) };
   (function hideSoc(n) { const s = $('xsSoc'); if (s) { if (!s.dataset.shown) s.hidden = true } else if (n < 50) setTimeout(() => hideSoc(n + 1), 100) })(0);
-  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.50 · build 20261225.1510 · by Lambros Kazan` }
+  function costUi() { const n = +(get(LS.n) || 0), m = get(LS.model) || MODELS[0]; $('xsCost').textContent = `${n} ${t('εικόνες AI σε αυτή τη συσκευή', 'AI images on this device')} · ~$${(n * (PRICE[m] || .05)).toFixed(2)} · AI Studio v2.51 · build 20261225.1525 · by Lambros Kazan` }
   $('xsModel').innerHTML = MODELS.map(m => `<option value="${m}">${m.replace('gemini-', '')} · $${PRICE[m]}</option>`).join('');
   $('xsModel').value = get(LS.model) || MODELS[0];
   $('xsModel').onchange = e => { put(LS.model, e.target.value); costUi() };

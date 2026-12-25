@@ -22,7 +22,12 @@ function db(){if(dbP)return dbP;dbP=new Promise((res,rej)=>{if(!window.indexedDB
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbP}
 async function put(v){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'menu');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function get(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get('menu');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
-const pick=m=>({name:m.name||'',url:m.url,title:m.title||'',price:m.price==null?'':m.price,desc:m.desc||'',cat:m.cat||'',alg:Array.isArray(m.alg)?m.alg.slice():[]});  /* v1.02: + category, allergens */
+/* security: a menu file may come from someone else. Only real base64 PNG/JPEG/WebP pictures are accepted, every field becomes
+   plain text of a sensible length, and everything is escaped before it goes into the page. */
+const str=(v,n)=>(typeof v==='string'||typeof v==='number')?String(v).slice(0,n):'';
+const okUrl=u=>typeof u==='string'&&/^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(u);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pick=m=>({name:str(m.name,120),url:m.url,title:str(m.title,120),price:str(m.price,40),desc:str(m.desc,600),cat:str(m.cat,60),alg:Array.isArray(m.alg)?m.alg.slice(0,30).map(a=>str(a,20)):[]});
 const hash=u=>{let h=2166136261;const s=String(u||'');for(let i=0;i<s.length;i+=7){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length};
 const sig=()=>(S.menu||[]).map(m=>[hash(m.url),m.name,m.title,m.price,m.desc,m.cat,(m.alg||[]).join(',')].join('|')).join('§');
 let last=null,ready=false,saveT=0;
@@ -31,7 +36,7 @@ async function save(){if(!ready)return;const s=sig();if(s===last)return;last=s;
   try{await put({ffcam:'menu',v:1,saved:new Date().toISOString(),items:(S.menu||[]).map(pick)})}catch(e){console.warn('menu save',e)}
   card()}
 async function restore(){try{const v=await get();if(v&&Array.isArray(v.items)&&v.items.length&&!(S.menu&&S.menu.length)){
-    S.menu=v.items.filter(m=>m&&typeof m.url==='string'&&m.url.startsWith('data:image/'));A.renderMenu()}}catch(e){console.warn('menu restore',e)}
+    S.menu=v.items.filter(m=>m&&okUrl(m.url)).map(pick);A.renderMenu()}}catch(e){console.warn('menu restore',e)}
   last=sig();ready=true;card()}
 setInterval(()=>{if(ready&&sig()!==last)saveSoon()},1000);
 document.addEventListener('ffc-meta',saveSoon);
@@ -62,14 +67,14 @@ function card(){let c=$('ffmsCard');const host=$('s1');if(!host)return;
   if(!c){c=document.createElement('button');c.type='button';c.id='ffmsCard';c.addEventListener('click',openPanel);
     const anchor=$('dsel')||$('dishes')||host.querySelector('.shoot');(anchor||host.lastElementChild).after(c)}
   const k=n();c.hidden=!k;if(!k)return;
-  c.innerHTML=`<span class="th">${(S.menu||[]).slice(0,3).map(m=>`<img src="${m.url}" alt="">`).join('')}</span><span><b>${tr('Το μενού μου')}</b><small>${k} ${tr(k===1?'πιάτο':'πιάτα')}</small></span><span class="go" aria-hidden="true">›</span>`;
+  c.innerHTML=`<span class="th">${(S.menu||[]).slice(0,3).map(m=>`<img src="${esc(m.url)}" alt="">`).join('')}</span><span><b>${tr('Το μενού μου')}</b><small>${k} ${tr(k===1?'πιάτο':'πιάτα')}</small></span><span class="go" aria-hidden="true">›</span>`;
   c.setAttribute('aria-label',tr('Άνοιγμα μενού'))}
 function closePanel(){const p=$('ffmsPanel');if(p)p.remove()}
 function openPanel(){closePanel();const p=document.createElement('div');p.id='ffmsPanel';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
   const items=S.menu||[];
   p.innerHTML=`<div class="box" style="position:relative"><button id="ffmsX" type="button" aria-label="${tr('Κλείσιμο')}">✕</button>
    <h3>${tr('Το μενού μου')} (${items.length})</h3><p>${tr('Το μενού μένει αποθηκευμένο σε αυτή τη συσκευή. Άλλαξε τιμές και ξαναβγάλε τον κατάλογο όποτε θέλεις.')}</p>
-   <div class="gr">${items.map((m,i)=>`<figure data-i="${i}"><img src="${m.url}" alt=""><figcaption>${(m.title||m.name||'').replace(/</g,'&lt;')}<i>${price(m)||'&nbsp;'}</i></figcaption></figure>`).join('')}</div>
+   <div class="gr">${items.map((m,i)=>`<figure data-i="${i}"><img src="${esc(m.url)}" alt=""><figcaption>${esc(m.title||m.name||'')}<i>${esc(price(m))||'&nbsp;'}</i></figcaption></figure>`).join('')}</div>
    <div class="act"><button type="button" class="btnR wide" id="ffmsEd">${tr('Επεξεργασία τιμών')}</button><button type="button" id="ffmsCat">${tr('Κατάλογος PDF')}</button><button type="button" id="ffmsQR">${tr('QR μενού')}</button></div>
    <p style="margin-top:14px">${tr('Αρχείο έργου: όλο το μενού σε ένα αρχείο, για άλλο κινητό ή για διορθώσεις από τον φωτογράφο.')}</p>
    <div class="io"><button type="button" class="mini" id="ffmsExp">${tr('Αποθήκευση έργου')}</button><label class="mini file">${tr('Άνοιγμα έργου')}<input type="file" accept="application/json,.json" id="ffmsImp"></label></div>
@@ -99,7 +104,7 @@ async function exportProject(){if(!n()){msg(tr('Το μενού είναι άδ�
 async function importProject(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.ffcam!=='menu-project'||!Array.isArray(d.items))throw 0;
     const have=new Set((S.menu||[]).map(m=>hash(m.url)));let k=0;
-    d.items.forEach(m=>{if(m&&typeof m.url==='string'&&m.url.startsWith('data:image/')&&!have.has(hash(m.url))){S.menu.push(pick(m));have.add(hash(m.url));k++}});
+    d.items.forEach(m=>{if(m&&okUrl(m.url)&&!have.has(hash(m.url))){S.menu.push(pick(m));have.add(hash(m.url));k++}});
     A.renderMenu();saveSoon();
     if($('ffmsPanel')){openPanel()}
     msg(k?tr('Προστέθηκαν {n} πιάτα από το αρχείο.').replace('{n}',k):tr('Όλα τα πιάτα του αρχείου υπάρχουν ήδη στο μενού.'))}
@@ -111,6 +116,6 @@ function mountIO(){const box=$('menuBox');if(!box||$('ffmsIO'))return;const d=do
   const hs=$('harmSt');(hs||box.lastElementChild).before(d);
   $('ffmsExp2').addEventListener('click',exportProject);$('ffmsImp2').addEventListener('change',importProject)}
 mountIO();
-window.FFMenuStore={version:'1.02',save,restore,exportProject,openPanel};
+window.FFMenuStore={version:'1.03',save,restore,exportProject,openPanel};
 restore();
 })();

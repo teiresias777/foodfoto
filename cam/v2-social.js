@@ -34,6 +34,7 @@
       <button class="btnR" id="scSave">Αποθήκευση / Κοινοποίηση</button>
       <button id="scCapB">✍️ Λεζάντα με AI</button>
     </div>
+    <p class="note" style="font-size:13px">Για τη λεζάντα με AI, η φωτογραφία στέλνεται στη Google.</p>
     <div id="scCapBox" hidden style="margin-top:8px">
       <textarea id="scCap" rows="6" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font:inherit"></textarea>
       <div class="row" style="justify-content:center"><button id="scCopy">Αντιγραφή λεζάντας</button></div>
